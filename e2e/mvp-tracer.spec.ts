@@ -96,16 +96,15 @@ test("smoke: dev server /health is up (always-green wiring proof)", async ({
 });
 
 /**
- * Key-prop smoke — fails on any React "unique key prop" console.error.
- * Public routes only; auth-gated routes (`/`, `/dashboard/*`) redirect to
- * WorkOS before React hydrates, so their trees need credentials.
+ * Key-prop and console-error smoke on public routes outside AuthKit middleware
+ * (`/`, `/panduan`, `/bantuan` — see `src/middleware.test.ts`).
  */
 test("smoke: public list-rendering pages have no React key-prop warnings", async ({
   page,
 }) => {
   const guard = new ConsoleGuard(page).attach();
 
-  for (const path of ["/panduan", "/bantuan"]) {
+  for (const path of ["/", "/panduan", "/bantuan"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
@@ -114,6 +113,10 @@ test("smoke: public list-rendering pages have no React key-prop warnings", async
     guard.hasKeyPropWarnings,
     `React key-prop warnings on public list pages:\n${guard.formatKeyPropWarnings()}`,
   ).toBe(false);
+  expect(
+    guard.count,
+    `Unexpected console errors on public pages:\n${guard.format()}`,
+  ).toBe(0);
 });
 
 /**

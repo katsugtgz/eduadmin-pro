@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { signOut, withAuth } from "@workos-inc/authkit-nextjs";
+import { refreshSession, signOut, withAuth } from "@workos-inc/authkit-nextjs";
 
 import { listMembershipsForUser } from "@/lib/auth/membership";
 import {
@@ -12,10 +12,25 @@ import {
 } from "@/lib/auth/server";
 
 export async function signOutAction() {
-  // Defense-in-depth: react-doctor server-auth-actions gate. `signOut()` itself
-  // tolerates an expired session, but an explicit auth check prevents
-  // unauthenticated clients from invoking the action directly.
-  await requireAuth();
+  // Defense-in-depth: react-doctor server-auth-actions gate. On public routes
+  // (`/`, `/panduan`, `/bantuan`) that intentionally stay outside AuthKit
+  // middleware (`src/middleware.test.ts`), `requireAuth()` -> `withAuth()`
+  // throws because `x-workos-middleware` is absent. Fall back to verifying
+  // the sealed httpOnly cookie via `refreshSession()` only for that error.
+  try {
+    await requireAuth();
+  } catch (error) {
+    if (
+      !(error instanceof Error) ||
+      !error.message.includes("isn't covered by the AuthKit middleware")
+    ) {
+      throw error;
+    }
+    const refreshed = await refreshSession();
+    if (!refreshed.user) {
+      throw new Error("Belum terautentikasi.");
+    }
+  }
   await signOut();
 }
 

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree, Geist_Mono } from "next/font/google";
-import { AuthKitProvider } from "@workos-inc/authkit-nextjs/components";
+import { AppAuthProvider } from "@/components/auth-provider";
 
 import { AppShell } from "@/components/app-shell";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -50,9 +50,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <AuthKitProvider>
+          <AppAuthProvider>
             <AppShell>{children}</AppShell>
-          </AuthKitProvider>
+          </AppAuthProvider>
         </ThemeProvider>
       </body>
     </html>
