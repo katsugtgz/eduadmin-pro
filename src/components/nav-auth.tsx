@@ -1,10 +1,11 @@
 "use client";
 
 import { useAuth } from "@workos-inc/authkit-nextjs/components";
+import { LogIn, LogOut } from "lucide-react";
+
 import { signOutAction } from "@/app/auth/actions";
 import { useMasuk } from "@/components/akses/use-masuk";
 import { Button } from "@/components/ui/button";
-import { LogOut } from "lucide-react";
 
 export function NavAuth() {
   const { user, loading, refreshAuth } = useAuth();
@@ -12,7 +13,10 @@ export function NavAuth() {
 
   if (loading) {
     return (
-      <span className="text-sm text-foreground/70" aria-live="polite">
+      <span
+        className="inline-flex h-11 items-center rounded-[var(--radius-element)] border border-border bg-card px-3 text-sm text-muted-foreground"
+        aria-live="polite"
+      >
         Memuat…
       </span>
     );
@@ -20,16 +24,17 @@ export function NavAuth() {
 
   if (user) {
     return (
-      <div className="flex items-center gap-3">
-        <span className="text-sm text-muted-foreground max-[400px]:hidden">
+      <div className="flex items-center gap-2.5">
+        <span className="hidden max-w-[12rem] truncate font-mono text-xs text-muted-foreground xl:inline">
           {user.email}
         </span>
         <form action={signOutAction} aria-label="Keluar dari sesi">
           <Button
             type="submit"
             variant="outline"
-            size="sm"
+            size="default"
             aria-label={`Keluar (${user.email})`}
+            className="focus-visible:ring-offset-card"
           >
             <LogOut aria-hidden="true" />
             Keluar
@@ -44,7 +49,9 @@ export function NavAuth() {
       type="button"
       onClick={masuk}
       aria-label="Masuk ke EduAdmin Pro Premium"
+      className="focus-visible:ring-offset-card"
     >
+      <LogIn aria-hidden="true" />
       Masuk
     </Button>
   );

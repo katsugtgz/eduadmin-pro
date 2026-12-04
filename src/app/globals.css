@@ -3,142 +3,262 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================================
-   Editorial Premium Indonesia — Design Tokens
+   AstryX × Transit Map Design System — Design Tokens
    ------------------------------------------------------------
-   Inspired by: batik earth tones, laterite soil, Indonesian
-   manuscript tradition. Warm cream backgrounds, deep ink text,
-   saturated terracotta accent. Deliberately not corporate-blue
-   or purple-gradient AI slop.
+   Architecture: AstryX-inspired semantic CSS variable cascade,
+   concentric radii, INV11 paired status roles, WCAG 1.4.11 >=3:1
+   control edges, dark rim-bezel elevation, and Swiss transit-map
+   line system (L1 Operasional, L2 Akademik, L3 Dokumen & AI,
+   L4 Tata Kelola).
    ============================================================ */
 
 :root {
-  /* Radii — slightly larger than default for warm, soft feel */
-  --radius: 0.75rem;
+  /* Concentric Radii (AstryX scale) */
+  --radius-none: 0px;
+  --radius-inner: 0.375rem;
+  --radius-element: 0.5rem;
+  --radius-container: 0.75rem;
+  --radius-page: 1rem;
+  --radius: var(--radius-element);
 
   /* Eyebrow/kicker typography tokens */
-  --tracking-eyebrow: 0.16em;
-  --text-eyebrow: 0.6875rem;
+  --tracking-eyebrow: 0.08em;
+  --text-eyebrow: 0.75rem;
 
-  /* Surfaces — warm cream, not cold white */
-  --background: oklch(0.985 0.008 95);
-  --foreground: oklch(0.18 0.012 60);
+  /* Surfaces — quiet architectural map paper + crisp white cards */
+  --background: oklch(0.968 0.003 95);
+  --foreground: oklch(0.17 0.006 250);
 
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.012 60);
+  --card-foreground: oklch(0.17 0.006 250);
 
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.012 60);
+  --popover-foreground: oklch(0.17 0.006 250);
 
-  /* Primary — deep ink, almost-black with warm undertone */
-  --primary: oklch(0.22 0.015 60);
-  --primary-foreground: oklch(0.985 0.008 95);
+  /* Primary — crisp obsidian ink */
+  --primary: oklch(0.185 0.008 255);
+  --primary-foreground: oklch(0.99 0 0);
 
-  /* Secondary — soft warm beige */
-  --secondary: oklch(0.95 0.012 85);
-  --secondary-foreground: oklch(0.25 0.015 60);
+  /* Secondary — restrained structural fill */
+  --secondary: oklch(0.935 0.004 95);
+  --secondary-foreground: oklch(0.19 0.008 255);
 
-  --muted: oklch(0.96 0.008 85);
-  --muted-foreground: oklch(0.5 0.015 70);
+  --muted: oklch(0.94 0.004 95);
+  --muted-foreground: oklch(0.41 0.01 255);
 
-  /* Accent — THE star: saturated terracotta */
-  --accent: oklch(0.48 0.11 160);
-  --accent-foreground: oklch(0.99 0.005 95);
+  /* Accent — AstryX Signal Cobalt */
+  --accent: oklch(0.5 0.19 258);
+  --accent-foreground: oklch(0.99 0 0);
+  --accent-muted: oklch(0.94 0.025 258);
+  --on-accent-muted: oklch(0.35 0.16 258);
 
-  /* Semantic */
-  --destructive: oklch(0.58 0.22 27);
-  --destructive-foreground: oklch(0.99 0.005 95);
-  --success: oklch(0.6 0.13 155);
-  --success-foreground: oklch(0.99 0.005 95);
-  --warning: oklch(0.75 0.15 75);
-  --warning-foreground: oklch(0.22 0.015 60);
+  /* Interaction overlays (AstryX pattern) */
+  --overlay-hover: oklch(0 0 0 / 4.5%);
+  --overlay-pressed: oklch(0 0 0 / 9%);
 
-  /* Lines & inputs */
-  --border: oklch(0.9 0.012 80);
-  --input: oklch(0.9 0.012 80);
-  --ring: oklch(0.48 0.11 160);
+  /* Semantic Status Pairs (AstryX INV11: strong + muted + on-muted) */
+  --info: #0064e0;
+  --info-foreground: #ffffff;
+  --info-muted: #e8f1fd;
+  --on-info-muted: #004194;
 
-  /* Charts — earth-toned palette */
-  --chart-1: oklch(0.48 0.11 160); /* emerald */
-  --chart-2: oklch(0.55 0.1 165); /* deep emerald */
-  --chart-3: oklch(0.45 0.08 250); /* midnight */
-  --chart-4: oklch(0.78 0.14 80); /* honey */
-  --chart-5: oklch(0.5 0.18 305); /* plum */
+  --success: #15803d;
+  --success-foreground: #ffffff;
+  --success-muted: #e6f6ec;
+  --on-success-muted: #0f5c2c;
+
+  --warning: #eab308;
+  --warning-foreground: #141619;
+  --warning-muted: #fef7db;
+  --on-warning-muted: #6e4f00;
+
+  --destructive: #c9303a;
+  --destructive-foreground: #ffffff;
+  --destructive-muted: #fdebec;
+  --on-destructive-muted: #8a1620;
+
+  /* Lines & control boundaries (>= 3:1 control border contrast) */
+  --border: oklch(0.18 0.008 250 / 12%);
+  --border-emphasized: oklch(0.18 0.008 250 / 22%);
+  --input: oklch(0.52 0.01 255);
+  --border-control: oklch(0.52 0.01 255);
+  --ring: oklch(0.5 0.19 258);
+
+  /* 4 Canonical Transit Line Families (all solid + muted >= 4.5:1 AA/AAA) */
+  --line-ops: #007a5a;
+  --line-ops-on-solid: #ffffff;
+  --line-ops-muted: #e4f6f0;
+  --line-ops-fg: #00523d;
+  --line-ops-border: #86cfb9;
+
+  --line-academic: #005fd6;
+  --line-academic-on-solid: #ffffff;
+  --line-academic-muted: #e8f1fd;
+  --line-academic-fg: #003e8f;
+  --line-academic-border: #96bffa;
+
+  --line-docs: #b84300;
+  --line-docs-on-solid: #ffffff;
+  --line-docs-muted: #fdf0e6;
+  --line-docs-fg: #822e00;
+  --line-docs-border: #f0b186;
+
+  --line-gov: #6a3b9e;
+  --line-gov-on-solid: #ffffff;
+  --line-gov-muted: #f3ecfb;
+  --line-gov-fg: #482270;
+  --line-gov-border: #c5ace8;
+
+  /* SVG Schematic Contrast Helpers */
+  --transit-transfer-rail: oklch(0.6 0.01 255);
+  --svg-code-fg: oklch(0.36 0.01 255);
+
+  /* Charts — mapped to the 4 transit lines + amber */
+  --chart-1: var(--line-ops);
+  --chart-2: var(--line-academic);
+  --chart-3: var(--line-docs);
+  --chart-4: var(--warning);
+  --chart-5: var(--line-gov);
 
   /* Sidebar */
-  --sidebar: oklch(0.97 0.008 85);
-  --sidebar-foreground: oklch(0.18 0.012 60);
-  --sidebar-primary: oklch(0.22 0.015 60);
-  --sidebar-primary-foreground: oklch(0.985 0.008 95);
-  --sidebar-accent: oklch(0.93 0.014 80);
-  --sidebar-accent-foreground: oklch(0.22 0.015 60);
-  --sidebar-border: oklch(0.9 0.012 80);
-  --sidebar-ring: oklch(0.48 0.11 160);
+  --sidebar: oklch(0.985 0.002 95);
+  --sidebar-foreground: oklch(0.17 0.006 250);
+  --sidebar-primary: oklch(0.185 0.008 255);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.94 0.004 95);
+  --sidebar-accent-foreground: oklch(0.185 0.008 255);
+  --sidebar-border: oklch(0.18 0.008 250 / 12%);
+  --sidebar-ring: oklch(0.5 0.19 258);
 
-  /* Papan tulis (chalkboard) hero tokens */
-  --papan: oklch(0.36 0.055 155);
-  --papan-foreground: oklch(0.95 0.012 100);
-  --kapur: oklch(0.93 0.018 95);
-  --papan-frame: oklch(0.52 0.07 55);
+  /* Elevation Shadows (AstryX quiet light elevation — border leads) */
+  --shadow-low: 0 1px 2px oklch(0.18 0.01 250 / 0.045);
+  --shadow-med:
+    0 2px 4px oklch(0.18 0.01 250 / 0.06),
+    0 10px 24px oklch(0.18 0.01 250 / 0.08);
+  --shadow-high:
+    0 4px 8px oklch(0.18 0.01 250 / 0.08),
+    0 18px 40px oklch(0.18 0.01 250 / 0.14);
 
-  /* Signature accent gradient — used sparingly */
+  /* Legacy surface tokens aliased cleanly */
+  --papan: var(--primary);
+  --papan-foreground: var(--primary-foreground);
+  --kapur: var(--accent);
+  --papan-frame: var(--border-emphasized);
   --gradient-warm: linear-gradient(
-    135deg,
-    oklch(0.48 0.11 160) 0%,
-    oklch(0.45 0.09 190) 50%,
-    oklch(0.4 0.1 250) 100%
+    90deg,
+    var(--line-ops) 0%,
+    var(--line-academic) 50%,
+    var(--line-docs) 100%
   );
-
-  /* Subtle paper grain — applied via background-image */
-  --grain-opacity: 0.025;
+  --grid-line: oklch(0.18 0.008 250 / 0.028);
 }
 
 .dark {
-  --background: oklch(0.16 0.008 60);
-  --foreground: oklch(0.96 0.005 85);
+  --background: oklch(0.145 0.007 260);
+  --foreground: oklch(0.965 0.004 255);
 
-  --card: oklch(0.2 0.008 60);
-  --card-foreground: oklch(0.96 0.005 85);
+  --card: oklch(0.22 0.008 260);
+  --card-foreground: oklch(0.965 0.004 255);
 
-  --popover: oklch(0.2 0.008 60);
-  --popover-foreground: oklch(0.96 0.005 85);
+  --popover: oklch(0.25 0.008 260);
+  --popover-foreground: oklch(0.965 0.004 255);
 
-  --primary: oklch(0.96 0.005 85);
-  --primary-foreground: oklch(0.16 0.008 60);
+  --primary: oklch(0.965 0.004 255);
+  --primary-foreground: oklch(0.145 0.007 260);
 
-  --secondary: oklch(0.26 0.01 60);
-  --secondary-foreground: oklch(0.96 0.005 85);
+  --secondary: oklch(0.275 0.009 260);
+  --secondary-foreground: oklch(0.965 0.004 255);
 
-  --muted: oklch(0.26 0.01 60);
-  --muted-foreground: oklch(0.68 0.012 75);
+  --muted: oklch(0.26 0.008 260);
+  --muted-foreground: oklch(0.76 0.01 255);
 
-  --accent: oklch(0.7 0.12 160);
-  --accent-foreground: oklch(0.16 0.008 60);
+  --accent: oklch(0.71 0.14 255);
+  --accent-foreground: oklch(0.14 0.015 260);
+  --accent-muted: oklch(0.32 0.08 255 / 0.45);
+  --on-accent-muted: oklch(0.88 0.09 255);
 
-  --destructive: oklch(0.7 0.19 22);
-  --destructive-foreground: oklch(0.99 0.005 95);
-  --success: oklch(0.7 0.15 155);
-  --success-foreground: oklch(0.16 0.008 60);
-  --warning: oklch(0.8 0.15 75);
-  --warning-foreground: oklch(0.16 0.008 60);
+  --overlay-hover: oklch(1 0 0 / 6.5%);
+  --overlay-pressed: oklch(1 0 0 / 12%);
 
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.7 0.12 160);
+  --info: #5aa0f8;
+  --info-foreground: #0b1220;
+  --info-muted: oklch(0.36 0.1 255 / 0.36);
+  --on-info-muted: #b8daff;
 
-  --chart-1: oklch(0.65 0.12 160);
-  --chart-2: oklch(0.65 0.12 165);
-  --chart-3: oklch(0.6 0.1 250);
-  --chart-4: oklch(0.8 0.14 80);
-  --chart-5: oklch(0.6 0.18 305);
+  --success: #46c478;
+  --success-foreground: #091a10;
+  --success-muted: oklch(0.38 0.1 152 / 0.36);
+  --on-success-muted: #98ebc0;
 
-  --sidebar: oklch(0.2 0.008 60);
-  --sidebar-foreground: oklch(0.96 0.005 85);
-  --sidebar-primary: oklch(0.96 0.005 85);
-  --sidebar-primary-foreground: oklch(0.16 0.008 60);
-  --sidebar-accent: oklch(0.26 0.01 60);
-  --sidebar-accent-foreground: oklch(0.96 0.005 85);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.7 0.12 160);
+  --warning: #f2c00b;
+  --warning-foreground: #141619;
+  --warning-muted: oklch(0.45 0.11 85 / 0.34);
+  --on-warning-muted: #fae17d;
+
+  --destructive: #ff6b63;
+  --destructive-foreground: #18080a;
+  --destructive-muted: oklch(0.38 0.13 24 / 0.38);
+  --on-destructive-muted: #ffb4ae;
+
+  --border: oklch(1 0 0 / 12%);
+  --border-emphasized: oklch(1 0 0 / 24%);
+  --input: oklch(1 0 0 / 38%);
+  --border-control: oklch(1 0 0 / 38%);
+  --ring: oklch(0.71 0.14 255);
+
+  /* Dark mode Transit Lines — high contrast & calm chroma */
+  --line-ops: #38d39f;
+  --line-ops-on-solid: #061c14;
+  --line-ops-muted: oklch(0.36 0.09 164 / 0.34);
+  --line-ops-fg: #94f0d6;
+  --line-ops-border: oklch(0.62 0.11 164 / 0.48);
+
+  --line-academic: #66adff;
+  --line-academic-on-solid: #08162b;
+  --line-academic-muted: oklch(0.36 0.1 255 / 0.36);
+  --line-academic-fg: #b3d5ff;
+  --line-academic-border: oklch(0.64 0.12 255 / 0.48);
+
+  --line-docs: #ff944d;
+  --line-docs-on-solid: #240d00;
+  --line-docs-muted: oklch(0.4 0.11 45 / 0.36);
+  --line-docs-fg: #ffc69e;
+  --line-docs-border: oklch(0.66 0.13 45 / 0.48);
+
+  --line-gov: #be95ff;
+  --line-gov-on-solid: #190b29;
+  --line-gov-muted: oklch(0.36 0.11 298 / 0.36);
+  --line-gov-fg: #e2ceff;
+  --line-gov-border: oklch(0.64 0.13 298 / 0.48);
+
+  --transit-transfer-rail: oklch(0.65 0.01 255);
+  --svg-code-fg: oklch(0.84 0.01 255);
+
+  --sidebar: oklch(0.195 0.007 260);
+  --sidebar-foreground: oklch(0.965 0.004 255);
+  --sidebar-primary: oklch(0.965 0.004 255);
+  --sidebar-primary-foreground: oklch(0.145 0.007 260);
+  --sidebar-accent: oklch(0.275 0.009 260);
+  --sidebar-accent-foreground: oklch(0.965 0.004 255);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.71 0.14 255);
+
+  /* AstryX Figma-style rim bezel elevation in dark mode */
+  --shadow-low:
+    0 2px 6px oklch(0 0 0 / 0.35),
+    0 8px 20px oklch(0 0 0 / 0.42),
+    inset 0 0 0 1px oklch(1 0 0 / 0.12),
+    inset 0 1px 0 oklch(1 0 0 / 0.08);
+  --shadow-med:
+    0 4px 10px oklch(0 0 0 / 0.45),
+    0 14px 32px oklch(0 0 0 / 0.55),
+    inset 0 0 0 1px oklch(1 0 0 / 0.14);
+  --shadow-high:
+    0 8px 16px oklch(0 0 0 / 0.55),
+    0 24px 48px oklch(0 0 0 / 0.65),
+    inset 0 0 0 1px oklch(1 0 0 / 0.16);
+
+  --grid-line: oklch(1 0 0 / 0.03);
 }
 
 @theme inline {
@@ -156,15 +276,51 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-muted: var(--accent-muted);
+  --color-on-accent-muted: var(--on-accent-muted);
+  --color-overlay-hover: var(--overlay-hover);
+  --color-overlay-pressed: var(--overlay-pressed);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-muted: var(--info-muted);
+  --color-on-info-muted: var(--on-info-muted);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-muted: var(--destructive-muted);
+  --color-on-destructive-muted: var(--on-destructive-muted);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-success-muted: var(--success-muted);
+  --color-on-success-muted: var(--on-success-muted);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-muted: var(--warning-muted);
+  --color-on-warning-muted: var(--on-warning-muted);
   --color-border: var(--border);
+  --color-border-emphasized: var(--border-emphasized);
   --color-input: var(--input);
+  --color-border-control: var(--border-control);
   --color-ring: var(--ring);
+  --color-line-ops: var(--line-ops);
+  --color-line-ops-on-solid: var(--line-ops-on-solid);
+  --color-line-ops-muted: var(--line-ops-muted);
+  --color-line-ops-fg: var(--line-ops-fg);
+  --color-line-ops-border: var(--line-ops-border);
+  --color-line-academic: var(--line-academic);
+  --color-line-academic-on-solid: var(--line-academic-on-solid);
+  --color-line-academic-muted: var(--line-academic-muted);
+  --color-line-academic-fg: var(--line-academic-fg);
+  --color-line-academic-border: var(--line-academic-border);
+  --color-line-docs: var(--line-docs);
+  --color-line-docs-on-solid: var(--line-docs-on-solid);
+  --color-line-docs-muted: var(--line-docs-muted);
+  --color-line-docs-fg: var(--line-docs-fg);
+  --color-line-docs-border: var(--line-docs-border);
+  --color-line-gov: var(--line-gov);
+  --color-line-gov-on-solid: var(--line-gov-on-solid);
+  --color-line-gov-muted: var(--line-gov-muted);
+  --color-line-gov-fg: var(--line-gov-fg);
+  --color-line-gov-border: var(--line-gov-border);
   --color-papan: var(--papan);
   --color-papan-foreground: var(--papan-foreground);
   --color-kapur: var(--kapur);
@@ -181,13 +337,13 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-sm: var(--radius-inner);
+  --radius-md: var(--radius-element);
+  --radius-lg: var(--radius-container);
+  --radius-xl: var(--radius-page);
+  --radius-2xl: var(--radius-page);
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display), Georgia, serif;
+  --font-display: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, monospace;
   --tracking-eyebrow: var(--tracking-eyebrow);
   --text-eyebrow: var(--text-eyebrow);
@@ -200,61 +356,55 @@
 
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "ss01", "ss02", "cv01", "cv11";
+    font-feature-settings: "cv01", "cv11";
     font-variant-numeric: tabular-nums;
     background-image:
-      radial-gradient(
-        circle at 0% 0%,
-        oklch(0.95 0.02 170 / 0.3) 0,
-        transparent 35%
-      ),
-      radial-gradient(
-        circle at 100% 0%,
-        oklch(0.94 0.03 200 / 0.22) 0,
-        transparent 40%
-      );
-    background-attachment: fixed;
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 32px 32px;
   }
 
-  /* Display font for headings — used via .font-display utility */
   h1,
   h2,
   h3 {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
 
-  /* Selection — terracotta highlight */
   ::selection {
-    background-color: oklch(0.48 0.11 160 / 0.22);
+    background-color: color-mix(in oklch, var(--accent) 22%, transparent);
     color: var(--foreground);
   }
 
-  /* Custom scrollbar — warm, refined */
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
   }
   ::-webkit-scrollbar-track {
     background: var(--muted);
   }
   ::-webkit-scrollbar-thumb {
-    background: oklch(0.7 0.02 160);
+    background: var(--border-emphasized);
     border-radius: 9999px;
     border: 2px solid var(--muted);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--accent);
+    background: var(--muted-foreground);
+  }
+}
+
+@media (pointer: coarse) and (max-width: 1024px) {
+  body {
+    font-size: 16px;
   }
 }
 
 @utility font-display {
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.05;
+  letter-spacing: -0.028em;
+  line-height: 1.06;
 }
 
-/* Signature gradient text — sparingly, for hero moments */
 @utility text-gradient-warm {
   background: var(--gradient-warm);
   -webkit-background-clip: text;
@@ -263,12 +413,10 @@
   -webkit-text-fill-color: transparent;
 }
 
-/* Native <progress> styled with the warm gradient fill (used by KartuKuota).
-   Keeps native progressbar semantics without an ARIA role override. */
 @utility progress-warm {
   appearance: none;
   -webkit-appearance: none;
-  height: 0.625rem;
+  height: 0.5rem;
   width: 100%;
   border-radius: 9999px;
   overflow: hidden;
@@ -282,61 +430,63 @@
   &::-webkit-progress-value {
     background-image: var(--gradient-warm);
     border-radius: 9999px;
-    transition: width 0.3s ease;
+    transition: width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   &::-moz-progress-bar {
     background-image: var(--gradient-warm);
     border-radius: 9999px;
-    transition: width 0.3s ease;
+    transition: width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 }
 
-/* Warm card treatment — soft shadow + warm tint */
 @utility shadow-warm {
-  box-shadow:
-    0 1px 2px oklch(0.4 0.05 60 / 0.06),
-    0 4px 12px oklch(0.4 0.05 60 / 0.08),
-    0 0 0 1px oklch(0.4 0.05 60 / 0.04);
+  box-shadow: var(--shadow-low);
 }
 
 @utility shadow-warm-lg {
-  box-shadow:
-    0 2px 4px oklch(0.4 0.05 60 / 0.08),
-    0 12px 32px oklch(0.4 0.05 60 / 0.12),
-    0 0 0 1px oklch(0.4 0.05 60 / 0.04);
+  box-shadow: var(--shadow-med);
 }
 
-/* Decorative grain overlay — apply to hero sections */
+@utility shadow-astryx-high {
+  box-shadow: var(--shadow-high);
+}
+
 @utility bg-grain {
   position: relative;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: var(--grain-opacity);
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    mix-blend-mode: multiply;
-  }
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    var(--border) 1px,
+    transparent 0
+  );
+  background-size: 20px 20px;
 }
 
-/* Hero glow — decorative radial gradient referencing design tokens.
-   Override --glow-color for non-accent variants (e.g. plum via --chart-5). */
 @utility hero-glow {
   --glow-color: var(--accent);
-  --glow-opacity: 0.4;
-  --glow-extent: 70%;
+  --glow-opacity: 0.1;
+  --glow-extent: 65%;
   background-image: radial-gradient(
     circle,
-    color-mix(in oklch, var(--glow-color) calc(var(--glow-opacity) * 100%), transparent)
+    color-mix(in oklch, var(--glow-color) calc(var(--glow-opacity) * 28%), transparent)
       0%,
     transparent var(--glow-extent)
   );
 }
 
-/* Eyebrow / kicker — mono uppercase label for section headers */
+/* Segmented 4-line transit stripe */
+@utility transit-stripe {
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--line-ops) 0% 25%,
+    var(--line-academic) 25% 50%,
+    var(--line-docs) 50% 75%,
+    var(--line-gov) 75% 100%
+  );
+}
+
 @utility eyebrow {
   font-family: var(--font-mono);
   font-size: var(--text-eyebrow);
@@ -355,50 +505,36 @@
 }
 
 /* ============================================================
-   Motion primitives — ported from transitions.dev
-   Each respects prefers-reduced-motion.
+   Motion primitives — AstryX Neutral crisp timing (125ms / 260ms)
+   Respects prefers-reduced-motion.
    ============================================================ */
 
 :root {
-  /* Texts reveal (18) */
-  --stagger-dur: 500ms;
-  --stagger-distance: 12px;
-  --stagger-stagger: 40ms;
-  --stagger-blur: 3px;
-  --stagger-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --stagger-dur: 320ms;
+  --stagger-distance: 8px;
+  --stagger-stagger: 35ms;
+  --stagger-blur: 0px;
+  --stagger-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* Shimmer text (15) */
-  --shimmer-dur: 2000ms;
+  --shimmer-dur: 1800ms;
   --shimmer-base: var(--muted-foreground);
   --shimmer-highlight: var(--accent);
   --shimmer-band: 400%;
   --shimmer-ease: linear;
 
-  /* Skeleton reveal (14) */
-  --pulse-dur: 1000ms;
-  --pulse-count: 1;
-  --pulse-min: 0.5;
-  --reveal-dur: 400ms;
-  --reveal-blur: 2px;
-  --reveal-ease: ease-in-out;
-
-  /* Card hover lift */
-  --lift-dur: 280ms;
-  --lift-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --lift-distance: -4px;
+  --lift-dur: 160ms;
+  --lift-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --lift-distance: -2px;
 }
 
-/* Texts reveal — staggered entrance for hero copy ------------- */
 .t-stagger-line {
   display: block;
   opacity: 0;
   transform: translateY(var(--stagger-distance));
-  filter: blur(var(--stagger-blur));
   transition:
     opacity var(--stagger-dur) var(--stagger-ease),
-    transform var(--stagger-dur) var(--stagger-ease),
-    filter var(--stagger-dur) var(--stagger-ease);
-  will-change: transform, opacity, filter;
+    transform var(--stagger-dur) var(--stagger-ease);
+  will-change: transform, opacity;
 }
 .t-stagger-line--2 {
   transition-delay: var(--stagger-stagger);
@@ -412,20 +548,14 @@
 .t-stagger.is-shown .t-stagger-line {
   opacity: 1;
   transform: translateY(0);
-  filter: blur(0);
 }
 .t-stagger.is-hiding .t-stagger-line {
   opacity: 0;
   transform: translateY(0);
-  filter: blur(0);
-  transition:
-    opacity 200ms ease,
-    transform 0s linear,
-    filter 0s linear;
+  transition: opacity 150ms ease, transform 0s linear;
   transition-delay: 0s;
 }
 
-/* Shimmer text — for loading / "thinking" labels ------------- */
 .t-shimmer {
   position: relative;
   display: inline-block;
@@ -461,11 +591,11 @@
   }
 }
 
-/* Card lift — hover/tap for any interactive card ------------- */
 .t-lift {
   transition:
     transform var(--lift-dur) var(--lift-ease),
-    box-shadow var(--lift-dur) var(--lift-ease);
+    box-shadow var(--lift-dur) var(--lift-ease),
+    border-color var(--lift-dur) var(--lift-ease);
   will-change: transform;
 }
 .t-lift:hover,
@@ -478,13 +608,12 @@
   }
 }
 
-/* Entrance — fade + rise, used by page sections -------------- */
 .t-rise {
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(6px);
   transition:
-    opacity 600ms var(--stagger-ease),
-    transform 600ms var(--stagger-ease);
+    opacity 320ms var(--stagger-ease),
+    transform 320ms var(--stagger-ease);
   will-change: transform, opacity;
 }
 .t-rise.is-shown {
@@ -492,19 +621,19 @@
   transform: translateY(0);
 }
 .t-rise--2 {
-  transition-delay: 80ms;
+  transition-delay: 50ms;
 }
 .t-rise--3 {
-  transition-delay: 160ms;
+  transition-delay: 100ms;
 }
 .t-rise--4 {
-  transition-delay: 240ms;
+  transition-delay: 150ms;
 }
 .t-rise--5 {
-  transition-delay: 320ms;
+  transition-delay: 200ms;
 }
 .t-rise--6 {
-  transition-delay: 400ms;
+  transition-delay: 250ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -515,27 +644,12 @@
     transition: none !important;
     animation: none !important;
   }
-}
 
-/* ============================================================
-   Papan tulis hero - chalkboard surface with wooden frame
-   ============================================================ */
-@utility papan-board {
-  background:
-    radial-gradient(120% 90% at 20% 0%, oklch(0.42 0.06 155 / 0.55), transparent 60%),
-    var(--papan);
-  color: var(--papan-foreground);
-  box-shadow:
-    inset 0 0 0 1px oklch(0.3 0.04 150 / 0.8),
-    inset 0 0 56px oklch(0.2 0.03 150 / 0.45),
-    0 1px 2px oklch(0.4 0.05 60 / 0.06),
-    0 4px 12px oklch(0.4 0.05 60 / 0.08);
-  border: 6px solid var(--papan-frame);
-}
-
-.dark .papan-board {
-  --papan: oklch(0.3 0.05 155);
-  --papan-frame: oklch(0.42 0.06 55);
+  .t-stagger-line,
+  .t-rise {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* ============================================================

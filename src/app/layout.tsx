@@ -1,27 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Bricolage_Grotesque,
-  Geist_Mono,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import { Figtree, Geist_Mono } from "next/font/google";
 import { AuthKitProvider } from "@workos-inc/authkit-nextjs/components";
 
 import { AppShell } from "@/components/app-shell";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-display",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["500", "600", "700", "800"],
-});
-
-const jakarta = Plus_Jakarta_Sans({
+const figtree = Figtree({
   variable: "--font-sans",
   subsets: ["latin"],
   display: "swap",
   weight: ["400", "500", "600", "700", "800"],
+});
+
+const figtreeDisplay = Figtree({
+  variable: "--font-display",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["600", "700", "800"],
 });
 
 const geistMono = Geist_Mono({
@@ -33,11 +29,14 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "EduAdmin Pro Premium",
   description:
-    "Platform administrasi sekolah untuk Guru dan Satuan Pendidikan di Indonesia.",
+    "Platform administrasi sekolah dengan arsitektur jalur terpadu untuk Guru dan Satuan Pendidikan di Indonesia.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FBF8F1",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f5f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#111215" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -50,7 +49,7 @@ export default function RootLayout({
   return (
     <html lang="id" dir="ltr" suppressHydrationWarning>
       <body
-        className={`${bricolage.variable} ${jakarta.variable} ${geistMono.variable} font-sans antialiased`}
+        className={`${figtree.variable} ${figtreeDisplay.variable} ${geistMono.variable} font-sans antialiased`}
       >
         <ThemeProvider
           attribute="class"

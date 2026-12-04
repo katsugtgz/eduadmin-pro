@@ -1,10 +1,9 @@
+import { LinePill } from "@/components/ui/transit-line";
 import type { InfoKuotaAi } from "@/db/queries/kuota-ai";
 
 /**
  * AC#5 kuota display. Shows terpakai / batas / tersisa for the active
- * (Tahun Ajaran + Semester) AI budget, with a progress bar so usage is visible
- * at a glance. Pure presentational — the page derives `InfoKuotaAi` inside
- * `withTenant` and passes it in.
+ * (Tahun Ajaran + Semester) AI budget.
  */
 export function KartuKuota({ kuota }: { kuota: InfoKuotaAi }) {
   const persen =
@@ -13,20 +12,15 @@ export function KartuKuota({ kuota }: { kuota: InfoKuotaAi }) {
       : Math.min(100, Math.round((kuota.terpakai / kuota.batas) * 100));
 
   return (
-    <section className="bg-grain flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-warm">
+    <section className="flex flex-col gap-4 rounded-[var(--radius-container)] border border-border bg-card p-6 text-card-foreground shadow-warm">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div className="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="eyebrow-accent"
-          >
-            01
-          </span>
+          <LinePill line="docs" code="01" />
           <h2 className="font-display text-2xl tracking-tight text-foreground">
             Kuota AI
           </h2>
         </div>
-        <p className="text-sm text-muted-foreground">
+        <p className="font-mono text-sm text-muted-foreground">
           {kuota.terpakai} dari {kuota.batas}{" "}
           <span className="text-muted-foreground">(tersisa {kuota.tersisa})</span>
         </p>
