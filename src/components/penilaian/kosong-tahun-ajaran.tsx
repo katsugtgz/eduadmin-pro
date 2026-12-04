@@ -1,10 +1,11 @@
 import Link from "next/link";
 
 import { PageReveal } from "@/components/motion";
+import { HeaderPenilaian } from "@/components/penilaian/header-penilaian";
 
 /**
  * Empty-state Manajemen Penilaian saat belum ada Tahun Ajaran Aktif atau
- * Semester Aktif. Menampilkan header modul (02 — Penilaian) dan ajakan
+ * Semester Aktif. Menampilkan header modul Penilaian dan ajakan
  * mengaktifkan Tahun Ajaran sebelum pekerjaan grading dapat dimulai.
  *
  * Tidak ada data tenant yang dimuat ketika kondisi ini terjadi (identity doc
@@ -20,23 +21,9 @@ export function KosongTahunAjaran({
 }) {
   return (
     <div className="flex flex-col gap-8">
-      <PageReveal
-        as="header"
-        className="relative overflow-hidden rounded-2xl border border-border/60 bg-card p-6 text-card-foreground shadow-warm md:p-8"
-      >
-        <p className="eyebrow-accent">
-          02 — Penilaian
-        </p>
-        <h1 className="mt-3 font-display text-3xl tracking-tight text-foreground sm:text-4xl">
-          Penilaian
-        </h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          Satuan Pendidikan Aktif: {orgName} · Peran Anda:{" "}
-          {roleSlug}
-        </p>
-      </PageReveal>
+      <HeaderPenilaian orgName={orgName} roleSlug={roleSlug} />
       <PageReveal delay={2}>
-        <p className="rounded-2xl border border-dashed border-accent/30 bg-accent/[0.03] p-6 text-center text-sm text-muted-foreground">
+        <p className="rounded-[var(--radius-container)] border border-dashed border-accent/30 bg-accent/[0.03] p-6 text-center text-sm text-muted-foreground">
           Aktifkan Tahun Ajaran terlebih dahulu.{" "}
           <Link
             href="/dashboard/tahun-ajaran"

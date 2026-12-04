@@ -160,7 +160,9 @@ test("tracer: authenticated Pengguna reads Peserta Didik roster", async ({
   await page.getByRole("button", { name: /continue/i }).click();
 
   // Second step: password entry appears after the email is submitted.
-  await page.getByLabel(/password/i).fill(password);
+  // Target the password textbox explicitly so the "Show password" toggle button
+  // with an overlapping label does not trigger a strict-mode violation.
+  await page.getByRole("textbox", { name: /password/i }).fill(password);
   await page.getByRole("button", { name: /(sign in|masuk|continue)/i }).click();
 
   // Step 2 — after sign-in WorkOS redirects to the callback, which seals the
@@ -180,7 +182,8 @@ test("tracer: authenticated Pengguna reads Peserta Didik roster", async ({
   });
   if (await chooser.isVisible({ timeout: 3_000 }).catch(() => false)) {
     await page
-      .getByRole("button", { name: /Pilih .+ sebagai Satuan Pendidikan/i })
+      .getByRole("form", { name: /Pilih .+ sebagai Satuan Pendidikan/i })
+      .getByRole("button")
       .first()
       .click();
     await page.waitForURL("**/dashboard", { timeout: 15_000 });

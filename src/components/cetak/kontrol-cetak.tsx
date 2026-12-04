@@ -43,7 +43,7 @@ export function KontrolCetak({
         </p>
       </div>
 
-      <p className="rounded-lg border border-warning/40 bg-warning/10 p-2 text-xs text-warning-foreground">
+      <p className="rounded-lg border border-warning/40 bg-warning-muted p-2 text-xs text-on-warning-muted">
         Catatan: Tanda Tangan Cetak dan Stempel Cetak adalah elemen format
         dokumen, BUKAN tanda tangan legal atau bukti persetujuan.
       </p>

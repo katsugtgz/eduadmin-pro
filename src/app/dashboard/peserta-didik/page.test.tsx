@@ -196,4 +196,37 @@ describe("PesertaDidikPage — render by akses context (#7 / T7)", () => {
 
     expect(screen.getByText(/Belum ada Peserta Didik/i)).toBeInTheDocument();
   });
+
+  it("shows '500 peserta' when exactly 500 rows are returned", async () => {
+    mocks.getAksesSaya.mockResolvedValue(aksesAktif("guru"));
+    const rows = Array.from({ length: 500 }, (_, idx) => ({
+      ...PD_BUDI,
+      id: `pd_${idx + 1}`,
+      nama: `Peserta ${idx + 1}`,
+    }));
+
+    mocks.listPesertaDidik.mockResolvedValueOnce(rows);
+    await renderPage();
+
+    expect(mocks.listPesertaDidik).toHaveBeenCalledWith(mocks.fakeTx, 501);
+    expect(screen.getByText("500 peserta")).toBeInTheDocument();
+    expect(screen.getByText("Peserta 500")).toBeInTheDocument();
+  }, 15_000);
+
+  it("shows '500+ peserta' and slices to 500 rows when 501 rows are returned", async () => {
+    mocks.getAksesSaya.mockResolvedValue(aksesAktif("guru"));
+    const rows = Array.from({ length: 501 }, (_, idx) => ({
+      ...PD_BUDI,
+      id: `pd_${idx + 1}`,
+      nama: `Peserta ${idx + 1}`,
+    }));
+
+    mocks.listPesertaDidik.mockResolvedValueOnce(rows);
+    await renderPage();
+
+    expect(mocks.listPesertaDidik).toHaveBeenCalledWith(mocks.fakeTx, 501);
+    expect(screen.getByText("500+ peserta")).toBeInTheDocument();
+    expect(screen.getByText("Peserta 500")).toBeInTheDocument();
+    expect(screen.queryByText("Peserta 501")).toBeNull();
+  }, 15_000);
 });

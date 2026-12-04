@@ -47,10 +47,10 @@ export function PilihSatuanPendidikan({
                 <Button
                   type="submit"
                   variant="ghost"
-                  className="group flex h-auto w-full items-center justify-between rounded-none px-5 py-4 hover:bg-overlay-hover"
+                  className="group flex h-auto w-full items-center justify-between gap-3 whitespace-normal rounded-none px-5 py-4 hover:bg-overlay-hover"
                   aria-label={`Pilih ${membership.orgName} (Peran: ${membership.roleSlug})`}
                 >
-                  <span className="flex items-center gap-3.5 text-left">
+                  <span className="flex min-w-0 flex-1 items-center gap-3.5 text-left">
                     <StationNode line="gov" interchange />
                     <span
                       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-element)] border border-line-gov-border/70 bg-line-gov-muted text-line-gov-fg"
@@ -58,17 +58,17 @@ export function PilihSatuanPendidikan({
                     >
                       <Building2 className="h-5 w-5" />
                     </span>
-                    <span className="flex flex-col">
-                      <span className="font-display text-base font-bold text-foreground">
+                    <span className="flex min-w-0 flex-col">
+                      <span className="break-words font-display text-base font-bold text-foreground">
                         {membership.orgName}
                       </span>
-                      <span className="font-mono text-xs font-normal text-muted-foreground">
+                      <span className="break-words font-mono text-xs font-normal text-muted-foreground">
                         Peran: {membership.roleSlug}
                       </span>
                     </span>
                   </span>
                   <ChevronRight
-                    className="h-5 w-5 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground"
+                    className="h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground"
                     aria-hidden="true"
                   />
                 </Button>

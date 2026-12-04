@@ -11,10 +11,10 @@ The 4 canonical transit lines:
 
 | Line | Code | Role | Scope |
 | --- | --- | --- | --- |
-| **L1** | `OP` | Operasional | Daily attendance (`Absensi QR`), offline sync, notifications |
+| **L1** | `OP` | Operasional | Daily attendance (`Absensi Harian`; live QR capture Post-MVP), offline sync, notifications |
 | **L2** | `AK` | Akademik | `Peserta Didik`, `Rombongan Belajar`, `Tahun Ajaran`, `Kurikulum` |
 | **L3** | `DK` | Dokumen & AI | `Penilaian`, `E-Raport`, `Cetak`, `Bank Soal`, `Perangkat Ajar`, `Permintaan AI` |
-| **L4** | `TK` | Tata Kelola | `Profil Saya`, `Pengaturan Sekolah`, `Manajemen Akses`, `Impor/Ekspor`, `Arsip` |
+| **L4** | `TK` | Tata Kelola | `Profil Sekolah`, `Pengaturan Sekolah`, `Manajemen Akses`, `Impor/Ekspor`, `Arsip` |
 
 ## 2. Color & Token Cascade
 
@@ -26,8 +26,8 @@ utilities.
 
 | Role | Token | Usage |
 | --- | --- | --- |
-| Surface/canvas | `--background` | Architectural map-paper canvas (`#f5f5f3` light / `#111215` dark) |
-| Surface/card | `--card` | Crisp primary cards and panels (`#ffffff` light / `#1a1c20` dark) |
+| Surface/canvas | `--background` | Architectural map-paper canvas (`oklch(0.968 0.003 95)` / `#f5f4f2` light, `oklch(0.145 0.007 260)` / `#090a0d` dark) |
+| Surface/card | `--card` | Crisp primary cards and panels (`oklch(1 0 0)` / `#ffffff` light, `oklch(0.22 0.008 260)` / `#181b1e` dark) |
 | Surface/popover | `--popover` | Menus, tooltips, modals |
 | Text/primary | `--foreground` | Primary headings and body copy |
 | Text/muted | `--muted-foreground` | Secondary copy, station codes, metadata |
@@ -40,7 +40,8 @@ utilities.
 
 Every semantic status (`--info`, `--success`, `--warning`, `--destructive`)
 provides a paired strong fill (`--<status>` + `--<status>-foreground`) and a
-muted pill fill (`--<status>-muted` + `--on-<status>-muted`).
+muted pill fill (`--<status>-muted` + `--on-<status>-muted`). For warning text
+and icons placed directly on neutral surfaces, use `--warning-text`.
 
 ### Transit Line Tokens
 
@@ -62,11 +63,13 @@ legibility across light and dark modes.
 ## 4. Concentric Radii, Spacing & Layout
 
 - `--radius-inner`: `0.375rem` (6px) — inner badges, icon pills
-- `--radius-element`: `0.625rem` (10px) — buttons, inputs, nav items
-- `--radius-container`: `0.875rem` (14px) — operational cards, tables, panels
-- `--radius-page`: `1.375rem` (22px) — hero spreads, page headers, modals
+- `--radius-element`: `0.5rem` (8px) — buttons, inputs, nav items
+- `--radius-container`: `0.75rem` (12px) — operational cards, tables, panels
+- `--radius-page`: `1rem` (16px) — hero spreads, page headers, modals
 - Max content width: `max-w-6xl`; shell gutters: `px-4 sm:px-6`.
-- Minimum non-link interactive target size: `44px × 44px` (`h-11`).
+- Minimum target size for shared `Button` (non-link variants), `Input`, and
+  primary navigation controls: `44px × 44px` (`min-h-11` / `h-11`); legacy
+  inline form controls in older modules migrate progressively.
 
 ## 5. Elevation & Surface Strategy
 

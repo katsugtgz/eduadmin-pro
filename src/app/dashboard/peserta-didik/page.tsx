@@ -7,7 +7,7 @@ import { PembatasanAkses } from "@/components/pembatasan-akses";
 import { DaftarPesertaDidik } from "@/components/peserta-didik/daftar-peserta-didik";
 import { FormTambah } from "@/components/peserta-didik/form-tambah";
 import { PilihSatuanPendidikan } from "@/components/pilih-satuan-pendidikan";
-import { LineHeader, LinePill } from "@/components/ui/transit-line";
+import { LineHeader, LinePill, STASIUN_KODE } from "@/components/ui/transit-line";
 
 import {
   simpanPesertaDidikBaruAction,
@@ -15,6 +15,8 @@ import {
 } from "./actions";
 
 export const dynamic = "force-dynamic";
+
+const BATAS_DAFTAR = 500;
 
 export default async function Page() {
   const akses = await getAksesSaya();
@@ -29,7 +31,7 @@ export default async function Page() {
   }
 
   if (!akses.boleh("peserta_didik:baca").diizinkan) {
-    return <PembatasanAkses />;
+    return <PembatasanAkses alasan="izin_terbatas" />;
   }
 
   const bolehTulis =
@@ -37,9 +39,11 @@ export default async function Page() {
     akses.boleh("peserta_didik:ubah").diizinkan;
 
   const { db } = getDb();
-  const peserta = await withTenant(db, akses.membership.orgId, async (tx) =>
-    listPesertaDidik(tx, 500)
+  const hasil = await withTenant(db, akses.membership.orgId, async (tx) =>
+    listPesertaDidik(tx, BATAS_DAFTAR + 1)
   );
+  const adaLebih = hasil.length > BATAS_DAFTAR;
+  const peserta = adaLebih ? hasil.slice(0, BATAS_DAFTAR) : hasil;
 
   return (
     <div className="flex flex-col gap-8 md:gap-10">
@@ -49,7 +53,10 @@ export default async function Page() {
       >
         <div aria-hidden="true" className="h-[3px] w-full bg-line-academic" />
         <div className="p-6 md:p-8">
-          <LinePill line="academic" code="AK-01 · Peserta Didik" />
+          <LinePill
+            line="academic"
+            code={`${STASIUN_KODE.pesertaDidik} · Peserta Didik`}
+          />
           <h1 className="mt-3 font-display text-3xl tracking-tight text-foreground sm:text-4xl">
             Peserta Didik
           </h1>
@@ -71,7 +78,9 @@ export default async function Page() {
         <LineHeader
           line="academic"
           title="Daftar Peserta Didik"
-          count={`${peserta.length} peserta`}
+          count={
+            adaLebih ? `${BATAS_DAFTAR}+ peserta` : `${peserta.length} peserta`
+          }
         />
         <DaftarPesertaDidik
           peserta={peserta}

@@ -13,7 +13,7 @@ const LABEL_STATUS: Record<NonNullable<StatusDokumenAi>, string> = {
 };
 
 const BADGE_STATUS: Record<NonNullable<StatusDokumenAi>, string> = {
-  menunggu: "bg-warning/25 text-warning-foreground",
+  menunggu: "bg-warning-muted text-on-warning-muted",
   disetujui: "bg-success/15 text-success",
   ditolak: "bg-destructive/12 text-destructive",
 };
@@ -62,8 +62,8 @@ export function KontrolVerifikasiAi({
 
       {statusDokumenAi === "menunggu" ? (
         <>
-          <p className="flex items-start gap-1.5 text-xs text-warning-foreground/90">
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" aria-hidden="true" />
+          <p className="flex items-start gap-1.5 text-xs text-on-warning-muted">
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning-text" aria-hidden="true" />
             Konten AI belum diverifikasi tidak dapat digunakan sebagai dokumen
             resmi.
           </p>

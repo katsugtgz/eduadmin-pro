@@ -19,7 +19,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { LineHeader, type TransitLineId } from "@/components/ui/transit-line";
+import {
+  LineHeader,
+  STASIUN_KODE,
+  type TransitLineId,
+} from "@/components/ui/transit-line";
 import { KartuModul, type TampilanKartuModul } from "./kartu-modul";
 import type { IzinReachability } from "./izin-reachability";
 
@@ -78,7 +82,7 @@ export function DaftarModul({
         {
           visible: bolehLihatSinkronisasi,
           icon: CloudOff,
-          kode: "OP-01",
+          kode: STASIUN_KODE.sinkronisasi,
           judul: "Sinkronisasi Data (Mode Offline)",
           deskripsi:
             "Lihat draf tertunda dan sinkronkan saat tersambung kembali.",
@@ -89,7 +93,7 @@ export function DaftarModul({
         {
           visible: bolehLihatAbsensi,
           icon: CalendarCheck,
-          kode: "OP-02",
+          kode: STASIUN_KODE.absensi,
           judul: "Absensi Harian",
           deskripsi: "Catat kehadiran harian Peserta Didik.",
           href: "/dashboard/absensi",
@@ -98,7 +102,7 @@ export function DaftarModul({
         {
           visible: bolehLihatNotifikasi,
           icon: Bell,
-          kode: "OP-03",
+          kode: STASIUN_KODE.notifikasi,
           judul: "Notifikasi",
           deskripsi:
             "Lihat pengingat tugas tertunda dan kelola preferensi notifikasi.",
@@ -116,7 +120,7 @@ export function DaftarModul({
         {
           visible: bolehLihatPesertaDidik,
           icon: Users,
-          kode: "AK-01",
+          kode: STASIUN_KODE.pesertaDidik,
           judul: "Peserta Didik",
           deskripsi:
             "Kelola data Peserta Didik, Wali, Kontak Darurat, dan Mutasi.",
@@ -127,7 +131,7 @@ export function DaftarModul({
         {
           visible: bolehLihatRombonganBelajar,
           icon: GraduationCap,
-          kode: "AK-02",
+          kode: STASIUN_KODE.rombonganBelajar,
           judul: "Rombongan Belajar",
           deskripsi:
             "Kelola Tingkat, Rombongan Belajar, Penempatan, dan Kenaikan Tingkat.",
@@ -137,7 +141,7 @@ export function DaftarModul({
         {
           visible: bolehLihatTahunAjaran,
           icon: Calendar,
-          kode: "AK-03",
+          kode: STASIUN_KODE.tahunAjaran,
           judul: "Tahun Ajaran",
           deskripsi: "Kelola Tahun Ajaran aktif dan riwayat.",
           href: "/dashboard/tahun-ajaran",
@@ -146,7 +150,7 @@ export function DaftarModul({
         {
           visible: bolehLihatBebanMengajar,
           icon: Briefcase,
-          kode: "AK-04",
+          kode: STASIUN_KODE.bebanMengajar,
           judul: "Beban Mengajar",
           deskripsi: "Lihat Beban Mengajar dan Wali Kelas untuk periode aktif.",
           href: "/dashboard/beban-mengajar",
@@ -155,7 +159,7 @@ export function DaftarModul({
         {
           visible: bolehLihatKurikulum,
           icon: BookOpen,
-          kode: "AK-05",
+          kode: STASIUN_KODE.kurikulum,
           judul: "Kurikulum",
           deskripsi:
             "Jelajahi Kurikulum Merdeka: Mata Pelajaran, Fase, Capaian, dan Tujuan Pembelajaran.",
@@ -173,7 +177,7 @@ export function DaftarModul({
         {
           visible: bolehLihatPenilaian,
           icon: ClipboardList,
-          kode: "DK-01",
+          kode: STASIUN_KODE.penilaian,
           judul: "Penilaian",
           deskripsi: "Kelola Komponen Nilai, Penilaian, dan lihat Nilai Akhir.",
           href: "/dashboard/penilaian",
@@ -183,7 +187,7 @@ export function DaftarModul({
         {
           visible: bolehLihatEraport,
           icon: FileText,
-          kode: "DK-02",
+          kode: STASIUN_KODE.eraport,
           judul: "E-Raport",
           deskripsi: "Kelola Draf, Terbit, dan Revisi E-Raport.",
           href: "/dashboard/eraport",
@@ -192,7 +196,7 @@ export function DaftarModul({
         {
           visible: bolehLihatCetak,
           icon: Printer,
-          kode: "DK-03",
+          kode: STASIUN_KODE.cetak,
           judul: "Cetak E-Raport",
           deskripsi: "Pratinjau dan cetak E-Raport dengan Template Cetak.",
           href: "/dashboard/cetak",
@@ -201,7 +205,7 @@ export function DaftarModul({
         {
           visible: bolehLihatBankSoal,
           icon: FileQuestion,
-          kode: "DK-04",
+          kode: STASIUN_KODE.bankSoal,
           judul: "Bank Soal",
           deskripsi: "Kelola Butir Soal dan rakit Paket Soal.",
           href: "/dashboard/bank-soal",
@@ -210,7 +214,7 @@ export function DaftarModul({
         {
           visible: bolehLihatPerangkatAjar,
           icon: BookMarked,
-          kode: "DK-05",
+          kode: STASIUN_KODE.perangkatAjar,
           judul: "Perangkat Ajar",
           deskripsi:
             "Buat dan kelola Modul Ajar, RPP, Silabus, dan dokumen ajar lainnya.",
@@ -220,7 +224,7 @@ export function DaftarModul({
         {
           visible: bolehLihatPermintaanAi,
           icon: Bot,
-          kode: "DK-06",
+          kode: STASIUN_KODE.permintaanAi,
           judul: "Permintaan AI",
           deskripsi: "Buat permintaan AI dan verifikasi draf.",
           href: "/dashboard/permintaan-ai",
@@ -237,7 +241,7 @@ export function DaftarModul({
         {
           visible: bolehLihatAkses,
           icon: KeyRound,
-          kode: "TK-01",
+          kode: STASIUN_KODE.akses,
           judul: "Manajemen Akses",
           deskripsi:
             "Kelola PTK, Pengguna, Izin, dan Pembatasan untuk Satuan Pendidikan ini.",
@@ -248,7 +252,7 @@ export function DaftarModul({
         {
           visible: bolehLihatImporPesertaDidik,
           icon: Upload,
-          kode: "TK-02",
+          kode: STASIUN_KODE.imporPesertaDidik,
           judul: "Impor/Ekspor Peserta Didik",
           deskripsi: "Impor dan ekspor data Peserta Didik.",
           href: "/dashboard/impor-peserta-didik",
@@ -257,7 +261,7 @@ export function DaftarModul({
         {
           visible: bolehLihatArsip,
           icon: Archive,
-          kode: "TK-03",
+          kode: STASIUN_KODE.arsip,
           judul: "Arsip Data",
           deskripsi:
             "Kelola arsip, pemulihan data, retensi, dan riwayat perubahan.",

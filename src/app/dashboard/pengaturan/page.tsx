@@ -6,7 +6,7 @@ import { PembatasanAkses } from "@/components/pembatasan-akses";
 import { FormPengaturan } from "@/components/pengaturan-satuan/form-pengaturan";
 import { FormProfil } from "@/components/pengaturan-satuan/form-profil";
 import { Button } from "@/components/ui/button";
-import { LinePill } from "@/components/ui/transit-line";
+import { LinePill, STASIUN_KODE } from "@/components/ui/transit-line";
 import { getDb, withTenant } from "@/db/client";
 import { getProfilDanPengaturan } from "@/db/queries/satuan-pendidikan";
 import {
@@ -76,7 +76,7 @@ export default async function PengaturanPage() {
   }
 
   if (!canViewPengaturanSatuanPendidikan(membership.roleSlug)) {
-    return <PembatasanAkses />;
+    return <PembatasanAkses alasan="izin_terbatas" />;
   }
 
   const readOnly = !canAdminSatuanPendidikan(membership.roleSlug);
@@ -90,7 +90,10 @@ export default async function PengaturanPage() {
         <div aria-hidden="true" className="h-[3px] w-full bg-line-gov" />
         <div className="flex flex-col gap-3 p-6 md:p-8">
           <div className="flex items-center gap-2">
-            <LinePill line="gov" code="TK-02 · Konfigurasi" />
+            <LinePill
+              line="gov"
+              code={`${STASIUN_KODE.pengaturanSekolah} · Konfigurasi`}
+            />
           </div>
           <h1 className="font-display text-3xl tracking-tight text-foreground sm:text-4xl">
             Pengaturan Sekolah

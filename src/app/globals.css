@@ -69,6 +69,7 @@
 
   --warning: #eab308;
   --warning-foreground: #141619;
+  --warning-text: #854d0e;
   --warning-muted: #fef7db;
   --on-warning-muted: #6e4f00;
 
@@ -192,6 +193,7 @@
 
   --warning: #f2c00b;
   --warning-foreground: #141619;
+  --warning-text: #facc15;
   --warning-muted: oklch(0.45 0.11 85 / 0.34);
   --on-warning-muted: #fae17d;
 
@@ -294,6 +296,7 @@
   --color-on-success-muted: var(--on-success-muted);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-text: var(--warning-text);
   --color-warning-muted: var(--warning-muted);
   --color-on-warning-muted: var(--on-warning-muted);
   --color-border: var(--border);
@@ -343,7 +346,7 @@
   --radius-xl: var(--radius-page);
   --radius-2xl: var(--radius-page);
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, monospace;
   --tracking-eyebrow: var(--tracking-eyebrow);
   --text-eyebrow: var(--text-eyebrow);
@@ -356,6 +359,7 @@
 
   body {
     @apply bg-background text-foreground;
+    --font-display: var(--font-sans);
     font-feature-settings: "cv01", "cv11";
     font-variant-numeric: tabular-nums;
     background-image:
@@ -399,7 +403,7 @@
 }
 
 @utility font-display {
-  font-family: var(--font-display);
+  font-family: var(--font-display, var(--font-sans)), ui-sans-serif, system-ui, sans-serif;
   font-weight: 700;
   letter-spacing: -0.028em;
   line-height: 1.06;
@@ -665,6 +669,7 @@
   html,
   body {
     background: #ffffff !important;
+    background-image: none !important;
     color: #000000 !important;
   }
 

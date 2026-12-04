@@ -70,7 +70,7 @@ const PERAN_AKSES = [
   },
   {
     peran: "Wali Kelas",
-    cakupan: "Pengelolaan rombongan belajar, absensi harian, dan E-Raport.",
+    cakupan: "Pemantauan rombongan belajar, absensi harian, dan E-Raport.",
     dot: "bg-line-academic",
   },
   {
@@ -155,7 +155,7 @@ export default function PanduanPage() {
                 Peran &amp; Akses Sekolah
               </span>
               <span className="font-mono text-[11px] font-semibold text-accent">
-                4 PERAN
+                {PERAN_AKSES.length} PERAN
               </span>
             </div>
             <div className="mt-3.5 flex flex-col gap-2.5">

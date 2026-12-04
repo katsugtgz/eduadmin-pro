@@ -1,4 +1,4 @@
-import type { TransitLineId } from "@/components/ui/transit-line";
+import { STASIUN_KODE, type TransitLineId } from "@/components/ui/transit-line";
 
 export type StasiunBeranda = {
   readonly kode: string;
@@ -16,16 +16,17 @@ export type StasiunBeranda = {
  */
 export const STASIUN_BERANDA: readonly StasiunBeranda[] = [
   {
-    kode: "OP-01",
+    kode: STASIUN_KODE.absensi,
     nama: "Absensi QR",
     mapNama: "Absensi QR",
-    deskripsi: "Pencatatan kehadiran Peserta Didik dengan pindai QR.",
+    deskripsi:
+      "Pencatatan kehadiran harian Peserta Didik (dukungan pemindai QR pasca-MVP).",
     href: "/dashboard/absensi",
     line: "ops",
     interchange: true,
   },
   {
-    kode: "AK-01",
+    kode: STASIUN_KODE.pesertaDidik,
     nama: "Peserta Didik",
     mapNama: "Peserta Didik",
     deskripsi: "Data Peserta Didik, Rombongan Belajar, dan mutasi terpusat.",
@@ -34,7 +35,7 @@ export const STASIUN_BERANDA: readonly StasiunBeranda[] = [
     interchange: true,
   },
   {
-    kode: "DK-01",
+    kode: STASIUN_KODE.penilaian,
     nama: "Input Nilai & E-Raport",
     mapNama: "Input Nilai & E-Raport",
     deskripsi: "Penilaian, Nilai Akhir, dan pratinjau cetak E-Raport.",
@@ -43,7 +44,7 @@ export const STASIUN_BERANDA: readonly StasiunBeranda[] = [
     interchange: true,
   },
   {
-    kode: "DK-02",
+    kode: STASIUN_KODE.bankSoal,
     nama: "Bank Soal",
     mapNama: "Bank Soal",
     deskripsi: "Bank soal terstruktur dengan komposisi dan taksonomi.",
@@ -51,7 +52,7 @@ export const STASIUN_BERANDA: readonly StasiunBeranda[] = [
     line: "docs",
   },
   {
-    kode: "DK-03",
+    kode: STASIUN_KODE.perangkatAjar,
     nama: "Perangkat Ajar",
     mapNama: "Perangkat Ajar",
     deskripsi: "Modul Ajar, ATP, dan bahan ajar terpadu.",
@@ -59,15 +60,15 @@ export const STASIUN_BERANDA: readonly StasiunBeranda[] = [
     line: "docs",
   },
   {
-    kode: "TK-01",
-    nama: "Profil Saya",
-    mapNama: "Profil Saya",
-    deskripsi: "Data akun pengguna, peran aktif, dan informasi kepegawaian.",
+    kode: STASIUN_KODE.profilSekolah,
+    nama: "Profil Sekolah",
+    mapNama: "Profil Sekolah",
+    deskripsi: "Identitas Satuan Pendidikan, NPSN, alamat, dan peran aktif Anda.",
     href: "/dashboard/pengaturan",
     line: "gov",
   },
   {
-    kode: "TK-02",
+    kode: STASIUN_KODE.pengaturanSekolah,
     nama: "Pengaturan Sekolah",
     mapNama: "Pengaturan Sekolah",
     deskripsi: "Identitas, jenjang, dan konfigurasi utama Satuan Pendidikan.",

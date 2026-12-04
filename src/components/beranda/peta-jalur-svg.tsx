@@ -1,6 +1,7 @@
 import { STASIUN_BERANDA, type StasiunBeranda } from "@/components/beranda/stasiun-beranda";
 import {
   LinePill,
+  STASIUN_KODE,
   StationNode,
   TRANSIT_LINES,
   TRANSIT_LINE_ORDER,
@@ -19,7 +20,7 @@ type MapCoord = {
 };
 
 const MAP_COORDS: Record<string, MapCoord> = {
-  "OP-01": {
+  [STASIUN_KODE.absensi]: {
     cx: 332,
     cy: 48,
     labelX: 332,
@@ -29,7 +30,7 @@ const MAP_COORDS: Record<string, MapCoord> = {
     codeY: 71,
     codeAnchor: "start",
   },
-  "AK-01": {
+  [STASIUN_KODE.pesertaDidik]: {
     cx: 264,
     cy: 116,
     labelX: 250,
@@ -39,7 +40,7 @@ const MAP_COORDS: Record<string, MapCoord> = {
     codeY: 139,
     codeAnchor: "start",
   },
-  "DK-01": {
+  [STASIUN_KODE.penilaian]: {
     cx: 196,
     cy: 184,
     labelX: 184,
@@ -49,7 +50,7 @@ const MAP_COORDS: Record<string, MapCoord> = {
     codeY: 207,
     codeAnchor: "end",
   },
-  "DK-02": {
+  [STASIUN_KODE.bankSoal]: {
     cx: 350,
     cy: 184,
     labelX: 350,
@@ -59,7 +60,7 @@ const MAP_COORDS: Record<string, MapCoord> = {
     codeY: 207,
     codeAnchor: "middle",
   },
-  "DK-03": {
+  [STASIUN_KODE.perangkatAjar]: {
     cx: 480,
     cy: 184,
     labelX: 480,
@@ -69,7 +70,7 @@ const MAP_COORDS: Record<string, MapCoord> = {
     codeY: 207,
     codeAnchor: "middle",
   },
-  "TK-01": {
+  [STASIUN_KODE.profilSekolah]: {
     cx: 124,
     cy: 252,
     labelX: 124,
@@ -79,7 +80,7 @@ const MAP_COORDS: Record<string, MapCoord> = {
     codeY: 275,
     codeAnchor: "middle",
   },
-  "TK-02": {
+  [STASIUN_KODE.pengaturanSekolah]: {
     cx: 264,
     cy: 252,
     labelX: 278,
@@ -144,11 +145,14 @@ export function PetaJalurSvg() {
       {/* Screen-reader schematic summary */}
       <p className="sr-only">
         Peta jaringan menampilkan 4 jalur layanan dan 7 stasiun aktif: Jalur L1
-        Operasional (OP-01 Absensi QR), Jalur L2 Akademik (AK-01 Peserta Didik),
-        Jalur L3 Dokumen dan AI (DK-01 Input Nilai dan E-Raport, DK-02 Bank Soal,
-        DK-03 Perangkat Ajar), serta Jalur L4 Tata Kelola (TK-01 Profil Saya,
-        TK-02 Pengaturan Sekolah). Koridor transit menghubungkan Absensi QR,
-        Peserta Didik, Input Nilai dan E-Raport, dan Pengaturan Sekolah.
+        Operasional ({STASIUN_KODE.absensi} Absensi QR), Jalur L2 Akademik (
+        {STASIUN_KODE.pesertaDidik} Peserta Didik), Jalur L3 Dokumen dan AI (
+        {STASIUN_KODE.penilaian} Input Nilai dan E-Raport, {STASIUN_KODE.bankSoal}{" "}
+        Bank Soal, {STASIUN_KODE.perangkatAjar} Perangkat Ajar), serta Jalur L4
+        Tata Kelola ({STASIUN_KODE.profilSekolah} Profil Sekolah,{" "}
+        {STASIUN_KODE.pengaturanSekolah} Pengaturan Sekolah). Koridor transit
+        menghubungkan Absensi QR, Peserta Didik, Input Nilai dan E-Raport, dan
+        Pengaturan Sekolah.
       </p>
 
       {/* Desktop / Tablet Schematic SVG (>= sm) */}
@@ -256,7 +260,7 @@ export function PetaJalurSvg() {
                   <circle
                     cx={coord.cx}
                     cy={coord.cy}
-                    r={stasiun.kode === "DK-03" ? 6.5 : 5.5}
+                    r={stasiun.kode === STASIUN_KODE.perangkatAjar ? 6.5 : 5.5}
                     fill="var(--card)"
                     stroke={lineVar}
                     strokeWidth="3"

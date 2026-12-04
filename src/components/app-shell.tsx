@@ -9,7 +9,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const tahunSekarang = new Date().getFullYear();
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background text-foreground">
+    <div className="flex min-h-dvh flex-col text-foreground">
       <a
         href="#konten-utama"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[var(--radius-element)] focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-foreground focus:shadow-warm-lg"
@@ -18,10 +18,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </a>
 
       <header className="sticky top-0 z-40 border-b border-border bg-card/90 backdrop-blur-md supports-[backdrop-filter]:bg-card/80">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 sm:gap-3 sm:px-6">
           <Link
             href="/"
-            className="group flex shrink-0 items-center gap-2.5 rounded-[var(--radius-element)] font-display text-base leading-tight tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+            className="group flex shrink-0 items-center gap-2 rounded-[var(--radius-element)] font-display text-base leading-tight tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:gap-2.5"
             aria-label="Beranda EduAdmin Pro Premium"
           >
             {/* Obsidian emblem tile stays dark in both themes so line strokes never wash out */}
@@ -63,14 +63,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="inline-flex items-baseline gap-1 text-sm sm:gap-1.5 sm:text-base">
               <span className="font-bold text-foreground">EduAdmin</span>
               <span className="font-medium text-muted-foreground">
-                Pro<span className="max-[374px]:hidden"> Premium</span>
+                Pro<span className="hidden sm:inline"> Premium</span>
               </span>
             </span>
           </Link>
 
           <DesktopNav />
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <TombolTema />
             <NavAuth />
           </div>

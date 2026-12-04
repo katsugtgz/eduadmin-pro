@@ -12,20 +12,20 @@ export const BANTUAN_FAQ: readonly FaqItem[] = [
   {
     kode: "Q-01",
     line: "ops",
-    q: "Bagaimana cara mencatat Absensi QR?",
-    a: "Buka modul Absensi QR dari Beranda atau menu operasional harian, pilih Rombongan Belajar, lalu pindai kode QR siswa untuk mencatat status Hadir, Izin, Sakit, atau Alpa secara cepat dan siap sinkronisasi.",
+    q: "Bagaimana cara mencatat Absensi Harian?",
+    a: "Buka modul Absensi Harian dari Beranda atau menu operasional harian, pilih Rombongan Belajar dan tanggal, lalu catat status Hadir, Izin, Sakit, atau Alpa secara manual. Pemindai QR belum tersedia pada versi awal.",
   },
   {
     kode: "Q-02",
     line: "academic",
     q: "Bagaimana cara menambah Peserta Didik?",
-    a: "Pada Beranda Satuan Pendidikan Aktif, pilih modul Peserta Didik. Admin dan Kepala Sekolah dapat menambah Peserta Didik baru lengkap dengan data Wali, Kontak Darurat, dan mutasi. Guru dan Wali Kelas dapat melihat data sesuai peran masing-masing.",
+    a: "Pada Beranda Satuan Pendidikan Aktif, pilih modul Peserta Didik. Admin dapat menambah Peserta Didik baru lengkap dengan data Wali, Kontak Darurat, dan mutasi. Kepala Sekolah, Guru, dan Wali Kelas dapat melihat data sesuai peran masing-masing.",
   },
   {
     kode: "Q-03",
     line: "docs",
     q: "Bagaimana cara mencatat nilai?",
-    a: "Buka modul Penilaian. Buat Komponen Nilai (misalnya Formatif, Sumatif), kemudian catat Penilaian per Peserta Didik. Nilai Akhir dihitung otomatis dari komponen yang Anda tentukan. Modul Penilaian menerapkan perlindungan kepemilikan data: hanya pemilik catatan nilai yang dapat mengubahnya.",
+    a: "Buka modul Penilaian. Buat Komponen Nilai (misalnya Formatif, Sumatif), kemudian catat Penilaian per Peserta Didik. Nilai Akhir dihitung otomatis dari komponen yang Anda tentukan. Modul Penilaian melindungi kepemilikan data: pemilik catatan nilai dapat mengubahnya, dan Admin dapat mengelola catatan nilai di tingkat Satuan Pendidikan.",
   },
   {
     kode: "Q-04",

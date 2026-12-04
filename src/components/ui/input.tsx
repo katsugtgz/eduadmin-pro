@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  * tap target, `--border-control` >= 3:1 edge contrast, crisp focus ring).
  */
 export const inputVariants = cva(
-  "h-11 rounded-[var(--radius-element)] border border-border-control bg-card px-3 text-sm text-foreground ring-offset-background transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground hover:border-foreground/60 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 disabled:cursor-not-allowed disabled:opacity-50"
+  "h-11 rounded-[var(--radius-element)] border border-border-control bg-card px-3 text-sm text-foreground ring-offset-background transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground hover:border-foreground/60 disabled:hover:border-border-control focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 disabled:cursor-not-allowed disabled:opacity-50"
 );
 
 export type InputVariantProps = VariantProps<typeof inputVariants>;

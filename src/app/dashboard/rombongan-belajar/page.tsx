@@ -66,7 +66,7 @@ export default async function Page() {
   // Page-level visibility gate: those without `rombongan_belajar:baca` see
   // nothing — and crucially, NO tenant data is loaded (no leak).
   if (!akses.boleh("rombongan_belajar:baca").diizinkan) {
-    return <PembatasanAkses />;
+    return <PembatasanAkses alasan="izin_terbatas" />;
   }
 
   const bolehBuat = akses.boleh("rombongan_belajar:buat").diizinkan;

@@ -81,6 +81,25 @@ describe("PembatasanAkses — login affordance by auth state", () => {
     expect(screen.queryByRole("button", { name: /^keluar$/i })).toBeNull();
   });
 
+  it("shows module-permission copy and dashboard link when alasan is izin_terbatas", () => {
+    render(<PembatasanAkses alasan="izin_terbatas" />);
+
+    expect(screen.getByText(/izin modul terbatas/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/tidak memiliki izin untuk membuka modul ini/i),
+    ).toBeInTheDocument();
+
+    const dashboardLink = screen.getByRole("link", {
+      name: /kembali ke dashboard/i,
+    });
+    expect(dashboardLink).toHaveAttribute("href", "/dashboard");
+
+    expect(
+      screen.queryByRole("button", { name: /masuk ke eduadmin/i }),
+    ).toBeNull();
+    expect(screen.queryByRole("button", { name: /^keluar$/i })).toBeNull();
+  });
+
   it("the Masuk button invokes AuthKit refreshAuth on click", async () => {
     refreshAuthMock.mockClear();
     render(<PembatasanAkses authenticated={false} />);

@@ -66,7 +66,7 @@ export function HalamanBantuan({
                 Cakupan Jalur Bantuan
               </span>
               <span className="font-mono text-[11px] font-semibold text-accent">
-                4 JALUR
+                {TRANSIT_LINE_ORDER.length} JALUR
               </span>
             </div>
 

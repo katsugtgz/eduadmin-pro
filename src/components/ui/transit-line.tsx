@@ -78,6 +78,36 @@ export const TRANSIT_LINE_ORDER: readonly TransitLineMeta[] = [
   TRANSIT_LINES.gov,
 ];
 
+/**
+ * Canonical station codes shared across landing and dashboard registries so
+ * module identifiers stay unique across all 4 transit lines.
+ */
+export const STASIUN_KODE = {
+  // L1 Operasional
+  sinkronisasi: "OP-01",
+  absensi: "OP-02",
+  notifikasi: "OP-03",
+  // L2 Akademik
+  pesertaDidik: "AK-01",
+  rombonganBelajar: "AK-02",
+  tahunAjaran: "AK-03",
+  bebanMengajar: "AK-04",
+  kurikulum: "AK-05",
+  // L3 Dokumen & AI
+  penilaian: "DK-01",
+  eraport: "DK-02",
+  cetak: "DK-03",
+  bankSoal: "DK-04",
+  perangkatAjar: "DK-05",
+  permintaanAi: "DK-06",
+  // L4 Tata Kelola
+  akses: "TK-01",
+  imporPesertaDidik: "TK-02",
+  arsip: "TK-03",
+  profilSekolah: "TK-04",
+  pengaturanSekolah: "TK-05",
+} as const;
+
 /** Canonical page-section eyebrow: tinted pill + extending hairline rule. */
 export function SectionEyebrow({
   label,

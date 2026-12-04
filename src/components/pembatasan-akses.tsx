@@ -7,16 +7,40 @@ import { PageReveal } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 
 /**
- * Pembatasan Akses — shown when the Pengguna cannot manage a Satuan
- * Pendidikan. Uses calm cobalt checkpoint styling for normal unauthenticated
- * visits and semantic warning/restricted styling for authenticated users
- * without Keanggotaan.
+ * Reason for showing {@linkcode PembatasanAkses}:
+ * - `"belum_masuk"`: visitor has no authenticated session.
+ * - `"tanpa_keanggotaan"`: authenticated user has zero active Satuan Pendidikan memberships.
+ * - `"izin_terbatas"`: active member lacks the required module permission.
+ */
+export type AlasanPembatasanAkses =
+  | "belum_masuk"
+  | "tanpa_keanggotaan"
+  | "izin_terbatas";
+
+/**
+ * Pembatasan Akses — shown when the Pengguna cannot access the requested
+ * surface. Uses calm cobalt checkpoint styling for unauthenticated visits and
+ * semantic restricted styling for authenticated users lacking membership or
+ * module permission.
  */
 export function PembatasanAkses({
   authenticated = false,
+  alasan,
 }: {
   authenticated?: boolean;
+  alasan?: AlasanPembatasanAkses;
 }) {
+  const mode: AlasanPembatasanAkses =
+    alasan ?? (authenticated ? "tanpa_keanggotaan" : "belum_masuk");
+  const isRestricted = mode !== "belum_masuk";
+
+  const badgeLabel =
+    mode === "tanpa_keanggotaan"
+      ? "Keanggotaan Belum Aktif"
+      : mode === "izin_terbatas"
+        ? "Izin Modul Terbatas"
+        : "Autentikasi Diperlukan";
+
   return (
     <PageReveal
       as="section"
@@ -37,7 +61,7 @@ export function PembatasanAkses({
             y1="8"
             x2="72"
             y2="8"
-            stroke={authenticated ? "var(--destructive)" : "var(--accent)"}
+            stroke={isRestricted ? "var(--destructive)" : "var(--accent)"}
             strokeWidth="3"
             strokeLinecap="round"
           />
@@ -46,7 +70,7 @@ export function PembatasanAkses({
             cy="8"
             r="3.5"
             fill="var(--card)"
-            stroke={authenticated ? "var(--destructive)" : "var(--accent)"}
+            stroke={isRestricted ? "var(--destructive)" : "var(--accent)"}
             strokeWidth="2.5"
           />
           <circle
@@ -61,7 +85,7 @@ export function PembatasanAkses({
             cx="74"
             cy="8"
             r="2.2"
-            fill={authenticated ? "var(--destructive)" : "var(--accent)"}
+            fill={isRestricted ? "var(--destructive)" : "var(--accent)"}
           />
         </svg>
       </div>
@@ -69,13 +93,13 @@ export function PembatasanAkses({
       <div className="flex flex-col items-center gap-5 p-8 text-center sm:p-10">
         <span
           className={
-            authenticated
+            isRestricted
               ? "flex h-14 w-14 items-center justify-center rounded-[var(--radius-container)] border border-destructive/20 bg-destructive-muted text-on-destructive-muted"
               : "flex h-14 w-14 items-center justify-center rounded-[var(--radius-container)] border border-info/20 bg-info-muted text-on-info-muted"
           }
           aria-hidden="true"
         >
-          {authenticated ? (
+          {isRestricted ? (
             <ShieldAlert className="h-7 w-7" />
           ) : (
             <LockKeyhole className="h-7 w-7" />
@@ -85,14 +109,12 @@ export function PembatasanAkses({
         <div className="flex flex-col items-center gap-2">
           <span
             className={
-              authenticated
+              isRestricted
                 ? "inline-flex items-center gap-1.5 rounded-full border border-destructive/25 bg-destructive-muted px-3 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-on-destructive-muted"
                 : "inline-flex items-center gap-1.5 rounded-full border border-info/25 bg-info-muted px-3 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-on-info-muted"
             }
           >
-            {authenticated
-              ? "Keanggotaan Belum Aktif"
-              : "Autentikasi Diperlukan"}
+            {badgeLabel}
           </span>
 
           <h1 className="mt-1 font-display text-2xl tracking-tight text-foreground sm:text-3xl">
@@ -100,7 +122,7 @@ export function PembatasanAkses({
           </h1>
         </div>
 
-        {authenticated ? (
+        {mode === "tanpa_keanggotaan" ? (
           <p
             className="text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base"
             role="alert"
@@ -108,6 +130,15 @@ export function PembatasanAkses({
             Anda belum terdaftar sebagai anggota Satuan Pendidikan mana pun.
             Hubungi Admin Satuan Pendidikan Anda agar diberi Keanggotaan sebelum
             dapat mengelola data sekolah.
+          </p>
+        ) : mode === "izin_terbatas" ? (
+          <p
+            className="text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base"
+            role="alert"
+          >
+            Peran Anda pada Satuan Pendidikan ini tidak memiliki izin untuk
+            membuka modul ini. Hubungi Admin Satuan Pendidikan Anda jika
+            memerlukan akses.
           </p>
         ) : (
           <p
@@ -122,7 +153,7 @@ export function PembatasanAkses({
         <div className="flex w-full items-start gap-3 rounded-[var(--radius-element)] border border-border bg-background px-4 py-3 text-left text-sm text-muted-foreground">
           <ShieldCheck
             className={
-              authenticated
+              isRestricted
                 ? "mt-0.5 h-4 w-4 shrink-0 text-on-destructive-muted"
                 : "mt-0.5 h-4 w-4 shrink-0 text-on-info-muted"
             }
@@ -134,7 +165,7 @@ export function PembatasanAkses({
         </div>
 
         <div className="flex w-full flex-col items-center justify-center gap-3 pt-1 sm:w-auto sm:flex-row">
-          {authenticated ? (
+          {mode === "tanpa_keanggotaan" ? (
             <form
               action={signOutAction}
               aria-label="Keluar dari sesi"
@@ -148,6 +179,20 @@ export function PembatasanAkses({
                 Keluar
               </Button>
             </form>
+          ) : mode === "izin_terbatas" ? (
+            <Button
+              asChild
+              variant="outline"
+              className="group w-full sm:w-auto sm:min-w-[12.5rem]"
+            >
+              <Link href="/dashboard">
+                <ArrowLeft
+                  aria-hidden="true"
+                  className="transition-transform duration-150 group-hover:-translate-x-0.5"
+                />
+                Kembali ke Dashboard
+              </Link>
+            </Button>
           ) : (
             <>
               <TombolMasuk className="w-full sm:w-auto sm:min-w-[12.5rem]" />

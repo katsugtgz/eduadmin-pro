@@ -13,13 +13,6 @@ const figtree = Figtree({
   weight: ["400", "500", "600", "700", "800"],
 });
 
-const figtreeDisplay = Figtree({
-  variable: "--font-display",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["600", "700", "800"],
-});
-
 const geistMono = Geist_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
@@ -34,8 +27,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f5f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#111215" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f4f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#090a0d" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -49,7 +42,7 @@ export default function RootLayout({
   return (
     <html lang="id" dir="ltr" suppressHydrationWarning>
       <body
-        className={`${figtree.variable} ${figtreeDisplay.variable} ${geistMono.variable} font-sans antialiased`}
+        className={`${figtree.variable} ${geistMono.variable} font-sans antialiased`}
       >
         <ThemeProvider
           attribute="class"

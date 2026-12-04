@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 
+import { TRANSIT_LINE_ORDER } from "@/components/ui/transit-line";
+
 import DashboardBantuanPage from "./page";
 
 describe("Dashboard /bantuan page — Pusat Bantuan", () => {
@@ -52,6 +54,30 @@ describe("Dashboard /bantuan page — Pusat Bantuan", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(/docs\/POST-MVP\.md/i),
+    ).toBeInTheDocument();
+  });
+
+  it("reflects accurate manual attendance, Admin-only student creation, Admin grade ownership exception, and dynamic line count", () => {
+    render(<DashboardBantuanPage />);
+    expect(
+      screen.getByRole("heading", {
+        level: 3,
+        name: /Bagaimana cara mencatat Absensi Harian/i,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Pemindai QR belum tersedia pada versi awal/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Admin dapat menambah Peserta Didik baru/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Admin dapat mengelola catatan nilai di tingkat Satuan Pendidikan/i,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(`${TRANSIT_LINE_ORDER.length} JALUR`),
     ).toBeInTheDocument();
   });
 });

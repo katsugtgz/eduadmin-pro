@@ -34,9 +34,9 @@ export function NavAuth() {
             variant="outline"
             size="default"
             aria-label={`Keluar (${user.email})`}
-            className="focus-visible:ring-offset-card"
+            className="px-3 focus-visible:ring-offset-card sm:px-4"
           >
-            <LogOut aria-hidden="true" />
+            <LogOut aria-hidden="true" className="hidden sm:inline-block" />
             Keluar
           </Button>
         </form>
@@ -49,9 +49,9 @@ export function NavAuth() {
       type="button"
       onClick={masuk}
       aria-label="Masuk ke EduAdmin Pro Premium"
-      className="focus-visible:ring-offset-card"
+      className="px-3 focus-visible:ring-offset-card sm:px-4"
     >
-      <LogIn aria-hidden="true" />
+      <LogIn aria-hidden="true" className="hidden sm:inline-block" />
       Masuk
     </Button>
   );
