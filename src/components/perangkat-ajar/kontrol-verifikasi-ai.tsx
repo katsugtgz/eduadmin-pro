@@ -62,7 +62,7 @@ export function KontrolVerifikasiAi({
 
       {statusDokumenAi === "menunggu" ? (
         <>
-          <p className="flex items-start gap-1.5 text-xs text-on-warning-muted">
+          <p className="flex items-start gap-1.5 text-xs text-warning-text">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning-text" aria-hidden="true" />
             Konten AI belum diverifikasi tidak dapat digunakan sebagai dokumen
             resmi.

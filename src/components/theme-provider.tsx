@@ -5,7 +5,7 @@ import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
 
 const THEME_COLORS = {
   light: "#f5f4f2",
-  dark: "#090a0d",
+  dark: "#080a0d",
 } as const;
 
 function ThemeColorSync() {

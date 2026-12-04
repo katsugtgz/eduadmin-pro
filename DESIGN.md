@@ -26,7 +26,7 @@ utilities.
 
 | Role | Token | Usage |
 | --- | --- | --- |
-| Surface/canvas | `--background` | Architectural map-paper canvas (`oklch(0.968 0.003 95)` / `#f5f4f2` light, `oklch(0.145 0.007 260)` / `#090a0d` dark) |
+| Surface/canvas | `--background` | Architectural map-paper canvas (`oklch(0.968 0.003 95)` / `#f5f4f2` light, `oklch(0.145 0.007 260)` / `#080a0d` dark) |
 | Surface/card | `--card` | Crisp primary cards and panels (`oklch(1 0 0)` / `#ffffff` light, `oklch(0.22 0.008 260)` / `#181b1e` dark) |
 | Surface/popover | `--popover` | Menus, tooltips, modals |
 | Text/primary | `--foreground` | Primary headings and body copy |
@@ -67,9 +67,7 @@ legibility across light and dark modes.
 - `--radius-container`: `0.75rem` (12px) — operational cards, tables, panels
 - `--radius-page`: `1rem` (16px) — hero spreads, page headers, modals
 - Max content width: `max-w-6xl`; shell gutters: `px-4 sm:px-6`.
-- Minimum target size for shared `Button` (non-link variants), `Input`, and
-  primary navigation controls: `44px × 44px` (`min-h-11` / `h-11`); legacy
-  inline form controls in older modules migrate progressively.
+- Minimum target size: `44px × 44px` (`min-h-11 min-w-11`) for shared non-link `Button` and icon controls, and `44px` minimum height (`h-11` / `min-h-11`) for shared `Input` and primary navigation links; legacy inline form controls (`h-9` / `h-10`) in older modules migrate progressively.
 
 ## 5. Elevation & Surface Strategy
 

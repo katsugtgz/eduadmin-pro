@@ -21,7 +21,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 sm:gap-3 sm:px-6">
           <Link
             href="/"
-            className="group flex shrink-0 items-center gap-2 rounded-[var(--radius-element)] font-display text-base leading-tight tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:gap-2.5"
+            className="group flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-element)] font-display text-base leading-tight tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:gap-2.5"
             aria-label="Beranda EduAdmin Pro Premium"
           >
             {/* Obsidian emblem tile stays dark in both themes so line strokes never wash out */}
