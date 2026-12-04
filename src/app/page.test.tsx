@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 
+import { STASIUN_BERANDA } from "@/components/beranda/stasiun-beranda";
+import { STASIUN_KODE } from "@/components/ui/transit-line";
+
 import BerandaPage from "./page";
 
 /**
@@ -39,7 +42,7 @@ describe("BerandaPage (landing)", () => {
     render(<BerandaPage />);
 
     const expectedRoutes = new Map([
-      ["Buka Profil Saya", "/dashboard/pengaturan"],
+      ["Buka Profil Sekolah", "/dashboard/pengaturan"],
       ["Buka Pengaturan Sekolah", "/dashboard/pengaturan"],
       ["Buka Peserta Didik", "/dashboard/peserta-didik"],
       ["Buka Input Nilai & E-Raport", "/dashboard/penilaian"],
@@ -50,6 +53,17 @@ describe("BerandaPage (landing)", () => {
 
     for (const [name, href] of expectedRoutes) {
       expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+  });
+
+  it("uses unique canonical station codes across landing and dashboard registries", () => {
+    const allCodes = Object.values(STASIUN_KODE);
+    expect(new Set(allCodes).size).toBe(allCodes.length);
+
+    const landingCodes = STASIUN_BERANDA.map((stasiun) => stasiun.kode);
+    expect(new Set(landingCodes).size).toBe(landingCodes.length);
+    for (const code of landingCodes) {
+      expect(allCodes).toContain(code);
     }
   });
 });

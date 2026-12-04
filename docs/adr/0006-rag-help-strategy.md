@@ -42,11 +42,12 @@ or call a model. The full footprint, verified by reading every file:
 - **`src/components/bantuan-kontekstual.tsx`** — an inline tooltip that wraps a
   `HelpCircle` icon and reveals a **hardcoded `teks` prop** on hover/focus/click.
   No fetch, no query, no model. The `teks` is authored inline at each call site.
-- **`src/app/dashboard/bantuan/page.tsx`** ("Pusat Bantuan") — a static FAQ page.
-  The answers live in a `const FAQ: { q: string; a: string }[]` array at module
-  top, hand-written in Bahasa Indonesia. No retrieval.
-- **`src/app/bantuan/page.tsx`** and **`src/components/pusat-bantuan.tsx`** —
-  the unauthenticated help-center companion surface, also static.
+- **`src/components/bantuan/faq-data.ts`**, **`src/components/bantuan/halaman-bantuan.tsx`**,
+  and **`src/components/bantuan/faq-interaktif.tsx`** — the shared static help
+  corpus (`BANTUAN_FAQ`) and interactive client filter UI rendered by both
+  **`src/app/dashboard/bantuan/page.tsx`** ("Pusat Bantuan") and the
+  unauthenticated companion **`src/app/bantuan/page.tsx`** ("Bantuan"). All
+  answers are hand-written in Bahasa Indonesia; no retrieval or model call.
 - **`src/app/panduan/page.tsx`** ("Panduan") — a static guide page.
 - **`src/components/tur-awal.tsx`** — the first-run tour; static steps.
 
@@ -137,9 +138,9 @@ to build.** T25 owns the build; T25 may not start until this ADR is Accepted.
 - **Corpus: local, curated, PII-free.** The retrievable corpus is limited to:
   - `docs/domain-glossary.md` (domain glossary),
   - `docs/architecture/` (identity-and-access, etc.),
-  - the static help content already authored (`src/app/**/bantuan/`,
-    `src/app/panduan/`, the `FAQ` arrays, the `teks` strings at
-    `bantuan-kontekstual` call sites).
+  - the static help content already authored (`src/components/bantuan/faq-data.ts`,
+    `src/components/bantuan/halaman-bantuan.tsx`, `src/app/panduan/`, the
+    `BANTUAN_FAQ` array, the `teks` strings at `bantuan-kontekstual` call sites).
 - **No PII indexing.** The corpus must not include any tenant-scoped table
   (`peserta_didik`, `ptk`, `wali`, `catatan_audit`, `permintaan_ai.konteks`,
   `draf_ai.konten`, free-text report narratives). The embedding pipeline runs
@@ -233,10 +234,11 @@ anything about a user, a student, a class, or a tenant.**
 - **Help does not get smarter.** A Guru with a question the FAQ does not answer
   must fall back to human support. This is a real product gap, but it is the
   honest gap given the AI posture.
-- **The static help corpus can drift.** As MVP features land, the `FAQ` arrays
-  and `teks` strings must be kept current by hand. There is no retrieval to
-  paper over staleness. Mitigation: the help surfaces are small and centralized;
-  a docs-drift check (T4 pattern) can cover them.
+- **The static help corpus can drift.** As MVP features land, `BANTUAN_FAQ`
+  (`src/components/bantuan/faq-data.ts`) and `teks` strings must be kept current
+  by hand. There is no retrieval to paper over staleness. Mitigation: the help
+  surfaces are small and centralized; a docs-drift check (T4 pattern) can cover
+  them.
 - **A naive future reviewer may flag "you have an AI module but no AI help."**
   This ADR is the response: the deferral is deliberate, inherited from ADR 0003,
   and the slice shape is recorded for when the dependency clears.
@@ -307,11 +309,12 @@ advanced analytics/ML/prediction is explicitly excluded (see above).
   (curriculum seeding and analytics/ML are excluded).
 - `src/components/bantuan-kontekstual.tsx` — the static inline help tooltip
   (hardcoded `teks` prop, no retrieval). Representative of today's help surface.
-- `src/app/dashboard/bantuan/page.tsx` — the static FAQ page (`const FAQ` array,
-  no retrieval). The corpus a future RAG slice would index.
-- `src/app/bantuan/page.tsx`, `src/components/pusat-bantuan.tsx`,
-  `src/app/panduan/page.tsx`, `src/components/tur-awal.tsx` — the remaining
-  static help/guide surfaces.
+- `src/components/bantuan/faq-data.ts`, `src/components/bantuan/halaman-bantuan.tsx`,
+  and `src/components/bantuan/faq-interaktif.tsx` — the centralized static FAQ
+  corpus (`BANTUAN_FAQ`) and shared help-center UI (no retrieval), rendered by
+  both `src/app/dashboard/bantuan/page.tsx` and `src/app/bantuan/page.tsx`.
+- `src/app/panduan/page.tsx`, `src/components/tur-awal.tsx` — the remaining
+  static guide surfaces.
 - `src/db/schema.ts` — **zero** `pgvector`/`vector(`/`embedding` references
   (verified 2026-06-27, T1/T4). pgvector adoption is a new dependency gated by
   this ADR's acceptance.

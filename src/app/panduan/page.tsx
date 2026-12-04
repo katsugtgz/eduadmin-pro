@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
-  Compass,
   LogIn,
   School,
   Users,
 } from "lucide-react";
 
+import { PageReveal } from "@/components/motion";
 import { Button } from "@/components/ui/button";
-import { CardHover, PageReveal, TextStagger } from "@/components/motion";
-import { type StyleWithVars } from "@/lib/utils";
+import {
+  LinePill,
+  SectionEyebrow,
+  TRANSIT_LINES,
+  type TransitLineId,
+} from "@/components/ui/transit-line";
 
 export const metadata: Metadata = {
   title: "Panduan Penggunaan",
@@ -21,189 +25,264 @@ export const metadata: Metadata = {
 };
 
 const LANGKAH: {
+  kode: string;
+  line: TransitLineId;
   judul: string;
   detail: string;
   ikon: React.ComponentType<{ className?: string }>;
 }[] = [
   {
+    kode: "01",
+    line: "gov",
     judul: "Masuk dengan akun Anda",
     detail:
-      "Gunakan tombol Masuk di pojok kanan atas. Akun terdaftar diberi Keanggotaan ke Satuan Pendidikan oleh Admin Anda.",
+      "Gunakan tombol Masuk di pojok kanan atas. Akun terdaftar diberi Keanggotaan Satuan Pendidikan oleh Admin sekolah.",
     ikon: LogIn,
   },
   {
+    kode: "02",
+    line: "ops",
     judul: "Pilih Satuan Pendidikan Aktif",
     detail:
-      "Jika Anda memiliki lebih dari satu Keanggotaan, pilih Satuan Pendidikan yang ingin Anda kelola. Data antar Satuan Pendidikan selalu terisolasi.",
+      "Jika memiliki lebih dari satu Keanggotaan, pilih Satuan Pendidikan yang dikelola. Setiap data sekolah selalu terisolasi.",
     ikon: School,
   },
   {
+    kode: "03",
+    line: "academic",
     judul: "Kelola Peserta Didik dan Nilai",
     detail:
-      "Buka modul Peserta Didik untuk mencatat data, lalu modul Penilaian untuk Komponen Nilai dan Nilai Akhir. Hasilnya dapat dicetak melalui E-Raport.",
+      "Buka modul Peserta Didik untuk mencatat data siswa, lalu catat nilai dan cetak rapor semester melalui E-Raport.",
     ikon: Users,
   },
 ];
 
+const PERAN_AKSES = [
+  {
+    peran: "Admin Satuan Pendidikan",
+    cakupan: "Profil sekolah, PTK, akses pengguna, dan seluruh modul.",
+    dot: "bg-line-gov",
+  },
+  {
+    peran: "Kepala Sekolah",
+    cakupan: "Pemantauan operasional, laporan nilai, dan persetujuan rapor.",
+    dot: "bg-line-ops",
+  },
+  {
+    peran: "Wali Kelas",
+    cakupan: "Pemantauan rombongan belajar, absensi harian, dan E-Raport.",
+    dot: "bg-line-academic",
+  },
+  {
+    peran: "Guru Mata Pelajaran",
+    cakupan: "Penilaian harian, Bank Soal, dan penyusunan Perangkat Ajar.",
+    dot: "bg-line-docs",
+  },
+] as const;
+
 export default function PanduanPage() {
   return (
-    <div className="flex flex-col gap-16 md:gap-24">
-      {/* ════════════════════════════════════════════════════════
-          HERO — editorial spread with oversized index number
-         ════════════════════════════════════════════════════════ */}
+    <div className="flex flex-col gap-10 md:gap-12">
+      {/* HERO — AstryX page header with inset 4-line stripe & role reference */}
       <PageReveal
         as="section"
-        className="bg-grain relative isolate overflow-hidden rounded-2xl border border-border/60 bg-card"
+        className="relative isolate overflow-hidden rounded-[var(--radius-container)] border border-border bg-card shadow-warm"
       >
-        <div
-          aria-hidden="true"
-          className="hero-glow pointer-events-none absolute -right-40 -top-32 h-[28rem] w-[28rem] rounded-full opacity-50 blur-3xl"
-          style={{ "--glow-opacity": 0.55, "--glow-extent": "65%" } as StyleWithVars}
-        />
-        <div
-          aria-hidden="true"
-          className="hero-glow pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full opacity-40 blur-3xl"
-          style={{ "--glow-color": "var(--chart-5)", "--glow-opacity": 0.35, "--glow-extent": "70%" } as StyleWithVars}
-        />
-
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute right-4 top-2 select-none font-display text-[12rem] leading-none tracking-tighter text-foreground/[0.03] sm:text-[16rem] md:right-10 md:text-[20rem]"
-        >
-          01
-        </span>
-
-        <div className="relative px-6 py-14 sm:px-10 sm:py-20 md:px-16 md:py-24">
-          <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-accent">
-            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-            Tur Awal
-          </p>
-
-          <TextStagger
-            as="h1"
-            className="mt-6 font-display text-[2.75rem] leading-[0.95] tracking-tight text-foreground sm:text-7xl md:text-8xl"
-            lines={["Panduan Penggunaan"]}
+        <div className="px-6 pt-5 sm:px-10 sm:pt-6 lg:px-12">
+          <div
+            aria-hidden="true"
+            className="transit-stripe rounded-full opacity-90"
           />
+        </div>
 
-          <p className="mt-8 max-w-2xl text-pretty text-lg text-muted-foreground sm:text-xl md:text-2xl">
-            Tiga langkah untuk mulai mengelola Satuan Pendidikan Anda: masuk,
-            pilih Satuan Pendidikan Aktif, lalu kelola Peserta Didik dan Nilai.
-            Butuh jawaban lebih rinci? Lanjutkan ke{" "}
-            <Link
-              href="/bantuan"
-              className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              Pusat Bantuan
-            </Link>
-            .
-          </p>
+        <div className="grid grid-cols-1 gap-8 px-6 pb-8 pt-6 sm:px-10 sm:pb-10 sm:pt-8 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-10 lg:px-12 lg:pb-12">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-border-emphasized bg-background px-3 py-1">
+              <BookOpen className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              <span className="eyebrow text-muted-foreground">
+                Jalur Mulai · 3 Stasiun
+              </span>
+            </div>
 
-          <div className="mt-10 flex flex-wrap items-center gap-3">
-            <Button asChild size="lg" className="group h-12 px-6 text-base">
-              <Link href="/">
-                Kembali ke Beranda
-                <ArrowRight
-                  aria-hidden="true"
-                  className="transition-transform group-hover:translate-x-0.5"
-                />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="h-12 px-6 text-base"
-            >
-              <Link href="/bantuan">
-                <Compass aria-hidden="true" />
+            <h1 className="mt-5 font-display text-4xl leading-[1.04] tracking-tight text-foreground sm:text-5xl">
+              Panduan Penggunaan
+            </h1>
+
+            <p className="mt-4 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Tiga langkah untuk mulai mengelola Satuan Pendidikan Anda: masuk,
+              pilih Satuan Pendidikan Aktif, lalu kelola Peserta Didik dan Nilai.
+              Butuh jawaban lebih rinci? Lanjutkan ke{" "}
+              <Link
+                href="/bantuan"
+                className="rounded-sm font-semibold text-foreground underline decoration-accent/60 decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+              >
                 Pusat Bantuan
               </Link>
-            </Button>
+              .
+            </p>
+
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <Button asChild size="lg" className="group w-full sm:w-fit">
+                <Link href="/dashboard">
+                  Masuk ke Dashboard
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="transition-transform duration-150 group-hover:translate-x-0.5"
+                  />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="group w-full sm:w-fit"
+              >
+                <Link href="/">
+                  <ArrowLeft
+                    aria-hidden="true"
+                    className="transition-transform duration-150 group-hover:-translate-x-0.5"
+                  />
+                  Kembali ke Beranda
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          {/* Distinct role overview panel (no step duplication, uses divs so listitem count stays exact) */}
+          <div className="rounded-[var(--radius-container)] border border-border bg-background/90 p-5 shadow-warm">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <span className="eyebrow text-muted-foreground">
+                Peran &amp; Akses Sekolah
+              </span>
+              <span className="font-mono text-[11px] font-semibold text-accent">
+                {PERAN_AKSES.length} PERAN
+              </span>
+            </div>
+            <div className="mt-3.5 flex flex-col gap-2.5">
+              {PERAN_AKSES.map((item) => (
+                <div
+                  key={item.peran}
+                  className="flex items-start gap-3 rounded-[var(--radius-element)] border border-border bg-card px-3.5 py-2.5"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${item.dot}`}
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground">
+                      {item.peran}
+                    </p>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      {item.cakupan}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </PageReveal>
 
-      {/* ════════════════════════════════════════════════════════
-          LANGKAH BERIKUTNYA — numbered editorial step cards
-         ════════════════════════════════════════════════════════ */}
-      <section
-        aria-labelledby="langkah-judul"
-        className="flex flex-col gap-8"
-      >
-        <PageReveal className="flex flex-col gap-3" delay={2}>
-          <span
-            aria-hidden="true"
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-warm"
-          >
-            <Compass className="h-5 w-5" />
-          </span>
-          <p className="eyebrow-accent">
-            02 — Onboarding
-          </p>
+      {/* LANGKAH BERIKUTNYA — Un-occluded Transit Stepper + 3 Cards */}
+      <section aria-labelledby="langkah-judul" className="flex flex-col gap-6">
+        <PageReveal className="flex flex-col gap-2" delay={2}>
+          <SectionEyebrow label="Rute Onboarding" line="academic" />
           <h2
             id="langkah-judul"
-            className="font-display text-3xl tracking-tight text-foreground sm:text-4xl md:text-5xl"
+            className="mt-1 font-display text-3xl tracking-tight text-foreground sm:text-4xl"
           >
             Langkah berikutnya
           </h2>
+          <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
+            Ikuti rute berurutan di bawah ini untuk mengaktifkan alur kerja
+            harian sekolah Anda.
+          </p>
         </PageReveal>
 
-        <ol className="grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
-          {LANGKAH.map((step, idx) => {
+        {/* Continuous horizontal route track centered directly over the 3 cards on lg+ */}
+        <div
+          aria-hidden="true"
+          className="relative hidden lg:grid lg:grid-cols-3 lg:gap-5"
+        >
+          <div className="absolute left-[calc((100%-2.5rem)/6)] right-[calc((100%-2.5rem)/6)] top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-gradient-to-r from-line-gov via-line-ops to-line-academic" />
+          {LANGKAH.map((step) => {
+            const meta = TRANSIT_LINES[step.line];
+            return (
+              <div key={step.kode} className="relative z-10 flex justify-center">
+                <span
+                  className={`flex h-8 w-8 items-center justify-center rounded-full border-2 bg-card font-mono text-xs font-bold text-foreground shadow-warm ${meta.ringClass}`}
+                >
+                  {step.kode}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        <ol className="grid list-none grid-cols-1 gap-5 p-0 lg:grid-cols-3">
+          {LANGKAH.map((step) => {
             const Icon = step.ikon;
+            const meta = TRANSIT_LINES[step.line];
             return (
               <li key={step.judul} className="list-none">
-                <CardHover className="group relative flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-warm hover:border-accent/40 hover:shadow-warm-lg">
-                  <div className="flex items-start justify-between gap-4">
+                <div className="flex h-full flex-col rounded-[var(--radius-container)] border border-border bg-card p-6 shadow-warm">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-mono text-xs font-bold text-muted-foreground lg:hidden">
+                        {step.kode}
+                      </span>
+                      <LinePill line={step.line} showLabel />
+                    </div>
                     <span
                       aria-hidden="true"
-                      className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-secondary-foreground transition-colors group-hover:bg-accent group-hover:text-accent-foreground"
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-element)] ${meta.iconWellClass}`}
                     >
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="font-display text-4xl leading-none tracking-tighter text-foreground/[0.08] transition-colors group-hover:text-accent/40"
-                    >
-                      {String(idx + 1).padStart(2, "0")}
+                      <Icon className="h-4.5 w-4.5" />
                     </span>
                   </div>
-                  <h3 className="mt-auto pt-4 font-display text-lg tracking-tight text-foreground sm:text-xl">
+
+                  <h3 className="mt-5 font-display text-xl tracking-tight text-foreground">
                     {step.judul}
                   </h3>
-                  <p className="mt-2 text-pretty text-sm text-muted-foreground sm:text-base">
+                  <p className="mt-2 text-pretty text-sm leading-relaxed text-muted-foreground">
                     {step.detail}
                   </p>
-                </CardHover>
+                </div>
               </li>
             );
           })}
         </ol>
       </section>
 
-      {/* ════════════════════════════════════════════════════════
-          FOOTER NOTE
-         ════════════════════════════════════════════════════════ */}
+      {/* FOOTER NOTE */}
       <PageReveal
         as="aside"
         delay={4}
         aria-label="Catatan kaki"
-        className="border-t border-border pt-10"
+        className="rounded-[var(--radius-container)] border border-border bg-card p-6 shadow-warm"
       >
-        <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-          <BookOpen className="h-4 w-4 text-accent" aria-hidden="true" />
-          Butuh jawaban atas pertanyaan?{" "}
-          <Link
-            href="/bantuan"
-            className="font-medium text-foreground underline-offset-4 hover:underline"
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="inline-flex items-center gap-2.5 text-sm text-muted-foreground sm:text-base">
+            <BookOpen
+              className="h-4 w-4 shrink-0 text-accent"
+              aria-hidden="true"
+            />
+            <span>Butuh jawaban atas pertanyaan operasional sekolah?</span>
+          </p>
+          <Button
+            asChild
+            variant="outline"
+            className="group w-full shrink-0 sm:w-fit"
           >
-            Buka Pusat Bantuan
-          </Link>
-          <ArrowUpRight
-            aria-hidden="true"
-            className="h-4 w-4 text-muted-foreground/60"
-          />
-        </p>
+            <Link href="/bantuan">
+              Buka Pusat Bantuan
+              <ArrowRight
+                aria-hidden="true"
+                className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+              />
+            </Link>
+          </Button>
+        </div>
       </PageReveal>
     </div>
   );

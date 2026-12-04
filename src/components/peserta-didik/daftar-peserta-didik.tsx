@@ -22,12 +22,6 @@ const BULAN_ID = [
   "Desember",
 ] as const;
 
-/**
- * Format a birthdate as a locale-appropriate (Bahasa Indonesia) string, e.g.
- * `15 Mei 2010`. Accepts the Date or ISO `YYYY-MM-DD` string that Drizzle's
- * `date()` column yields. Date-only strings are parsed in LOCAL time (not UTC)
- * so a stored `2010-05-15` never shifts to the previous day across timezones.
- */
 function formatTanggalLahir(value: string | Date): string {
   let d: Date;
   if (value instanceof Date) {
@@ -41,12 +35,10 @@ function formatTanggalLahir(value: string | Date): string {
   return `${d.getDate()} ${BULAN_ID[d.getMonth()]} ${d.getFullYear()}`;
 }
 
-/** Bahasa label for a jenis_kelamin slug (L / P). */
 function labelJenisKelamin(slug: string): string {
   return slug === "P" ? "Perempuan" : "Laki-laki";
 }
 
-/** Bahasa label for a status slug (aktif / pindah / lulus / keluar). */
 function labelStatus(slug: string): string {
   switch (slug) {
     case "aktif":
@@ -62,17 +54,19 @@ function labelStatus(slug: string): string {
   }
 }
 
-/** Badge variant for a status slug, using semantic design tokens. */
-function variantStatus(status: string): NonNullable<BadgeVariantProps["variant"]> {
+/** AstryX INV11 muted status badge variant for a status slug. */
+function variantStatus(
+  status: string
+): NonNullable<BadgeVariantProps["variant"]> {
   switch (status) {
     case "aktif":
-      return "success";
+      return "success-muted";
     case "lulus":
-      return "accent";
+      return "info-muted";
     case "pindah":
-      return "warning";
+      return "warning-muted";
     case "keluar":
-      return "destructive";
+      return "destructive-muted";
     default:
       return "secondary";
   }
@@ -80,10 +74,7 @@ function variantStatus(status: string): NonNullable<BadgeVariantProps["variant"]
 
 /**
  * Read-only or manageable list of Peserta Didik in the active Satuan
- * Pendidikan. When `bolehTulis` is true each row renders its own server form
- * posting to `ubahStatusPesertaDidikAction`. When false
- * (guru / wali_kelas / kepala_sekolah), no forms render — the list is purely
- * informational. Each row's nama links to the T8 detail page.
+ * Pendidikan.
  */
 export function DaftarPesertaDidik({
   peserta,
@@ -96,56 +87,73 @@ export function DaftarPesertaDidik({
 }) {
   if (peserta.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-border bg-muted/40 p-6 text-center text-sm text-muted-foreground">
+      <p className="rounded-[var(--radius-container)] border border-dashed border-border-emphasized bg-card/60 p-6 text-center text-sm text-muted-foreground">
         Belum ada Peserta Didik.
       </p>
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-card text-card-foreground shadow-sm">
+    <div className="overflow-x-auto rounded-[var(--radius-container)] border border-border bg-card text-card-foreground shadow-warm">
       <table className="w-full text-sm">
-        <thead className="border-b border-border bg-muted/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
+        <thead className="border-b border-border bg-muted/60 text-left eyebrow text-muted-foreground">
           <tr>
-            <th scope="col" className="px-4 py-3 font-medium">Nama</th>
-            <th scope="col" className="px-4 py-3 font-medium">NISN</th>
-            <th scope="col" className="px-4 py-3 font-medium">NIS</th>
-            <th scope="col" className="px-4 py-3 font-medium">Tanggal Lahir</th>
-            <th scope="col" className="px-4 py-3 font-medium">Jenis Kelamin</th>
-            <th scope="col" className="px-4 py-3 font-medium">Status</th>
+            <th scope="col" className="px-4 py-3.5 font-semibold">
+              Nama
+            </th>
+            <th scope="col" className="px-4 py-3.5 font-semibold">
+              NISN
+            </th>
+            <th scope="col" className="px-4 py-3.5 font-semibold">
+              NIS
+            </th>
+            <th scope="col" className="px-4 py-3.5 font-semibold">
+              Tanggal Lahir
+            </th>
+            <th scope="col" className="px-4 py-3.5 font-semibold">
+              Jenis Kelamin
+            </th>
+            <th scope="col" className="px-4 py-3.5 font-semibold">
+              Status
+            </th>
             {bolehTulis && (
-              <th scope="col" className="px-4 py-3 font-medium">Aksi</th>
+              <th scope="col" className="px-4 py-3.5 font-semibold">
+                Aksi
+              </th>
             )}
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
           {peserta.map((pd) => (
-            <tr key={pd.id} className="align-top">
-              <td className="px-4 py-3 font-medium">
+            <tr
+              key={pd.id}
+              className="align-top transition-colors hover:bg-overlay-hover"
+            >
+              <td className="px-4 py-3.5 font-medium">
                 <Link
                   href={`/dashboard/peserta-didik/${pd.id}`}
-                  className="text-primary underline-offset-4 hover:underline"
+                  className="font-semibold text-foreground underline decoration-accent/40 decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
                 >
                   {pd.nama}
                 </Link>
               </td>
-              <td className="px-4 py-3 text-muted-foreground">
+              <td className="px-4 py-3.5 font-mono text-xs text-muted-foreground">
                 {pd.nisn ?? "—"}
               </td>
-              <td className="px-4 py-3 text-muted-foreground">
+              <td className="px-4 py-3.5 font-mono text-xs text-muted-foreground">
                 {pd.nis ?? "—"}
               </td>
-              <td className="px-4 py-3 text-muted-foreground">
+              <td className="px-4 py-3.5 text-muted-foreground">
                 {formatTanggalLahir(pd.tanggalLahir)}
               </td>
-              <td className="px-4 py-3">{labelJenisKelamin(pd.jenisKelamin)}</td>
-              <td className="px-4 py-3">
+              <td className="px-4 py-3.5">{labelJenisKelamin(pd.jenisKelamin)}</td>
+              <td className="px-4 py-3.5">
                 <Badge variant={variantStatus(pd.status)}>
                   {labelStatus(pd.status)}
                 </Badge>
               </td>
               {bolehTulis && (
-                <td className="px-4 py-3">
+                <td className="px-4 py-3.5">
                   <FormUbahStatus
                     action={ubahStatusAction}
                     pesertaId={pd.id}

@@ -45,7 +45,7 @@ export default async function Page() {
   }
 
   if (!akses.boleh("cetak:baca").diizinkan) {
-    return <PembatasanAkses />;
+    return <PembatasanAkses alasan="izin_terbatas" />;
   }
 
   const bolehBuat = akses.boleh("cetak:buat").diizinkan;

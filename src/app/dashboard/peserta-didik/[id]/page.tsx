@@ -74,7 +74,7 @@ export default async function Page({
 
   // akses.status === "active"
   if (!akses.boleh("peserta_didik:baca").diizinkan) {
-    return <PembatasanAkses />;
+    return <PembatasanAkses alasan="izin_terbatas" />;
   }
 
   const bolehTulis = akses.boleh("peserta_didik:ubah").diizinkan;

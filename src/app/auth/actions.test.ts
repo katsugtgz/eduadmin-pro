@@ -4,6 +4,8 @@ const mocks = vi.hoisted(() => {
   const cookieStore = { get: vi.fn(), set: vi.fn() };
   return {
     withAuth: vi.fn(),
+    signOut: vi.fn(),
+    refreshSession: vi.fn(),
     listMembershipsForUser: vi.fn(),
     revalidatePath: vi.fn(),
     cookies: vi.fn().mockResolvedValue(cookieStore),
@@ -11,12 +13,19 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-const { withAuth, listMembershipsForUser, revalidatePath, cookieStore } =
-  mocks;
+const {
+  withAuth,
+  signOut,
+  refreshSession,
+  listMembershipsForUser,
+  revalidatePath,
+  cookieStore,
+} = mocks;
 
 vi.mock("@workos-inc/authkit-nextjs", () => ({
   withAuth: mocks.withAuth,
-  signOut: vi.fn(),
+  signOut: mocks.signOut,
+  refreshSession: mocks.refreshSession,
 }));
 vi.mock("@/lib/auth/membership", () => ({
   listMembershipsForUser: mocks.listMembershipsForUser,
@@ -24,7 +33,7 @@ vi.mock("@/lib/auth/membership", () => ({
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("next/headers", () => ({ cookies: mocks.cookies }));
 
-import { pilihSatuanPendidikanAction } from "./actions";
+import { pilihSatuanPendidikanAction, signOutAction } from "./actions";
 
 function formData(obj: Record<string, string>) {
   const fd = new FormData();
@@ -34,6 +43,8 @@ function formData(obj: Record<string, string>) {
 
 beforeEach(() => {
   withAuth.mockReset();
+  signOut.mockReset();
+  refreshSession.mockReset();
   listMembershipsForUser.mockReset();
   cookieStore.set.mockReset();
   revalidatePath.mockReset();
@@ -77,5 +88,51 @@ describe("pilihSatuanPendidikanAction — tenant-injection guard (#4)", () => {
       pilihSatuanPendidikanAction(formData({ orgId: "org_A" }))
     ).rejects.toThrow(/terautentikasi/i);
     expect(cookieStore.set).not.toHaveBeenCalled();
+  });
+});
+
+describe("signOutAction", () => {
+  it("calls signOut() on a middleware-covered route without calling refreshSession()", async () => {
+    withAuth.mockResolvedValue({ user: { id: "u1" } });
+
+    await signOutAction();
+
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(refreshSession).not.toHaveBeenCalled();
+  });
+
+  it("falls back to refreshSession() on public routes outside middleware when authenticated", async () => {
+    withAuth.mockRejectedValue(
+      new Error(
+        "You are calling 'withAuth' on a route that isn't covered by the AuthKit middleware."
+      )
+    );
+    refreshSession.mockResolvedValue({ user: { id: "u1" } });
+
+    await signOutAction();
+
+    expect(refreshSession).toHaveBeenCalledTimes(1);
+    expect(signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects on public routes outside middleware when refreshSession() has no user", async () => {
+    withAuth.mockRejectedValue(
+      new Error(
+        "You are calling 'withAuth' on a route that isn't covered by the AuthKit middleware."
+      )
+    );
+    refreshSession.mockResolvedValue({ user: null });
+
+    await expect(signOutAction()).rejects.toThrow(/terautentikasi/i);
+    expect(refreshSession).toHaveBeenCalledTimes(1);
+    expect(signOut).not.toHaveBeenCalled();
+  });
+
+  it("rejects on a middleware-covered route when unauthenticated without calling refreshSession()", async () => {
+    withAuth.mockResolvedValue({ user: null });
+
+    await expect(signOutAction()).rejects.toThrow(/terautentikasi/i);
+    expect(refreshSession).not.toHaveBeenCalled();
+    expect(signOut).not.toHaveBeenCalled();
   });
 });

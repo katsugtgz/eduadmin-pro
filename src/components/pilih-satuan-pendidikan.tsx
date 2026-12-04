@@ -1,8 +1,9 @@
 import { Building2, ChevronRight } from "lucide-react";
 
 import { pilihSatuanPendidikanAction } from "@/app/auth/actions";
+import { PageReveal } from "@/components/motion";
 import { Button } from "@/components/ui/button";
-import { CardHover, PageReveal } from "@/components/motion";
+import { StationNode } from "@/components/ui/transit-line";
 import type { Membership } from "@/lib/auth/server";
 
 /**
@@ -16,22 +17,26 @@ export function PilihSatuanPendidikan({
   memberships: Membership[];
 }) {
   return (
-    <section className="mx-auto flex w-full max-w-md flex-col gap-6">
-      <PageReveal as="header" className="flex flex-col gap-2">
-        <p className="eyebrow-accent">
-          Keanggotaan
-        </p>
-        <h1 className="font-display text-2xl tracking-tight text-foreground sm:text-3xl">
-          Pilih Satuan Pendidikan
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Anda memiliki lebih dari satu Keanggotaan. Pilih satu Satuan
-          Pendidikan Aktif untuk mulai bekerja.
-        </p>
+    <section className="mx-auto flex w-full max-w-lg flex-col gap-6">
+      <PageReveal
+        as="header"
+        className="overflow-hidden rounded-[var(--radius-container)] border border-border bg-card shadow-warm"
+      >
+        <div aria-hidden="true" className="transit-stripe" />
+        <div className="flex flex-col gap-2 p-6">
+          <p className="eyebrow-accent">Interchange · Keanggotaan</p>
+          <h1 className="font-display text-2xl tracking-tight text-foreground sm:text-3xl">
+            Pilih Satuan Pendidikan
+          </h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Anda memiliki lebih dari satu Keanggotaan. Pilih satu Satuan
+            Pendidikan Aktif untuk mulai bekerja.
+          </p>
+        </div>
       </PageReveal>
 
       <PageReveal delay={2} className="flex flex-col gap-3">
-        <ul className="flex flex-col gap-3">
+        <ul className="divide-y divide-border overflow-hidden rounded-[var(--radius-container)] border border-border bg-card shadow-warm">
           {memberships.map((membership) => (
             <li key={membership.orgId}>
               <form
@@ -39,35 +44,34 @@ export function PilihSatuanPendidikan({
                 aria-label={`Pilih ${membership.orgName} sebagai Satuan Pendidikan aktif`}
               >
                 <input type="hidden" name="orgId" value={membership.orgId} />
-                <CardHover className="group overflow-hidden rounded-2xl border border-border bg-card shadow-warm transition-colors hover:border-accent/40 hover:shadow-warm-lg">
-                  <Button
-                    type="submit"
-                    variant="ghost"
-                    className="flex h-auto w-full items-center justify-between rounded-2xl bg-transparent py-4 pl-4 pr-4 hover:bg-transparent"
-                    aria-label={`Pilih ${membership.orgName} (Peran: ${membership.roleSlug})`}
-                  >
-                    <span className="flex items-center gap-3 text-left">
-                      <span
-                        className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent transition-colors group-hover:bg-accent group-hover:text-accent-foreground"
-                        aria-hidden="true"
-                      >
-                        <Building2 className="h-5 w-5" />
+                <Button
+                  type="submit"
+                  variant="ghost"
+                  className="group flex h-auto w-full items-center justify-between gap-3 whitespace-normal rounded-none px-5 py-4 hover:bg-overlay-hover"
+                  aria-label={`Pilih ${membership.orgName} (Peran: ${membership.roleSlug})`}
+                >
+                  <span className="flex min-w-0 flex-1 items-center gap-3.5 text-left">
+                    <StationNode line="gov" interchange />
+                    <span
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-element)] border border-line-gov-border/70 bg-line-gov-muted text-line-gov-fg"
+                      aria-hidden="true"
+                    >
+                      <Building2 className="h-5 w-5" />
+                    </span>
+                    <span className="flex min-w-0 flex-col">
+                      <span className="break-words font-display text-base font-bold text-foreground">
+                        {membership.orgName}
                       </span>
-                      <span className="flex flex-col">
-                        <span className="text-sm font-semibold text-foreground">
-                          {membership.orgName}
-                        </span>
-                        <span className="text-xs font-normal text-muted-foreground">
-                          Peran: {membership.roleSlug}
-                        </span>
+                      <span className="break-words font-mono text-xs font-normal text-muted-foreground">
+                        Peran: {membership.roleSlug}
                       </span>
                     </span>
-                    <ChevronRight
-                      className="h-5 w-5 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-accent"
-                      aria-hidden="true"
-                    />
-                  </Button>
-                </CardHover>
+                  </span>
+                  <ChevronRight
+                    className="h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground"
+                    aria-hidden="true"
+                  />
+                </Button>
               </form>
             </li>
           ))}

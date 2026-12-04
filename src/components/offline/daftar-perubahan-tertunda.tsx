@@ -173,7 +173,7 @@ function LencanaStatus({
 }) {
   if (status === "menunggu") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning">
+      <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning-muted px-2 py-0.5 text-xs font-medium text-on-warning-muted">
         <Clock className="h-3 w-3" aria-hidden="true" />
         Menunggu
       </span>

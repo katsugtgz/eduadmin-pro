@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { PRIMARY_NAV } from "@/components/main-nav-items";
+import { cn } from "@/lib/utils";
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -15,7 +16,7 @@ export function DesktopNav() {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="ml-6 hidden flex-1 items-center gap-1 md:flex"
+      className="ml-3 hidden flex-1 items-center gap-1 md:flex lg:ml-6"
     >
       {PRIMARY_NAV.map((item) => {
         const active = isActive(pathname, item.href);
@@ -24,21 +25,28 @@ export function DesktopNav() {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`group relative inline-flex h-11 items-center rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            className={cn(
+              "inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-[var(--radius-element)] px-2.5 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card lg:px-3.5",
               active
-                ? "text-foreground"
-                : "text-foreground/70 hover:bg-accent/10 hover:text-accent"
-            }`}
+                ? "bg-secondary font-semibold text-foreground"
+                : "font-medium text-muted-foreground hover:bg-overlay-hover hover:text-foreground"
+            )}
           >
-            {item.label}
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-accent transition-transform duration-200 ${
-                active
-                  ? "scale-x-100"
-                  : "scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100"
-              }`}
+              className={cn(
+                "h-2 w-2 shrink-0 rounded-full transition-colors duration-150",
+                active ? "bg-accent" : "bg-transparent"
+              )}
             />
+            {item.shortLabel === item.label ? (
+              <span>{item.label}</span>
+            ) : (
+              <>
+                <span className="lg:hidden">{item.shortLabel}</span>
+                <span className="hidden lg:inline">{item.label}</span>
+              </>
+            )}
           </Link>
         );
       })}
@@ -51,7 +59,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Navigasi bawah"
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-border bg-background/95 backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-border bg-card/95 backdrop-blur-md md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       {PRIMARY_NAV.map((item) => {
@@ -62,20 +70,22 @@ export function MobileTabBar() {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`relative flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
+            className={cn(
+              "relative flex h-16 flex-col items-center justify-center gap-1 py-1.5 text-xs transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               active
-                ? "text-accent"
-                : "text-foreground/70 hover:text-foreground"
-            }`}
+                ? "font-semibold text-accent"
+                : "font-medium text-foreground/75 hover:text-foreground"
+            )}
           >
             <span
-              aria-hidden="true"
-              className={`absolute top-0 h-0.5 w-8 rounded-full bg-accent transition-transform duration-200 ${
-                active ? "scale-x-100" : "scale-x-0"
-              }`}
-            />
-            <Icon className="h-5 w-5" aria-hidden="true" />
-            {item.shortLabel}
+              className={cn(
+                "flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-150",
+                active ? "bg-accent-muted text-on-accent-muted" : "bg-transparent"
+              )}
+            >
+              <Icon className="h-4.5 w-4.5" aria-hidden="true" />
+            </span>
+            <span>{item.shortLabel}</span>
           </Link>
         );
       })}

@@ -99,7 +99,7 @@ export default async function Page({
   }
 
   if (!akses.boleh("penilaian:baca").diizinkan) {
-    return <PembatasanAkses />;
+    return <PembatasanAkses alasan="izin_terbatas" />;
   }
 
   const sp = await searchParams;

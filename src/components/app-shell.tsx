@@ -1,45 +1,76 @@
 import Link from "next/link";
-import { GraduationCap } from "lucide-react";
 
 import { DesktopNav, MobileTabBar } from "@/components/main-nav";
 import { NavAuth } from "@/components/nav-auth";
 import { TombolTema } from "@/components/tombol-tema";
+import { TRANSIT_LINE_ORDER } from "@/components/ui/transit-line";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const tahunSekarang = new Date().getFullYear();
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background text-foreground">
+    <div className="flex min-h-dvh flex-col text-foreground">
       <a
         href="#konten-utama"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-foreground focus:shadow-warm"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[var(--radius-element)] focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-foreground focus:shadow-warm-lg"
       >
         Langsung ke konten
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/65">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-border bg-card/90 backdrop-blur-md supports-[backdrop-filter]:bg-card/80">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 sm:gap-3 sm:px-6">
           <Link
             href="/"
-            className="group flex items-center gap-2.5 rounded-md font-display text-base leading-tight tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="group flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-element)] font-display text-base leading-tight tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:gap-2.5"
             aria-label="Beranda EduAdmin Pro Premium"
           >
+            {/* Obsidian emblem tile stays dark in both themes so line strokes never wash out */}
             <span
-              className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-warm transition-transform group-hover:-rotate-3"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-element)] border border-black/10 bg-[#141619] text-white shadow-warm transition-transform duration-150 group-hover:scale-[1.03] dark:border-border-emphasized"
               aria-hidden="true"
             >
-              <GraduationCap className="h-5 w-5" />
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M4 16.5L10.5 10H20"
+                  stroke="#38d39f"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M4 7.5H10.5L16.5 13.5H20"
+                  stroke="#ffffff"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle
+                  cx="10.5"
+                  cy="10"
+                  r="3.1"
+                  fill="#141619"
+                  stroke="#ffffff"
+                  strokeWidth="2.1"
+                />
+                <circle cx="17.5" cy="13.5" r="1.9" fill="#ff944d" />
+              </svg>
             </span>
-            <span className="hidden sm:inline">
-              EduAdmin{" "}
-              <span className="text-accent">Pro Premium</span>
+            <span className="inline-flex items-baseline gap-1 text-sm sm:gap-1.5 sm:text-base">
+              <span className="font-bold text-foreground">EduAdmin</span>
+              <span className="font-medium text-muted-foreground">
+                Pro<span className="hidden sm:inline"> Premium</span>
+              </span>
             </span>
-            <span className="sm:hidden">EduAdmin</span>
           </Link>
 
           <DesktopNav />
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <TombolTema />
             <NavAuth />
           </div>
@@ -48,21 +79,47 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <main
         id="konten-utama"
-        className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-8 sm:px-6 md:pb-12 md:pt-12"
+        className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-28 pt-8 sm:px-6 md:pb-14 md:pt-10"
       >
         {children}
       </main>
 
-      <footer className="hidden border-t border-border/60 py-6 text-sm text-muted-foreground md:block">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
-          <p>
-            © {tahunSekarang} EduAdmin{" "}
-            <span className="text-accent">Pro Premium</span>. Dibuat untuk Guru
-            dan Satuan Pendidikan di Indonesia.
+      <footer className="hidden border-t border-border bg-card/75 py-5 text-sm text-muted-foreground md:block">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
+          <p className="text-xs sm:text-sm">
+            © {tahunSekarang}{" "}
+            <span className="font-semibold text-foreground">EduAdmin</span>{" "}
+            <span className="font-medium text-muted-foreground">
+              Pro Premium
+            </span>{" "}
+            · Administrasi Satuan Pendidikan Indonesia.
           </p>
-          <p className="eyebrow">
-            v0.1.0
-          </p>
+          <div className="flex items-center gap-3.5">
+            <div
+              aria-hidden="true"
+              className="hidden items-center gap-2 text-xs text-muted-foreground lg:flex"
+            >
+              {TRANSIT_LINE_ORDER.map((line) => (
+                <span
+                  key={line.id}
+                  className="inline-flex items-center gap-1 font-mono text-[11px]"
+                  title={`${line.code} ${line.label}`}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${line.dotClass}`}
+                  />
+                  {line.code}
+                </span>
+              ))}
+            </div>
+            <span
+              aria-hidden="true"
+              className="hidden h-3.5 w-px bg-border lg:block"
+            />
+            <p className="font-mono text-xs font-medium tracking-normal tabular-nums text-muted-foreground">
+              v0.1.0
+            </p>
+          </div>
         </div>
       </footer>
 

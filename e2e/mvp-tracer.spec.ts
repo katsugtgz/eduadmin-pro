@@ -96,16 +96,15 @@ test("smoke: dev server /health is up (always-green wiring proof)", async ({
 });
 
 /**
- * Key-prop smoke — fails on any React "unique key prop" console.error.
- * Public routes only; auth-gated routes (`/`, `/dashboard/*`) redirect to
- * WorkOS before React hydrates, so their trees need credentials.
+ * Key-prop and console-error smoke on public routes outside AuthKit middleware
+ * (`/`, `/panduan`, `/bantuan` — see `src/middleware.test.ts`).
  */
 test("smoke: public list-rendering pages have no React key-prop warnings", async ({
   page,
 }) => {
   const guard = new ConsoleGuard(page).attach();
 
-  for (const path of ["/panduan", "/bantuan"]) {
+  for (const path of ["/", "/panduan", "/bantuan"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
@@ -114,6 +113,10 @@ test("smoke: public list-rendering pages have no React key-prop warnings", async
     guard.hasKeyPropWarnings,
     `React key-prop warnings on public list pages:\n${guard.formatKeyPropWarnings()}`,
   ).toBe(false);
+  expect(
+    guard.count,
+    `Unexpected console errors on public pages:\n${guard.format()}`,
+  ).toBe(0);
 });
 
 /**
@@ -160,7 +163,9 @@ test("tracer: authenticated Pengguna reads Peserta Didik roster", async ({
   await page.getByRole("button", { name: /continue/i }).click();
 
   // Second step: password entry appears after the email is submitted.
-  await page.getByLabel(/password/i).fill(password);
+  // Target the password textbox explicitly so the "Show password" toggle button
+  // with an overlapping label does not trigger a strict-mode violation.
+  await page.getByRole("textbox", { name: /password/i }).fill(password);
   await page.getByRole("button", { name: /(sign in|masuk|continue)/i }).click();
 
   // Step 2 — after sign-in WorkOS redirects to the callback, which seals the
@@ -180,7 +185,8 @@ test("tracer: authenticated Pengguna reads Peserta Didik roster", async ({
   });
   if (await chooser.isVisible({ timeout: 3_000 }).catch(() => false)) {
     await page
-      .getByRole("button", { name: /Pilih .+ sebagai Satuan Pendidikan/i })
+      .getByRole("form", { name: /Pilih .+ sebagai Satuan Pendidikan/i })
+      .getByRole("button")
       .first()
       .click();
     await page.waitForURL("**/dashboard", { timeout: 15_000 });

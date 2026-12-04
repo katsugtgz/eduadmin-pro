@@ -2,38 +2,22 @@ import { getDb, withTenant } from "@/db/client";
 import { listPesertaDidik } from "@/db/queries/peserta-didik";
 import { getAksesSaya } from "@/lib/auth/akses-saya";
 
+import { PageReveal } from "@/components/motion";
+import { PembatasanAkses } from "@/components/pembatasan-akses";
 import { DaftarPesertaDidik } from "@/components/peserta-didik/daftar-peserta-didik";
 import { FormTambah } from "@/components/peserta-didik/form-tambah";
-import { PembatasanAkses } from "@/components/pembatasan-akses";
 import { PilihSatuanPendidikan } from "@/components/pilih-satuan-pendidikan";
-import { PageReveal } from "@/components/motion";
+import { LineHeader, LinePill, STASIUN_KODE } from "@/components/ui/transit-line";
 
 import {
   simpanPesertaDidikBaruAction,
   ubahStatusPesertaDidikAction,
 } from "./actions";
-import { type StyleWithVars } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-/**
- * Peserta Didik — server-rendered student roster for the active Satuan
- * Pendidikan.
- *
- * Visibility (defense-in-depth UI; NOT authorization — the T6 actions are the
- * authoritative gate, identity doc §12):
- *   - `denied` / `choose` → mirror the dashboard resolution (Pembatasan / Pilih).
- *   - `!boleh("peserta_didik:baca")` → PembatasanAkses, and NO tenant data is
- *     loaded (no leak). Every teaching role (guru / wali_kelas /
- *     kepala_sekolah) has `peserta_didik:baca` by default.
- *   - `baca` but not `buat`+`ubah` (guru / wali_kelas / kepala_sekolah) →
- *     read-only list, no forms.
- *   - `buat` AND `ubah` (admin / dev) → full list + create form + per-row
- *     status form.
- *
- * Tenant scope is derived ONLY from `akses.membership.orgId` (the live WorkOS
- * Keanggotaan) — never from formData (§13).
- */
+const BATAS_DAFTAR = 500;
+
 export default async function Page() {
   const akses = await getAksesSaya();
 
@@ -46,10 +30,8 @@ export default async function Page() {
     );
   }
 
-  // akses.status === "active"
-  // Page-level visibility gate: those without peserta_didik:baca see nothing.
   if (!akses.boleh("peserta_didik:baca").diizinkan) {
-    return <PembatasanAkses />;
+    return <PembatasanAkses alasan="izin_terbatas" />;
   }
 
   const bolehTulis =
@@ -57,29 +39,28 @@ export default async function Page() {
     akses.boleh("peserta_didik:ubah").diizinkan;
 
   const { db } = getDb();
-  const peserta = await withTenant(db, akses.membership.orgId, async (tx) =>
-    listPesertaDidik(tx, 500)
+  const hasil = await withTenant(db, akses.membership.orgId, async (tx) =>
+    listPesertaDidik(tx, BATAS_DAFTAR + 1)
   );
+  const adaLebih = hasil.length > BATAS_DAFTAR;
+  const peserta = adaLebih ? hasil.slice(0, BATAS_DAFTAR) : hasil;
 
   return (
     <div className="flex flex-col gap-8 md:gap-10">
       <PageReveal
         as="header"
-        className="relative overflow-hidden rounded-2xl border border-border/60 bg-card p-6 text-card-foreground shadow-warm md:p-8"
+        className="relative overflow-hidden rounded-[var(--radius-page)] border border-border bg-card text-card-foreground shadow-warm"
       >
-        <div
-          aria-hidden="true"
-          className="hero-glow pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full opacity-40 blur-3xl"
-          style={{ "--glow-opacity": 0.4, "--glow-extent": "70%" } as StyleWithVars}
-        />
-        <div className="relative">
-          <p className="eyebrow-accent">
-            01 — Peserta Didik
-          </p>
+        <div aria-hidden="true" className="h-[3px] w-full bg-line-academic" />
+        <div className="p-6 md:p-8">
+          <LinePill
+            line="academic"
+            code={`${STASIUN_KODE.pesertaDidik} · Peserta Didik`}
+          />
           <h1 className="mt-3 font-display text-3xl tracking-tight text-foreground sm:text-4xl">
             Peserta Didik
           </h1>
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p className="mt-2.5 text-sm text-muted-foreground">
             Satuan Pendidikan Aktif: {akses.membership.orgName} · Peran Anda:{" "}
             {akses.membership.roleSlug}
             {bolehTulis ? "" : " (hanya baca)"}
@@ -93,16 +74,14 @@ export default async function Page() {
         </PageReveal>
       )}
 
-      <PageReveal delay={3} className="flex flex-col gap-3">
-        <div className="flex items-center gap-2.5">
-          <span aria-hidden="true" className="font-mono text-[0.7rem] font-medium text-accent">
-            02
-          </span>
-          <span aria-hidden="true" className="h-px w-6 bg-accent/30" />
-          <h2 className="font-display text-lg tracking-tight text-foreground sm:text-xl">
-            Daftar Peserta Didik
-          </h2>
-        </div>
+      <PageReveal delay={3} className="flex flex-col gap-4">
+        <LineHeader
+          line="academic"
+          title="Daftar Peserta Didik"
+          count={
+            adaLebih ? `${BATAS_DAFTAR}+ peserta` : `${peserta.length} peserta`
+          }
+        />
         <DaftarPesertaDidik
           peserta={peserta}
           bolehTulis={bolehTulis}

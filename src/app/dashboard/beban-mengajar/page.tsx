@@ -77,7 +77,7 @@ export default async function Page() {
   // Page-level visibility gate: beban_mengajar:baca is universal across teaching
   // roles (AC#4). Anyone without it sees nothing.
   if (!akses.boleh("beban_mengajar:baca").diizinkan) {
-    return <PembatasanAkses />;
+    return <PembatasanAkses alasan="izin_terbatas" />;
   }
 
   const bolehKelola = akses.boleh("beban_mengajar:buat").diizinkan;

@@ -16,7 +16,7 @@ const BADGE_STATUS: Record<StatusEraport, string> = {
   terbit:
     "bg-success/15 text-success ring-1 ring-inset ring-success/30",
   revisi:
-    "bg-warning/15 text-warning-foreground ring-1 ring-inset ring-warning/40",
+    "bg-warning-muted text-on-warning-muted ring-1 ring-inset ring-warning/40",
 };
 
 // Module-scope formatter — Intl.DateTimeFormat is expensive to construct.

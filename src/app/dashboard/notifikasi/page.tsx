@@ -52,7 +52,7 @@ export default async function Page() {
 
   // akses.status === "active"
   if (!akses.boleh("notifikasi:baca").diizinkan) {
-    return <PembatasanAkses />;
+    return <PembatasanAkses alasan="izin_terbatas" />;
   }
 
   const myPenggunaId = akses.pengguna?.id;

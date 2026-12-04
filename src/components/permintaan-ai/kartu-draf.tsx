@@ -19,7 +19,7 @@ const LABEL_VERIFIKASI: Record<StatusVerifikasi, string> = {
  * AC#3: a menunggu draft is NOT final — warning signals it still needs review.
  */
 const BADGE_VERIFIKASI: Record<StatusVerifikasi, string> = {
-  menunggu: "bg-warning/25 text-warning-foreground",
+  menunggu: "bg-warning-muted text-on-warning-muted",
   disetujui: "bg-success/15 text-success",
   ditolak: "bg-destructive/12 text-destructive",
 };

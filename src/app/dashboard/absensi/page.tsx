@@ -127,7 +127,7 @@ export default async function Page({
   // Page-level visibility gate: those without `absensi:baca` see nothing —
   // and crucially, NO tenant data is loaded (no leak).
   if (!akses.boleh("absensi:baca").diizinkan) {
-    return <PembatasanAkses />;
+    return <PembatasanAkses alasan="izin_terbatas" />;
   }
 
   const sp = await searchParams;

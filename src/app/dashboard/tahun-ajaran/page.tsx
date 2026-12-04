@@ -50,7 +50,7 @@ export default async function Page() {
   // akses.status === "active"
   // Page-level visibility gate: those without `tahun_ajaran:baca` see nothing.
   if (!akses.boleh("tahun_ajaran:baca").diizinkan) {
-    return <PembatasanAkses />;
+    return <PembatasanAkses alasan="izin_terbatas" />;
   }
 
   const bolehKelola = akses.boleh("tahun_ajaran:kelola").diizinkan;

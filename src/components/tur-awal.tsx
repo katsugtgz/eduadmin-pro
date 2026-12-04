@@ -53,10 +53,8 @@ function tandaiSelesai(): void {
 }
 
 /**
- * Tur Awal — first-visit guided walkthrough. Renders a modal dialog over the
- * dashboard, persists dismissal in `localStorage` (`eapp_tur_selesai`), and can
- * be re-triggered by dispatching the `tur-awal:buka` window event (used by
- * `<TombolTurAwal />`).
+ * Tur Awal — first-visit guided walkthrough presented as a 4-station
+ * transit rail inside an accessible modal dialog.
  */
 export function TurAwal() {
   const [state, dispatch] = useReducer(reducer, initialState);
@@ -107,43 +105,63 @@ export function TurAwal() {
       aria-labelledby="tur-awal-judul"
       aria-describedby="tur-awal-deskripsi"
       onCancel={lewati}
-      className="m-0 fixed inset-0 z-50 flex items-end justify-center border-0 bg-black/50 p-4 focus-visible:outline-none sm:items-center"
+      className="fixed inset-0 z-50 m-0 flex items-end justify-center border-0 bg-black/55 p-4 backdrop-blur-[2px] focus-visible:outline-none sm:items-center"
     >
-      <div className="w-full max-w-md rounded-t-xl border border-border bg-card p-6 text-card-foreground shadow-xl sm:rounded-xl">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          {`Tur Awal · Langkah ${state.langkah + 1} dari ${STEP_TITLES.length}`}
-        </p>
-        <h2
-          id="tur-awal-judul"
-          className="mt-2 text-lg font-semibold tracking-tight"
-        >
-          {STEP_TITLES[state.langkah]}
-        </h2>
-        <p
-          id="tur-awal-deskripsi"
-          className="mt-2 text-sm text-muted-foreground"
-        >
-          {STEP_DESCRIPTIONS[state.langkah]}
-        </p>
+      <div className="w-full max-w-md overflow-hidden rounded-[var(--radius-page)] border border-border bg-card text-card-foreground shadow-astryx-high">
+        <div aria-hidden="true" className="transit-stripe" />
 
-        <div className="mt-5 flex items-center justify-between gap-2">
-          <Button variant="ghost" onClick={lewati}>
-            Lewati
-          </Button>
-          <span className="flex gap-1" aria-hidden="true">
+        <div className="p-6">
+          <p className="eyebrow-accent">
+            {`Tur Awal · Langkah ${state.langkah + 1} dari ${STEP_TITLES.length}`}
+          </p>
+          <h2
+            id="tur-awal-judul"
+            className="mt-2 font-display text-xl font-bold tracking-tight text-foreground"
+          >
+            {STEP_TITLES[state.langkah]}
+          </h2>
+          <p
+            id="tur-awal-deskripsi"
+            className="mt-2 text-sm leading-relaxed text-muted-foreground"
+          >
+            {STEP_DESCRIPTIONS[state.langkah]}
+          </p>
+
+          {/* 4-station transit rail progress */}
+          <div
+            className="mt-5 flex items-center gap-1.5"
+            aria-hidden="true"
+          >
             {STEP_TITLES.map((_, i) => (
-              <span
-                key={i}
-                className={cn(
-                  "h-1.5 w-1.5 rounded-full",
-                  i === state.langkah ? "bg-primary" : "bg-border",
-                )}
-              />
+              <div key={i} className="flex flex-1 items-center gap-1.5">
+                <span
+                  className={cn(
+                    "h-2.5 w-2.5 shrink-0 rounded-full border-2 transition-colors",
+                    i <= state.langkah
+                      ? "border-accent bg-accent"
+                      : "border-border-emphasized bg-card"
+                  )}
+                />
+                {i < STEP_TITLES.length - 1 ? (
+                  <span
+                    className={cn(
+                      "h-[2px] flex-1 rounded-full transition-colors",
+                      i < state.langkah ? "bg-accent" : "bg-border"
+                    )}
+                  />
+                ) : null}
+              </div>
             ))}
-          </span>
-          <Button onClick={selanjutnya}>
-            {isLast ? "Selesai" : "Selanjutnya"}
-          </Button>
+          </div>
+
+          <div className="mt-6 flex items-center justify-between gap-3">
+            <Button variant="ghost" onClick={lewati}>
+              Lewati
+            </Button>
+            <Button onClick={selanjutnya}>
+              {isLast ? "Selesai" : "Selanjutnya"}
+            </Button>
+          </div>
         </div>
       </div>
     </dialog>
@@ -152,7 +170,7 @@ export function TurAwal() {
 
 /**
  * Tombol Tur Awal — clears the dismissal flag and dispatches the event that
- * `<TurAwal />` listens for. Mount anywhere a Pengguna can re-start the tour.
+ * `<TurAwal />` listens for.
  */
 export function TombolTurAwal({
   className,

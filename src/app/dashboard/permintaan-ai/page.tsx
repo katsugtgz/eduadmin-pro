@@ -56,7 +56,7 @@ export default async function Page() {
   }
 
   if (!akses.boleh("permintaan_ai:baca").diizinkan) {
-    return <PembatasanAkses />;
+    return <PembatasanAkses alasan="izin_terbatas" />;
   }
 
   const bolehBuat = akses.boleh("permintaan_ai:buat").diizinkan;

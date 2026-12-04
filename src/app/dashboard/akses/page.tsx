@@ -53,7 +53,7 @@ export default async function Page() {
   // akses.status === "active"
   // Page-level visibility gate: those without `akses:baca` see nothing.
   if (!akses.boleh("akses:baca").diizinkan) {
-    return <PembatasanAkses />;
+    return <PembatasanAkses alasan="izin_terbatas" />;
   }
 
   const bolehKelola = akses.boleh("akses:kelola").diizinkan;
