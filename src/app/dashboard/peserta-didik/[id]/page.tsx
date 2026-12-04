@@ -96,12 +96,12 @@ export default async function Page({
     return (
       <PageReveal
         as="section"
-        className="relative mx-auto flex max-w-md flex-col items-center gap-4 overflow-hidden rounded-2xl border border-border/60 bg-card p-8 text-center text-card-foreground shadow-warm md:p-10"
+        className="relative mx-auto flex max-w-md flex-col items-center gap-4 overflow-hidden rounded-[32px] border border-outline-variant/65 bg-surface-container-low p-8 text-center text-on-surface shadow-warm md:p-10"
       >
         <div
           aria-hidden="true"
-          className="hero-glow pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-30 blur-3xl"
-          style={{ "--glow-opacity": 0.3, "--glow-extent": "70%" } as StyleWithVars}
+          className="hero-glow pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full blur-3xl"
+          style={{ "--glow-opacity": "0.16" } as StyleWithVars}
         />
         <p className="relative eyebrow-accent">
           404
@@ -122,12 +122,12 @@ export default async function Page({
     <div className="flex flex-col gap-8 md:gap-10">
       <PageReveal
         as="header"
-        className="relative overflow-hidden rounded-2xl border border-border/60 bg-card p-6 text-card-foreground shadow-warm md:p-8"
+        className="relative overflow-hidden rounded-[32px] border border-outline-variant/65 bg-surface-container-low p-6 text-on-surface shadow-warm md:p-8"
       >
         <div
           aria-hidden="true"
-          className="hero-glow pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full opacity-40 blur-3xl"
-          style={{ "--glow-opacity": 0.4, "--glow-extent": "70%" } as StyleWithVars}
+          className="hero-glow pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full blur-3xl"
+          style={{ "--glow-opacity": "0.18" } as StyleWithVars}
         />
         <div className="relative">
           <p className="eyebrow-accent">

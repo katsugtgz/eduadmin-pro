@@ -2,15 +2,12 @@ import Link from "next/link";
 import { Settings } from "lucide-react";
 
 import { CardHover, PageReveal } from "@/components/motion";
+import { Button } from "@/components/ui/button";
 
 /**
  * Ringkasan status Satuan Pendidikan aktif: tombol Pengaturan Sekolah
  * (hanya untuk peran admin / kepala_sekolah / dev), kartu hitung data contoh
- * hasil kueri tenant-scoped, dan kartu "Segera hadir" untuk modul yang belum
- * diaktifkan.
- *
- * `jumlahCatatan` adalah `null` bila DB tidak dikonfigurasi di lingkungan ini
- * (query diturunkan ke cabang catch di parent).
+ * hasil kueri tenant-scoped, dan kartu "Berikutnya" untuk modul lanjutan.
  */
 export function RingkasanTenant({
   bolehAtur,
@@ -23,36 +20,33 @@ export function RingkasanTenant({
     <>
       {bolehAtur && (
         <PageReveal delay={2}>
-          <Link
-            href="/dashboard/pengaturan"
-            className="inline-flex h-11 items-center gap-2 rounded-xl border border-input bg-background px-4 text-sm font-medium shadow-warm transition-colors hover:border-accent/40 hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Settings className="h-4 w-4" aria-hidden="true" />
-            Pengaturan Sekolah
-          </Link>
+          <Button asChild variant="secondary">
+            <Link href="/dashboard/pengaturan">
+              <Settings className="h-4 w-4" aria-hidden="true" />
+              Pengaturan Sekolah
+            </Link>
+          </Button>
         </PageReveal>
       )}
 
       <PageReveal delay={3} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <CardHover className="rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-warm hover:border-accent/40">
-          <p className="eyebrow text-muted-foreground">
+        <CardHover className="rounded-[24px] border border-outline-variant/65 bg-surface-container-low p-6 text-on-surface shadow-warm hover:border-primary/40">
+          <p className="eyebrow text-on-surface-variant">
             Data contoh (tenant)
           </p>
-          <p className="mt-2 font-display text-3xl text-foreground">
+          <p className="mt-2 font-display text-3xl text-on-surface">
             {jumlahCatatan === null ? "—" : jumlahCatatan}
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1.5 text-xs leading-relaxed text-on-surface-variant">
             Jumlah catatan yang terisolasi per Satuan Pendidikan.
           </p>
         </CardHover>
-        <div className="rounded-2xl border border-dashed border-border bg-accent/[0.03] p-5">
-          <p className="eyebrow text-accent/80">
-            Berikutnya
-          </p>
-          <p className="mt-2 text-sm font-medium text-foreground">
+        <div className="rounded-[24px] border border-dashed border-outline-variant bg-surface-container/60 p-6">
+          <p className="eyebrow-accent">Berikutnya</p>
+          <p className="mt-2 font-display text-lg text-on-surface">
             Modul tambahan
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">
+          <p className="mt-1 text-xs leading-relaxed text-on-surface-variant">
             Arsip, laporan lanjutan, dan modul operasional lainnya akan
             bertahap aktif di dalam Satuan Pendidikan ini.
           </p>

@@ -21,9 +21,7 @@ function reducer(state: State, action: Action): State {
 }
 
 /**
- * Bantuan Kontekstual — inline help tooltip that wraps a help icon next to a
- * label or field. Reveals the `teks` on hover, focus, or click; keyboard users
- * tab to it and press Enter/Esc.
+ * Bantuan Kontekstual — inline help tooltip rendered as an M3 rich inverse surface.
  */
 export function BantuanKontekstual({
   teks,
@@ -51,7 +49,7 @@ export function BantuanKontekstual({
         onBlur={() => dispatch({ type: "close" })}
         onMouseEnter={() => dispatch({ type: "open" })}
         onMouseLeave={() => dispatch({ type: "close" })}
-        className="inline-flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="inline-flex h-7 w-7 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-secondary-container hover:text-on-secondary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <HelpCircle className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -59,7 +57,7 @@ export function BantuanKontekstual({
         <span
           role="tooltip"
           id={tooltipId}
-          className="absolute bottom-full left-1/2 z-50 mb-2 w-max max-w-xs -translate-x-1/2 rounded-md border border-border/60 bg-popover p-3 text-xs text-popover-foreground shadow-warm"
+          className="absolute bottom-full left-1/2 z-50 mb-2 w-max max-w-xs -translate-x-1/2 rounded-[14px] bg-inverse-surface px-3.5 py-2.5 text-xs leading-relaxed text-inverse-on-surface shadow-warm-lg"
         >
           {teks}
         </span>

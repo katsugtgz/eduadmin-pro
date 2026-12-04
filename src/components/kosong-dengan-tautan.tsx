@@ -17,15 +17,15 @@ export function KosongDenganTautan({
   judul,
 }: KosongDenganTautanProps) {
   return (
-    <section className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-accent/30 bg-accent/[0.03] p-6 text-center text-sm text-muted-foreground">
+    <section className="flex flex-col items-center gap-4 rounded-[28px] border border-dashed border-outline-variant bg-surface-container-low/80 p-8 text-center text-sm text-on-surface-variant">
       {judul ? (
-        <h3 className="font-display text-lg tracking-tight text-foreground">
+        <h3 className="font-display text-lg tracking-tight text-on-surface">
           {judul}
         </h3>
       ) : null}
-      <p>{pesan}</p>
+      <p className="max-w-md text-pretty leading-relaxed">{pesan}</p>
       {href && labelTautan ? (
-        <Button asChild variant="outline" size="sm">
+        <Button asChild variant="secondary" size="sm">
           <Link href={href}>{labelTautan}</Link>
         </Button>
       ) : null}

@@ -1,4 +1,10 @@
-import { BookOpen, CircleHelp, Home, type LucideIcon } from "lucide-react";
+import {
+  BookOpen,
+  CircleHelp,
+  Home,
+  LayoutDashboard,
+  type LucideIcon,
+} from "lucide-react";
 
 export type NavItem = {
   href: string;
@@ -9,6 +15,12 @@ export type NavItem = {
 
 export const PRIMARY_NAV: NavItem[] = [
   { href: "/", label: "Beranda", icon: Home, shortLabel: "Beranda" },
+  {
+    href: "/dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    shortLabel: "Dashboard",
+  },
   {
     href: "/panduan",
     label: "Panduan Penggunaan",

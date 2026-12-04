@@ -13,10 +13,8 @@ const LABEL_STATUS: Record<StatusEraport, string> = {
 
 const BADGE_STATUS: Record<StatusEraport, string> = {
   draf: "bg-muted text-muted-foreground ring-1 ring-inset ring-border",
-  terbit:
-    "bg-success/15 text-success ring-1 ring-inset ring-success/30",
-  revisi:
-    "bg-warning/15 text-warning-foreground ring-1 ring-inset ring-warning/40",
+  terbit: "bg-success-container text-on-success-container",
+  revisi: "bg-warning-container text-on-warning-container",
 };
 
 // Module-scope formatter — Intl.DateTimeFormat is expensive to construct.

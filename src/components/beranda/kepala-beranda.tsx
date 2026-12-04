@@ -1,26 +1,67 @@
 import Link from "next/link";
 import { useId } from "react";
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Compass,
+  GraduationCap,
+  ShieldCheck,
+} from "lucide-react";
 
-import { PageReveal } from "@/components/motion";
+import { Button } from "@/components/ui/button";
+
+const RINGKASAN_KEHADIRAN = [
+  { label: "Hadir", nilai: 28, warna: "bg-success" },
+  { label: "Izin", nilai: 2, warna: "bg-info" },
+  { label: "Sakit", nilai: 1, warna: "bg-warning" },
+  { label: "Alpa", nilai: 1, warna: "bg-destructive" },
+] as const;
 
 /**
- * KepalaBeranda — hero "papan tulis" (chalkboard).
- * Papan hijau berbingkai kayu dengan tulisan kapur: ruang kelas Indonesia
- * sebagai identitas produk administrasi sekolah.
+ * KepalaBeranda — Hero Material 3 Expressive dengan tata letak asimetris
+ * (narasi utama + pratinjau ruang kerja bento) dan latar matriks titik halus.
+ *
+ * Catatan test contract (`kepala-beranda.test.tsx`): seluruh `<svg rect>`
+ * di dalam komponen ini harus merujuk `patternId` dari `<pattern>`, sehingga
+ * ikon di dalam hero tidak menggunakan ikon Lucide berbasis `<rect>`.
  */
 export function KepalaBeranda() {
   const patternId = `papan-grid-${useId().replaceAll(":", "")}`;
 
   return (
-    <PageReveal
-      as="section"
-      className="papan-board relative isolate overflow-hidden rounded-2xl"
-    >
-      {/* Grid kapur samar di permukaan papan */}
+    <section className="relative isolate overflow-hidden rounded-[32px] bg-surface-container-low p-4 shadow-warm ring-1 ring-inset ring-outline-variant/35 dark:ring-white/[0.06] sm:p-9 lg:p-11">
+      {/* Lapisan ambient tonal lembut */}
+      <div
+        aria-hidden="true"
+        className="hero-glow pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full blur-3xl dark:opacity-55"
+        style={
+          {
+            "--glow-color": "var(--primary)",
+            "--glow-opacity": "0.18",
+          } as React.CSSProperties
+        }
+      />
+      <div
+        aria-hidden="true"
+        className="hero-glow pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full blur-3xl dark:opacity-55"
+        style={
+          {
+            "--glow-color": "var(--tertiary)",
+            "--glow-opacity": "0.14",
+          } as React.CSSProperties
+        }
+      />
+
+      {/* Matriks titik 1:1 CSS pixels, dipudarkan radial agar tidak menumpuk teks */}
       <svg
-        className="pointer-events-none absolute inset-0 h-full w-full text-papan-foreground/[0.06]"
-        viewBox="0 0 400 300"
-        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 h-full w-full text-on-surface/[0.06]"
+        style={{
+          maskImage:
+            "radial-gradient(ellipse 68% 72% at 78% 38%, black 0%, transparent 78%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 68% 72% at 78% 38%, black 0%, transparent 78%)",
+        }}
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         fill="none"
@@ -30,85 +71,169 @@ export function KepalaBeranda() {
             id={patternId}
             x="0"
             y="0"
-            width="50"
-            height="50"
+            width="24"
+            height="24"
             patternUnits="userSpaceOnUse"
           >
-            <path d="M0 25 H50 M25 0 V50" stroke="currentColor" strokeWidth="0.6" />
+            <circle cx="2" cy="2" r="1.15" fill="currentColor" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill={`url(#${patternId})`} />
       </svg>
 
-      <div className="relative px-6 py-12 sm:px-12 sm:py-16">
-        <p className="font-mono text-sm text-papan-foreground/70">
-          Selamat datang di
-        </p>
+      <div className="relative grid gap-5 lg:grid-cols-12 lg:items-center lg:gap-10">
+        {/* Kolom Narasi Utama */}
+        <div className="flex flex-col items-start lg:col-span-7">
+          <p className="inline-flex items-center gap-2 rounded-full bg-primary-container px-3.5 py-1.5 text-xs font-semibold text-on-primary-container">
+            <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+            Administrasi Sekolah Indonesia
+          </p>
 
-        <h1 className="mt-3 max-w-3xl font-display text-4xl leading-[1.02] tracking-tight text-papan-foreground sm:text-6xl">
-          EduAdmin Pro <span className="text-kapur">Premium</span>
-        </h1>
+          <h1 className="mt-3.5 max-w-2xl font-display text-[2.2rem] leading-[1.04] tracking-[-0.028em] text-on-surface sm:mt-5 sm:text-5xl lg:text-[3.4rem]">
+            EduAdmin <span className="text-primary">Pro</span>
+          </h1>
 
-        {/* Garis kapur bawah judul */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 300 12"
-          preserveAspectRatio="none"
-          className="mt-4 block h-3 w-56 text-kapur sm:w-72"
-        >
-          <path
-            d="M2 8 C 40 2, 80 10, 120 6 S 200 2, 298 7"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-          />
-        </svg>
+          <p className="mt-2.5 max-w-xl text-pretty text-sm font-normal leading-relaxed text-on-surface-variant sm:mt-4 sm:text-base sm:leading-relaxed">
+            Kelola Peserta Didik, Penilaian, E-Raport, Bank Soal, Perangkat
+            Ajar, hingga Absensi QR dalam satu ruang kerja tenang per Satuan
+            Pendidikan.
+          </p>
 
-        <p className="mt-6 max-w-prose text-pretty text-base text-papan-foreground/80 sm:text-lg">
-          Satu produk untuk mengelola administrasi Satuan Pendidikan Anda:
-          Peserta Didik, Nilai, E-Raport, Bank Soal, Perangkat Ajar, hingga
-          Absensi QR.
-        </p>
+          <div className="mt-4 grid w-full grid-cols-1 gap-2.5 sm:mt-7 sm:flex sm:w-auto sm:flex-wrap sm:gap-3">
+            <Button asChild size="lg" className="group w-full sm:w-auto">
+              <Link href="/dashboard">
+                Masuk ke Dashboard
+                <ArrowRight
+                  className="transition-transform duration-200 ease-[var(--spring-spatial-fast)] group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="secondary"
+              className="w-full sm:w-auto"
+            >
+              <Link href="/panduan">
+                <Compass aria-hidden="true" />
+                Tur Awal
+              </Link>
+            </Button>
+          </div>
 
-        <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <Link
-            href="/dashboard"
-            className="rounded-lg border-2 border-papan-foreground/80 px-6 py-3 font-semibold text-papan-foreground transition-colors hover:bg-papan-foreground hover:text-papan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kapur focus-visible:ring-offset-2 focus-visible:ring-offset-papan"
-          >
-            Masuk ke Dashboard
-          </Link>
-          <Link
-            href="/panduan"
-            className="rounded-sm py-3 font-medium text-papan-foreground/90 underline decoration-papan-foreground/40 decoration-2 underline-offset-4 hover:decoration-papan-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kapur focus-visible:ring-offset-2 focus-visible:ring-offset-papan"
-          >
-            Tur Awal
-          </Link>
+          <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-outline-variant/60 pt-3.5 text-xs font-medium text-on-surface-variant sm:mt-7 sm:pt-4">
+            <li>Bahasa Indonesia</li>
+            <li className="inline-flex items-center gap-1.5">
+              <ShieldCheck
+                className="h-3.5 w-3.5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              Data antar sekolah terpisah
+            </li>
+            <li>Cetak E-Raport A4 &amp; F4</li>
+          </ul>
         </div>
 
-        <dl className="mt-10 flex flex-wrap gap-x-8 gap-y-2 font-mono text-sm">
-          {[
-            { k: "Modul", v: "7" },
-            { k: "Bahasa", v: "Indonesia" },
-            { k: "Konteks", v: "Aktif" },
-          ].map((s) => (
-            <div key={s.k} className="flex items-baseline gap-2">
-              <dt className="text-papan-foreground/60">{s.k}</dt>
-              <dd className="font-semibold text-papan-foreground">{s.v}</dd>
+        {/* Kolom Pratinjau Ruang Kerja — Tonal Bento Material 3 Expressive */}
+        <div
+          aria-hidden="true"
+          className="flex flex-col gap-3 lg:col-span-5"
+        >
+          {/* Kartu Absensi */}
+          <div className="rounded-[24px] bg-surface-elevated p-4 shadow-warm ring-1 ring-inset ring-outline-variant/30 dark:ring-white/[0.06] sm:p-5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.1em] text-on-surface-variant">
+                  Ringkasan Harian
+                </p>
+                <p className="mt-1 whitespace-nowrap font-display text-base leading-snug tracking-[-0.015em] text-on-surface sm:text-lg">
+                  Absensi Kelas 7A
+                </p>
+              </div>
+              <span className="inline-flex shrink-0 items-center rounded-full bg-secondary-container px-2.5 py-1 text-xs font-semibold text-on-secondary-container">
+                Contoh Tampilan
+              </span>
             </div>
-          ))}
-        </dl>
-      </div>
 
-      {/* Rak kapur — dekoratif */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-8 bottom-0 hidden h-4 sm:block"
-      >
-        <span className="absolute bottom-1 right-24 block h-1 w-28 rounded-full bg-papan-foreground/20" />
-        <span className="absolute bottom-2 right-28 block h-1.5 w-8 -rotate-2 rounded-full bg-papan-foreground/80" />
-        <span className="absolute bottom-2 right-40 block h-1.5 w-10 rotate-1 rounded-full bg-kapur/90" />
+            <div className="mt-3.5 flex items-baseline justify-between gap-2">
+              <p className="font-display text-3xl leading-none tracking-[-0.025em] text-on-surface">
+                87,5%
+              </p>
+              <p className="text-xs font-medium text-on-surface-variant">
+                28 dari 32 Peserta Didik hadir
+              </p>
+            </div>
+
+            {/* Segmented indicator bar — proporsional sesuai data */}
+            <div className="mt-3 flex h-3 w-full gap-0.5 overflow-hidden">
+              {RINGKASAN_KEHADIRAN.map((item) => (
+                <span
+                  key={item.label}
+                  className={`h-full rounded-full ${item.warna}`}
+                  style={{ flexGrow: item.nilai, flexBasis: 0 }}
+                />
+              ))}
+            </div>
+
+            <div className="mt-3.5 flex flex-wrap gap-x-3.5 gap-y-1.5 text-xs font-medium text-on-surface-variant">
+              {RINGKASAN_KEHADIRAN.map((item) => (
+                <span
+                  key={item.label}
+                  className="inline-flex items-center gap-1.5"
+                >
+                  <span className={`h-2 w-2 rounded-full ${item.warna}`} />
+                  {item.label}{" "}
+                  <strong className="font-mono font-semibold text-on-surface">
+                    {item.nilai}
+                  </strong>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Kartu Mini Bento */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex flex-col justify-between gap-3 rounded-[22px] bg-primary-container p-4 text-on-primary-container">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-elevated text-primary shadow-warm dark:bg-surface-container-highest">
+                  <BookOpen className="h-4 w-4" />
+                </span>
+                <span className="rounded-full bg-surface-elevated px-2.5 py-0.5 text-xs font-semibold text-on-surface dark:bg-surface-container-highest">
+                  A4 · F4
+                </span>
+              </div>
+              <div>
+                <p className="font-display text-base leading-snug tracking-[-0.01em]">
+                  E-Raport
+                </p>
+                <p className="mt-0.5 text-xs text-on-primary-container">
+                  Terbit &amp; revisi tercatat
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between gap-3 rounded-[22px] bg-tertiary-container p-4 text-on-tertiary-container">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex h-9 w-9 items-center justify-center rounded-[14px] bg-surface-elevated text-tertiary shadow-warm dark:bg-surface-container-highest">
+                  <CheckCircle2 className="h-4 w-4" />
+                </span>
+                <span className="rounded-full bg-surface-elevated px-2.5 py-0.5 text-xs font-semibold text-on-surface dark:bg-surface-container-highest">
+                  Tinjau AI
+                </span>
+              </div>
+              <div>
+                <p className="font-display text-base leading-snug tracking-[-0.01em]">
+                  Perangkat Ajar
+                </p>
+                <p className="mt-0.5 text-xs text-on-tertiary-container">
+                  Wajib verifikasi guru
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </PageReveal>
+    </section>
   );
 }

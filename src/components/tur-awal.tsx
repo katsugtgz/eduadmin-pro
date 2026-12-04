@@ -53,10 +53,8 @@ function tandaiSelesai(): void {
 }
 
 /**
- * Tur Awal — first-visit guided walkthrough. Renders a modal dialog over the
- * dashboard, persists dismissal in `localStorage` (`eapp_tur_selesai`), and can
- * be re-triggered by dispatching the `tur-awal:buka` window event (used by
- * `<TombolTurAwal />`).
+ * Tur Awal — first-visit guided walkthrough styled as an Android 17
+ * Material 3 Expressive modal sheet with stretching pill step indicator.
  */
 export function TurAwal() {
   const [state, dispatch] = useReducer(reducer, initialState);
@@ -107,36 +105,36 @@ export function TurAwal() {
       aria-labelledby="tur-awal-judul"
       aria-describedby="tur-awal-deskripsi"
       onCancel={lewati}
-      className="m-0 fixed inset-0 z-50 flex items-end justify-center border-0 bg-black/50 p-4 focus-visible:outline-none sm:items-center"
+      className="fixed inset-0 z-50 m-0 flex items-end justify-center border-0 bg-scrim/45 p-4 backdrop-blur-sm focus-visible:outline-none sm:items-center"
     >
-      <div className="w-full max-w-md rounded-t-xl border border-border bg-card p-6 text-card-foreground shadow-xl sm:rounded-xl">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <div className="m3-frosted-card w-full max-w-md rounded-[28px] border border-outline-variant/70 p-6 text-on-surface sm:p-7">
+        <p className="inline-flex rounded-full bg-primary-container px-3 py-1 text-xs font-semibold tracking-[0.06em] text-on-primary-container">
           {`Tur Awal · Langkah ${state.langkah + 1} dari ${STEP_TITLES.length}`}
         </p>
         <h2
           id="tur-awal-judul"
-          className="mt-2 text-lg font-semibold tracking-tight"
+          className="mt-4 font-display text-xl tracking-tight text-on-surface"
         >
           {STEP_TITLES[state.langkah]}
         </h2>
         <p
           id="tur-awal-deskripsi"
-          className="mt-2 text-sm text-muted-foreground"
+          className="mt-2 text-sm leading-relaxed text-on-surface-variant"
         >
           {STEP_DESCRIPTIONS[state.langkah]}
         </p>
 
-        <div className="mt-5 flex items-center justify-between gap-2">
+        <div className="mt-6 flex items-center justify-between gap-2">
           <Button variant="ghost" onClick={lewati}>
             Lewati
           </Button>
-          <span className="flex gap-1" aria-hidden="true">
+          <span className="flex items-center gap-1.5" aria-hidden="true">
             {STEP_TITLES.map((_, i) => (
               <span
                 key={i}
                 className={cn(
-                  "h-1.5 w-1.5 rounded-full",
-                  i === state.langkah ? "bg-primary" : "bg-border",
+                  "h-2 rounded-full transition-[width,background-color] duration-250 ease-[var(--spring-spatial-fast)]",
+                  i === state.langkah ? "w-6 bg-primary" : "w-2 bg-outline-variant"
                 )}
               />
             ))}
@@ -151,8 +149,7 @@ export function TurAwal() {
 }
 
 /**
- * Tombol Tur Awal — clears the dismissal flag and dispatches the event that
- * `<TurAwal />` listens for. Mount anywhere a Pengguna can re-start the tour.
+ * Tombol Tur Awal — clears the dismissal flag and re-opens the Tur Awal modal.
  */
 export function TombolTurAwal({
   className,
