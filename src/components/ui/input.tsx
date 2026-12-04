@@ -4,16 +4,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /**
- * Shared input field styling. Extracted from the former `INPUT_CLASS` constant
- * that was duplicated across `cetak/` and `peserta-didik/` forms. Reused by
- * `<Input>` and by raw `<select>` elements that need identical field chrome
- * (a dedicated `<Select>` primitive is deferred until usage justifies it).
- *
- * `h-11` (44px) satisfies the WCAG 2.5.8 AAA / Apple HIG tap target minimum,
- * matching `Button`'s default size.
+ * Shared input field styling aligned with Material 3 Expressive:
+ * high-readability `surface-elevated` container, clean outline contrast,
+ * 14px expressive corner radius, and 48px/44px accessible tap height.
  */
 export const inputVariants = cva(
-  "h-11 rounded-md border border-input bg-background px-3 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+  "h-11 rounded-[14px] border border-outline-variant bg-surface-elevated px-3.5 text-sm text-on-surface ring-offset-background transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-on-surface-variant/75 hover:border-outline focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 disabled:cursor-not-allowed disabled:opacity-50"
 );
 
 export type InputVariantProps = VariantProps<typeof inputVariants>;

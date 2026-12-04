@@ -61,12 +61,12 @@ export default async function Page() {
       <section className="flex flex-col gap-10">
         <PageReveal
           as="header"
-          className="bg-grain relative isolate overflow-hidden rounded-2xl border border-border/60 bg-card p-6 text-card-foreground shadow-warm md:p-8"
+          className="relative isolate overflow-hidden rounded-[32px] border border-outline-variant/65 bg-surface-container-low p-6 text-on-surface shadow-warm md:p-8"
         >
           <div
             aria-hidden="true"
-            className="hero-glow pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full opacity-40 blur-3xl"
-            style={{ "--glow-opacity": 0.35, "--glow-extent": "70%" } as StyleWithVars}
+            className="hero-glow pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full blur-3xl"
+            style={{ "--glow-opacity": "0.18" } as StyleWithVars}
           />
           <div className="relative flex flex-col gap-3">
             <p className="inline-flex items-center gap-2 eyebrow-accent">
@@ -106,12 +106,12 @@ export default async function Page() {
     <section className="flex flex-col gap-10 md:gap-12">
       <PageReveal
         as="header"
-        className="bg-grain relative isolate overflow-hidden rounded-2xl border border-border/60 bg-card p-6 text-card-foreground shadow-warm md:p-8"
+        className="relative isolate overflow-hidden rounded-[32px] border border-outline-variant/65 bg-surface-container-low p-6 text-on-surface shadow-warm md:p-8"
       >
         <div
           aria-hidden="true"
-          className="hero-glow pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full opacity-40 blur-3xl"
-          style={{ "--glow-opacity": 0.35, "--glow-extent": "70%" } as StyleWithVars}
+          className="hero-glow pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full blur-3xl"
+          style={{ "--glow-opacity": "0.18" } as StyleWithVars}
         />
         <div className="relative flex flex-col gap-3">
           <p className="inline-flex items-center gap-2 eyebrow-accent">

@@ -1,15 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { CloudOff, Cloud } from "lucide-react";
+import { Cloud, CloudOff } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
 /**
- * Mode Offline (#21) — compact online/offline badge. Subscribes to the browser
- * `online` / `offline` events via `useSyncExternalStore` for SSR-safe initial
- * state (server renders "online"; client hydrates to the real value without a
- * mount-effect re-render).
+ * Mode Offline (#21) — compact online/offline badge using M3 tonal container pairs.
  */
 function subscribe(callback: () => void) {
   window.addEventListener("online", callback);
@@ -37,10 +34,10 @@ export function IndikatorOffline({ className }: { className?: string }) {
   return (
     <output
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium shadow-sm",
+        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold",
         sedangOffline
-          ? "border-warning/30 bg-warning/10 text-warning"
-          : "border-success/30 bg-success/10 text-success",
+          ? "bg-warning-container text-on-warning-container"
+          : "bg-success-container text-on-success-container",
         className
       )}
     >

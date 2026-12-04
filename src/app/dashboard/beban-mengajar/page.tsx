@@ -150,23 +150,17 @@ export default async function Page() {
       <div className="flex flex-col gap-10 md:gap-12">
         <PageReveal
           as="header"
-          className="relative isolate overflow-hidden rounded-2xl border border-border/60 bg-card"
+          className="relative isolate overflow-hidden rounded-[32px] border border-outline-variant/65 bg-surface-container-low shadow-warm"
         >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute right-4 top-2 select-none font-display text-[10rem] leading-none tracking-tighter text-foreground/[0.03] sm:text-[13rem] md:right-8 md:text-[16rem]"
-          >
-            04
-          </span>
-          <div className="relative px-5 py-8 sm:px-8 sm:py-10 md:px-10">
-            <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
+          <div className="relative px-6 py-8 sm:px-10 sm:py-10">
+            <p className="inline-flex items-center gap-2 rounded-full bg-primary-container px-3.5 py-1 text-xs font-semibold text-on-primary-container">
               <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
               Penugasan
             </p>
-            <h1 className="mt-4 font-display text-3xl tracking-tight text-foreground sm:text-4xl md:text-5xl">
+            <h1 className="mt-3 font-display text-3xl tracking-tight text-on-surface sm:text-4xl">
               Beban Mengajar
             </h1>
-            <p className="mt-3 max-w-2xl text-pretty text-sm text-muted-foreground sm:text-base md:text-lg">
+            <p className="mt-2.5 max-w-2xl text-pretty text-sm text-on-surface-variant sm:text-base">
               Satuan Pendidikan Aktif: {akses.membership.orgName} · Peran Anda:{" "}
               {akses.membership.roleSlug}
             </p>
@@ -227,23 +221,17 @@ export default async function Page() {
       <div className="flex flex-col gap-10 md:gap-12">
         <PageReveal
           as="header"
-          className="relative isolate overflow-hidden rounded-2xl border border-border/60 bg-card"
+          className="relative isolate overflow-hidden rounded-[32px] border border-outline-variant/65 bg-surface-container-low shadow-warm"
         >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute right-4 top-2 select-none font-display text-[10rem] leading-none tracking-tighter text-foreground/[0.03] sm:text-[13rem] md:right-8 md:text-[16rem]"
-          >
-            04
-          </span>
-          <div className="relative px-5 py-8 sm:px-8 sm:py-10 md:px-10">
-            <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
+          <div className="relative px-6 py-8 sm:px-10 sm:py-10">
+            <p className="inline-flex items-center gap-2 rounded-full bg-primary-container px-3.5 py-1 text-xs font-semibold text-on-primary-container">
               <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
               Konteks Saya
             </p>
-            <h1 className="mt-4 font-display text-3xl tracking-tight text-foreground sm:text-4xl md:text-5xl">
+            <h1 className="mt-3 font-display text-3xl tracking-tight text-on-surface sm:text-4xl">
               Beban Mengajar
             </h1>
-            <p className="mt-3 max-w-2xl text-pretty text-sm text-muted-foreground sm:text-base md:text-lg">
+            <p className="mt-2.5 max-w-2xl text-pretty text-sm text-on-surface-variant sm:text-base">
               Periode Aktif: {data.taAktif.nama} · Semester {labelSemester} ·
               Peran Anda: {akses.membership.roleSlug} (konteks saya)
             </p>
@@ -268,20 +256,14 @@ export default async function Page() {
     <div className="flex flex-col gap-10 md:gap-12">
       <PageReveal
         as="header"
-        className="relative isolate overflow-hidden rounded-2xl border border-border/60 bg-card"
+        className="relative isolate overflow-hidden rounded-[32px] border border-outline-variant/65 bg-surface-container-low shadow-warm"
       >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute right-4 top-2 select-none font-display text-[10rem] leading-none tracking-tighter text-foreground/[0.03] sm:text-[13rem] md:right-8 md:text-[16rem]"
-        >
-          04
-        </span>
-        <div className="relative px-5 py-8 sm:px-8 sm:py-10 md:px-10">
-          <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
+        <div className="relative px-6 py-8 sm:px-10 sm:py-10">
+          <p className="inline-flex items-center gap-2 rounded-full bg-primary-container px-3.5 py-1 text-xs font-semibold text-on-primary-container">
             <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
             Penugasan
           </p>
-          <h1 className="mt-4 font-display text-3xl tracking-tight text-foreground sm:text-4xl md:text-5xl">
+          <h1 className="mt-3 font-display text-3xl tracking-tight text-on-surface sm:text-4xl">
             Beban Mengajar
           </h1>
           <p className="mt-3 max-w-2xl text-pretty text-sm text-muted-foreground sm:text-base md:text-lg">

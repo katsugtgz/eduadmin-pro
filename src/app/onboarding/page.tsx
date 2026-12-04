@@ -34,24 +34,24 @@ export default async function OnboardingPage() {
     <section className="mx-auto flex max-w-xl flex-col gap-8 md:gap-10">
       <PageReveal
         as="header"
-        className="bg-grain relative isolate overflow-hidden rounded-2xl border border-border/60 bg-card p-6 text-card-foreground shadow-warm md:p-8"
+        className="relative isolate overflow-hidden rounded-[32px] border border-outline-variant/65 bg-surface-container-low p-6 text-on-surface shadow-warm md:p-8"
       >
         <div
           aria-hidden="true"
-          className="hero-glow pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full opacity-40 blur-3xl"
+          className="hero-glow pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full blur-3xl"
           style={
-            { "--glow-opacity": 0.35, "--glow-extent": "70%" } as StyleWithVars
+            { "--glow-opacity": "0.18" } as StyleWithVars
           }
         />
         <div className="relative flex flex-col gap-3">
-          <p className="inline-flex items-center gap-2 eyebrow-accent">
+          <p className="inline-flex w-fit items-center gap-2 rounded-full bg-primary-container px-3.5 py-1 text-xs font-semibold text-on-primary-container">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             Selamat Datang
           </p>
-          <h1 className="font-display text-3xl tracking-tight text-foreground sm:text-4xl">
+          <h1 className="font-display text-3xl tracking-tight text-on-surface sm:text-4xl">
             Buat Satuan Pendidikan
           </h1>
-          <p className="text-sm text-muted-foreground md:text-base">
+          <p className="text-sm text-on-surface-variant md:text-base">
             Mulai dengan membuat Satuan Pendidikan pertama Anda. Anda akan
             menjadi Admin Satuan Pendidikan dan dapat mengelola seluruh data
             sekolah setelahnya.
@@ -61,7 +61,7 @@ export default async function OnboardingPage() {
 
       <PageReveal
         delay={2}
-        className="flex flex-col gap-5 rounded-2xl border border-border/60 bg-card p-6 text-card-foreground shadow-warm md:p-8"
+        className="flex flex-col gap-5 rounded-[28px] border border-outline-variant/65 bg-surface-container-low p-6 text-on-surface shadow-warm md:p-8"
       >
         <div className="flex flex-col gap-1">
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-muted-foreground sm:text-xs">

@@ -152,28 +152,22 @@ export default async function Page({
     <div className="flex flex-col gap-10 md:gap-14">
       <PageReveal
         as="section"
-        className="bg-grain relative isolate overflow-hidden rounded-2xl border border-border/60 bg-card shadow-warm"
+        className="relative isolate overflow-hidden rounded-[32px] border border-outline-variant/65 bg-surface-container-low shadow-warm"
       >
         <div
           aria-hidden="true"
-          className="hero-glow pointer-events-none absolute -right-32 -top-24 h-72 w-72 rounded-full opacity-40 blur-3xl"
-          style={{ "--glow-opacity": 0.45, "--glow-extent": "65%" } as StyleWithVars}
+          className="hero-glow pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full blur-3xl"
+          style={{ "--glow-opacity": "0.18" } as StyleWithVars}
         />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute right-4 top-1 select-none font-display text-[9rem] leading-none tracking-tighter text-foreground/[0.03] sm:text-[13rem]"
-        >
-          16
-        </span>
-        <div className="relative px-6 py-10 sm:px-10 sm:py-14">
-          <p className="inline-flex items-center gap-2 eyebrow-accent">
+        <div className="relative px-6 py-8 sm:px-10 sm:py-10">
+          <p className="inline-flex items-center gap-2 rounded-full bg-primary-container px-3.5 py-1 text-xs font-semibold text-on-primary-container">
             <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
             Modul · Bank Soal
           </p>
-          <h1 className="mt-3 font-display text-4xl tracking-tight text-foreground sm:text-5xl">
+          <h1 className="mt-3 font-display text-3xl tracking-tight text-on-surface sm:text-4xl">
             Bank Soal
           </h1>
-          <p className="mt-3 max-w-2xl text-pretty text-sm text-muted-foreground sm:text-base">
+          <p className="mt-2.5 max-w-2xl text-pretty text-sm text-on-surface-variant sm:text-base">
             Satuan Pendidikan Aktif: {akses.membership.orgName} · Peran Anda:{" "}
             {akses.membership.roleSlug}
             {bolehBuatButir || bolehBuatPaket

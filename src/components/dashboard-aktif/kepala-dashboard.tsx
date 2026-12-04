@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { Building2, CheckCircle2, HelpCircle } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { PageReveal } from "@/components/motion";
 import { IndikatorOffline } from "@/components/offline/indikator-offline";
-import { type StyleWithVars } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 const LABEL_PERAN: Record<string, string> = {
   admin_satuan_pendidikan: "Admin Satuan Pendidikan",
@@ -15,10 +14,8 @@ const LABEL_PERAN: Record<string, string> = {
 };
 
 /**
- * Kepala (header) dashboard Satuan Pendidikan aktif. Menampilkan nama Satuan
- * Pendidikan, peran pengguna, indikator Mode Offline, dan tombol Pusat
- * Bantuan. Dekorasi latar (blur radial + watermark "00") tetap dipertahankan
- * sesuai desain asli.
+ * Kepala (header) dashboard Satuan Pendidikan aktif — Material 3 Expressive
+ * workspace sheet with role chip, connectivity status, and help trigger.
  */
 export function KepalaDashboard({
   orgName,
@@ -32,38 +29,37 @@ export function KepalaDashboard({
   return (
     <PageReveal
       as="header"
-      className="relative overflow-hidden rounded-2xl border border-border/60 bg-card p-6 text-card-foreground shadow-warm md:p-8"
+      className="relative overflow-hidden rounded-[32px] border border-outline-variant/65 bg-surface-container-low p-6 text-on-surface shadow-warm md:p-8"
     >
       <div
         aria-hidden="true"
-        className="hero-glow pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full opacity-40 blur-3xl"
-        style={{ "--glow-opacity": 0.45, "--glow-extent": "70%" } as StyleWithVars}
+        className="hero-glow pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full blur-3xl"
+        style={
+          {
+            "--glow-color": "var(--primary)",
+            "--glow-opacity": "0.18",
+          } as React.CSSProperties
+        }
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-4 top-3 select-none font-display text-[8rem] leading-none tracking-tighter text-foreground/[0.03] sm:text-[10rem]"
-      >
-        00
-      </div>
-      <div className="relative flex items-start gap-4">
+      <div className="relative flex flex-wrap items-start gap-4 sm:flex-nowrap">
         <span
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground shadow-warm"
+          className="flex h-13 w-13 shrink-0 items-center justify-center rounded-[18px] bg-primary-container text-on-primary-container shadow-warm"
           aria-hidden="true"
         >
           <Building2 className="h-6 w-6" />
         </span>
-        <div className="flex-1">
-          <p className="eyebrow-accent">
+        <div className="min-w-0 flex-1">
+          <p className="inline-flex items-center rounded-full bg-primary-container/75 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-on-primary-container">
             Satuan Pendidikan Aktif
           </p>
-          <h1 className="mt-2 font-display text-3xl tracking-tight text-foreground sm:text-4xl">
+          <h1 className="mt-2.5 font-display text-3xl tracking-tight text-on-surface sm:text-4xl">
             {orgName}
           </h1>
-          <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-            <CheckCircle2 className="h-4 w-4 text-accent" aria-hidden="true" />
-            Peran Anda: {labelPeran}
-          </p>
-          <div className="mt-3">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary-container px-3 py-1 text-xs font-semibold text-on-secondary-container">
+              <CheckCircle2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              Peran Anda: {labelPeran}
+            </span>
             <IndikatorOffline />
           </div>
         </div>

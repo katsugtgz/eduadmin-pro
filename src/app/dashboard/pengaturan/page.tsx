@@ -28,12 +28,12 @@ export default async function PengaturanPage() {
     return (
       <PageReveal
         as="section"
-        className="bg-grain relative isolate mx-auto flex max-w-md flex-col items-center gap-5 overflow-hidden rounded-2xl border border-border/60 bg-card p-8 text-center text-card-foreground shadow-warm"
+        className="relative isolate mx-auto flex max-w-md flex-col items-center gap-5 overflow-hidden rounded-[32px] border border-outline-variant/65 bg-surface-container-low p-8 text-center text-on-surface shadow-warm"
       >
         <div
           aria-hidden="true"
-          className="hero-glow pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full opacity-40 blur-3xl"
-          style={{ "--glow-opacity": 0.3, "--glow-extent": "70%" } as StyleWithVars}
+          className="hero-glow pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full blur-3xl"
+          style={{ "--glow-opacity": "0.16" } as StyleWithVars}
         />
         <div className="relative flex flex-col items-center gap-4">
           <span
@@ -70,7 +70,7 @@ export default async function PengaturanPage() {
     return (
       <PageReveal
         as="section"
-        className="bg-grain relative isolate mx-auto max-w-md overflow-hidden rounded-2xl border border-border/60 bg-card p-8 text-center text-card-foreground shadow-warm"
+        className="relative isolate mx-auto max-w-md overflow-hidden rounded-[32px] border border-outline-variant/65 bg-surface-container-low p-8 text-center text-on-surface shadow-warm"
       >
         <h1 className="font-display text-2xl tracking-tight text-foreground">
           Pengaturan Sekolah
@@ -92,15 +92,15 @@ export default async function PengaturanPage() {
     <section className="mx-auto flex max-w-2xl flex-col gap-8 md:gap-10">
       <PageReveal
         as="header"
-        className="bg-grain relative isolate overflow-hidden rounded-2xl border border-border/60 bg-card p-6 text-card-foreground shadow-warm md:p-8"
+        className="relative isolate overflow-hidden rounded-[32px] border border-outline-variant/65 bg-surface-container-low p-6 text-on-surface shadow-warm md:p-8"
       >
         <div
           aria-hidden="true"
-          className="hero-glow pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full opacity-40 blur-3xl"
-          style={{ "--glow-opacity": 0.35, "--glow-extent": "70%" } as StyleWithVars}
+          className="hero-glow pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full blur-3xl"
+          style={{ "--glow-opacity": "0.18" } as StyleWithVars}
         />
         <div className="relative flex flex-col gap-3">
-          <p className="inline-flex items-center gap-2 eyebrow-accent">
+          <p className="inline-flex w-fit items-center gap-2 rounded-full bg-primary-container px-3.5 py-1 text-xs font-semibold text-on-primary-container">
             <Settings className="h-3.5 w-3.5" aria-hidden="true" />
             Konfigurasi Satuan
           </p>

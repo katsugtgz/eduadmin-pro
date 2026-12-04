@@ -4,28 +4,34 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /**
- * Badge variants. Semantic variants reference design tokens from
- * `globals.css` (`--success`, `--warning`, `--destructive`, `--accent`) rather
- * than raw palette colors, so the warm Editorial Premium Indonesia system stays
- * cohesive and theme-aware in both light and dark mode.
+ * Badge variants — Material 3 Expressive tonal pill containers.
+ * Every status variant pairs its tonal container fill with its calibrated
+ * `on-*-container` foreground so contrast holds across all Material You seeds
+ * in both light and dark mode.
  *
  * Convention for Peserta Didik status:
  *   aktif → success · pindah → warning · keluar → destructive ·
- *   lulus → accent (terracotta = graduated). Unknown → secondary.
+ *   lulus → accent (tertiary container). Unknown → secondary.
  */
 export const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center gap-1 rounded-full border px-3 py-0.5 text-xs font-semibold tracking-normal transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-primary text-primary-foreground",
-        secondary: "border-transparent bg-secondary text-secondary-foreground",
+        default:
+          "border-transparent bg-primary-container text-on-primary-container",
+        secondary:
+          "border-transparent bg-secondary-container text-on-secondary-container",
         destructive:
-          "border-transparent bg-destructive text-destructive-foreground",
-        outline: "text-foreground",
-        success: "border-transparent bg-success text-success-foreground",
-        warning: "border-transparent bg-warning text-warning-foreground",
-        accent: "border-transparent bg-accent text-accent-foreground",
+          "border-transparent bg-error-container text-on-error-container",
+        outline:
+          "border-outline-variant bg-surface-elevated/85 text-on-surface-variant",
+        success:
+          "border-transparent bg-success-container text-on-success-container",
+        warning:
+          "border-transparent bg-warning-container text-on-warning-container",
+        accent:
+          "border-transparent bg-tertiary-container text-on-tertiary-container",
       },
     },
     defaultVariants: {
@@ -42,7 +48,7 @@ export interface BadgeProps
   ref?: React.Ref<HTMLSpanElement>;
 }
 
-/** shadcn-style badge pill. Renders a `<span>`; set `variant` for semantics. */
+/** Material 3 Expressive tonal pill badge. */
 export function Badge({ className, variant, ref, ...props }: BadgeProps) {
   return (
     <span
