@@ -1,27 +1,15 @@
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { StationEmptyState, StationPanel } from "@/components/ui/data-table";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import type { PesertaDidik } from "@/db/schema";
 
 import type { AbsensiExisting, ServerAksi } from "./types";
 
 /**
- * Per-student Absensi entry for one (rombonganBelajar, tanggal). Server-
- * rendered only; one server form per Peserta Didik. The page passes BOTH
- * `action` (catat, for new rows) and `actionUbah` (ubah, for existing rows);
- * each per-student form picks one based on whether `existing` has that
- * student's row.
- *
- * AC#3 (load-bearing): an EXISTING row — even one originally QR-captured —
- * posts to `actionUbah`. The repo preserves `metode_input` + `sumber_qr` on
- * UPDATE, so a corrected QR row stays correctable without losing its
- * provenance. The action re-checks authorization server-side (gate 1,
- * identity doc §12) — this form is purely UI.
- *
- * `rombonganBelajarId` + `tanggal` are resolved server-side (never client-
- * supplied) and carried as hidden fields. `pesertaDidikId` is hidden per row.
- *
- * SECURITY: every id field is resolved server-side and only echoed for the
- * form payload — they are NEVER read back to derive tenant scope (§13); the
- * action re-resolves ownership server-side.
+ * Per-student Absensi entry for one (rombonganBelajar, tanggal).
+ * Uses accessible 16px Select and Input primitives (`min-h-11`).
  */
 export function FormAbsensi({
   action,
@@ -31,9 +19,7 @@ export function FormAbsensi({
   peserta,
   existing,
 }: {
-  /** Posts NEW rows (no existing). */
   action: ServerAksi;
-  /** Posts CORRECTIONS to existing rows (carries the row id as a hidden field). */
   actionUbah: ServerAksi;
   rombonganBelajarId: string;
   tanggal: string;
@@ -42,80 +28,90 @@ export function FormAbsensi({
 }) {
   if (peserta.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-border bg-muted/30 p-8 text-center text-sm text-muted-foreground">
-        Belum ada Peserta Didik.
-      </p>
+      <StationEmptyState
+        title="Belum ada Peserta Didik"
+        description="Belum ada Peserta Didik yang terdaftar pada Rombongan Belajar ini."
+      />
     );
   }
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
       {peserta.map((p) => {
         const row = existing.get(p.id);
         const aksi = row ? actionUbah : action;
         return (
-          <li
-            key={p.id}
-            className="rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-warm"
-          >
-            <form action={aksi} className="flex flex-col gap-3">
-              <input type="hidden" name="rombonganBelajarId" value={rombonganBelajarId} />
-              <input type="hidden" name="tanggal" value={tanggal} />
-              <input type="hidden" name="pesertaDidikId" value={p.id} />
-              {row && <input type="hidden" name="id" value={row.id} />}
+          <li key={p.id}>
+            <StationPanel className="h-full">
+              <form action={aksi} className="flex h-full flex-col justify-between gap-4">
+                <input type="hidden" name="rombonganBelajarId" value={rombonganBelajarId} />
+                <input type="hidden" name="tanggal" value={tanggal} />
+                <input type="hidden" name="pesertaDidikId" value={p.id} />
+                {row && <input type="hidden" name="id" value={row.id} />}
 
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-sm font-semibold text-foreground">{p.nama}</span>
-                {row && (
-                  <span className="eyebrow text-muted-foreground">
-                    Metode Input:{" "}
-                    {row.metodeInput === "qr" ? "QR" : "Manual"}
-                    {row.sumberQr ? " (koreksi)" : ""}
-                  </span>
-                )}
-              </div>
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                    <span className="font-display text-base font-bold text-foreground">
+                      {p.nama}
+                    </span>
+                    {row ? (
+                      <Badge variant={row.metodeInput === "qr" ? "line-ops" : "secondary"}>
+                        Metode Input: {row.metodeInput === "qr" ? "QR" : "Manual"}
+                        {row.sumberQr ? " (koreksi)" : ""}
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline">Belum dicatat</Badge>
+                    )}
+                  </div>
 
-              <div className="flex flex-col gap-1">
-                <label
-                  htmlFor={`status-${p.id}`}
-                  className="eyebrow text-muted-foreground"
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-[10.5rem_minmax(0,1fr)]">
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor={`status-${p.id}`}
+                        className="text-xs font-medium text-muted-foreground"
+                      >
+                        Status Kehadiran
+                      </label>
+                      <Select
+                        id={`status-${p.id}`}
+                        name="statusKehadiran"
+                        defaultValue={row?.statusKehadiran ?? "hadir"}
+                      >
+                        <option value="hadir">Hadir</option>
+                        <option value="izin">Izin</option>
+                        <option value="sakit">Sakit</option>
+                        <option value="alpa">Alpa</option>
+                      </Select>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label
+                        htmlFor={`catatan-${p.id}`}
+                        className="text-xs font-medium text-muted-foreground"
+                      >
+                        Catatan
+                      </label>
+                      <Input
+                        id={`catatan-${p.id}`}
+                        name="catatan"
+                        type="text"
+                        defaultValue={row?.catatan ?? ""}
+                        aria-label="Catatan"
+                        placeholder="Opsional (mis. keterangan surat)"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <Button
+                  type="submit"
+                  variant={row ? "outline" : "default"}
+                  className="w-full sm:w-fit"
                 >
-                  Status Kehadiran
-                </label>
-                <select
-                  id={`status-${p.id}`}
-                  name="statusKehadiran"
-                  defaultValue={row?.statusKehadiran ?? "hadir"}
-                  className="h-10 rounded-lg border border-input bg-background px-3 text-sm ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <option value="hadir">Hadir</option>
-                  <option value="izin">Izin</option>
-                  <option value="sakit">Sakit</option>
-                  <option value="alpa">Alpa</option>
-                </select>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label
-                  htmlFor={`catatan-${p.id}`}
-                  className="eyebrow text-muted-foreground"
-                >
-                  Catatan
-                </label>
-                <input
-                  id={`catatan-${p.id}`}
-                  name="catatan"
-                  type="text"
-                  defaultValue={row?.catatan ?? ""}
-                  aria-label="Catatan"
-                  className="h-10 rounded-lg border border-input bg-background px-3 text-sm ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                />
-              </div>
-
-              <Button type="submit" size="sm" className="w-fit">
-                {row ? "Ubah Absensi" : "Catat Absensi"}
-              </Button>
-            </form>
+                  {row ? "Ubah Absensi" : "Catat Absensi"}
+                </Button>
+              </form>
+            </StationPanel>
           </li>
         );
       })}

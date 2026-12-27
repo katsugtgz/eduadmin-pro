@@ -31,20 +31,17 @@ beforeEach(() => {
 describe("DashboardAktif — Pengaturan nav link (#5)", () => {
   it("admin_satuan_pendidikan -> shows Pengaturan Sekolah link", async () => {
     await renderAktif("admin_satuan_pendidikan");
-    expect(
-      screen.getByRole("link", { name: /Pengaturan Sekolah/i })
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Pengaturan Sekolah/i })).toHaveAttribute(
-      "href",
-      "/dashboard/pengaturan"
-    );
+    const links = screen.getAllByRole("link", { name: /Pengaturan Sekolah/i });
+    expect(links.length).toBeGreaterThanOrEqual(1);
+    for (const link of links) {
+      expect(link).toHaveAttribute("href", "/dashboard/pengaturan");
+    }
   });
 
   it("dev (admin-equivalent) -> shows Pengaturan Sekolah link", async () => {
     await renderAktif("dev");
-    expect(
-      screen.getByRole("link", { name: /Pengaturan Sekolah/i })
-    ).toBeInTheDocument();
+    const links = screen.getAllByRole("link", { name: /Pengaturan Sekolah/i });
+    expect(links.length).toBeGreaterThanOrEqual(1);
   });
 
   it("guru -> does NOT show Pengaturan Sekolah link (read-only via direct URL)", async () => {

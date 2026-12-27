@@ -79,6 +79,6 @@ describe("DaftarTahunAjaran (#8 / T10)", () => {
         action={vi.fn()}
       />
     );
-    expect(screen.getByText("Aktif")).toBeInTheDocument();
+    expect(screen.getByText("Sedang Aktif")).toBeInTheDocument();
   });
 });

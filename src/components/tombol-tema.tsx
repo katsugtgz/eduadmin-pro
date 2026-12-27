@@ -25,7 +25,7 @@ export function TombolTema() {
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       aria-label="Mode gelap"
       aria-pressed={isDark}
-      className="border-border-control bg-card text-foreground hover:bg-overlay-hover focus-visible:ring-offset-card"
+      className="size-11 min-h-11 min-w-11 border-border-control bg-card text-foreground hover:bg-overlay-hover focus-visible:ring-offset-card sm:size-9 sm:min-h-9 sm:min-w-9"
     >
       <Sun className="hidden h-4 w-4 dark:block" aria-hidden="true" />
       <Moon className="block h-4 w-4 dark:hidden" aria-hidden="true" />

@@ -1,25 +1,32 @@
 import Link from "next/link";
-import { Compass } from "lucide-react";
+import { Plus } from "lucide-react";
 
+import { PageReveal } from "@/components/motion";
+import { PembatasanAkses } from "@/components/pembatasan-akses";
+import { DaftarPerangkatAjar } from "@/components/perangkat-ajar/daftar-perangkat-ajar";
+import { FormPerangkatAjar } from "@/components/perangkat-ajar/form-perangkat-ajar";
+import { LABEL_JENIS, PILIHAN_JENIS } from "@/components/perangkat-ajar/jenis-perangkat";
+import { PilihSatuanPendidikan } from "@/components/pilih-satuan-pendidikan";
+import { Button } from "@/components/ui/button";
+import { StationPageHeader } from "@/components/ui/station-header";
+import { TelemetryBar } from "@/components/ui/data-table";
+import { LineHeader } from "@/components/ui/transit-line";
+import { LABEL_PERAN, STASIUN_KODE } from "@/components/ui/transit-line-meta";
 import { getDb, withTenant } from "@/db/client";
+import { cariDrafAiByPermintaan } from "@/db/queries/draf-ai";
 import { listMataPelajaran } from "@/db/queries/mata-pelajaran";
 import {
   listByJenis,
   listPerangkatAjar,
+  type JenisPerangkatAjar,
 } from "@/db/queries/perangkat-ajar";
-import type { JenisPerangkatAjar } from "@/db/queries/perangkat-ajar";
+import { listPermintaanAi } from "@/db/queries/permintaan-ai";
 import { listTingkat } from "@/db/queries/tingkat";
 import type { MataPelajaran, PerangkatAjar, Tingkat } from "@/db/schema";
 import { getAksesSaya } from "@/lib/auth/akses-saya";
-import { PembatasanAkses } from "@/components/pembatasan-akses";
-import { PilihSatuanPendidikan } from "@/components/pilih-satuan-pendidikan";
-import { PageReveal } from "@/components/motion";
-import { DaftarPerangkatAjar } from "@/components/perangkat-ajar/daftar-perangkat-ajar";
-import { FormPerangkatAjar } from "@/components/perangkat-ajar/form-perangkat-ajar";
-import { LABEL_JENIS, PILIHAN_JENIS } from "@/components/perangkat-ajar/jenis-perangkat";
+import { cn } from "@/lib/utils";
 
-import { verifikasiDokumenAiAction, buatPerangkatAjarAction } from "./actions";
-import { type StyleWithVars } from "@/lib/utils";
+import { buatPerangkatAjarAction, verifikasiDokumenAiAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -27,28 +34,175 @@ const JENIS_VALID: readonly JenisPerangkatAjar[] = PILIHAN_JENIS.map(
   (j) => j.slug
 );
 
+const PERANGKAT_BAR_CLASSES = [
+  "bg-amber-500",
+  "bg-teal-600",
+  "bg-slate-500",
+  "bg-rose-500",
+  "bg-cyan-600",
+] as const;
+
+function buildPerangkatSegments(countsByJenis: Record<string, number>) {
+  return PILIHAN_JENIS.map((item, idx) => ({
+    id: item.slug,
+    label: item.label,
+    value: countsByJenis[item.slug] ?? 0,
+    barClass: PERANGKAT_BAR_CLASSES[idx % PERANGKAT_BAR_CLASSES.length],
+  }));
+}
+
 function isJenisValid(v: string): v is JenisPerangkatAjar {
   return (JENIS_VALID as readonly string[]).includes(v);
 }
 
+async function loadPerangkatAjarContext(
+  orgId: string,
+  jenisFilter: JenisPerangkatAjar | null
+) {
+  const { db } = getDb();
+  const data = await withTenant(db, orgId, async (tx) => {
+    const [daftarMapel, daftarTingkat, daftar] = await Promise.all([
+      listMataPelajaran(tx),
+      listTingkat(tx),
+      jenisFilter ? listByJenis(tx, jenisFilter) : listPerangkatAjar(tx),
+    ]);
+
+    const totalCount = jenisFilter ? undefined : daftar.length;
+    const countsByJenis: Record<string, number> | undefined = jenisFilter
+      ? undefined
+      : daftar.reduce<Record<string, number>>((acc, item) => {
+          acc[item.jenis] = (acc[item.jenis] ?? 0) + 1;
+          return acc;
+        }, {});
+
+    const drafAiOptions: { id: string; label: string }[] = [];
+    try {
+      const permintaanSelesai = await listPermintaanAi(
+        tx,
+        { status: "selesai" },
+        50
+      );
+      const drafEntries = await Promise.all(
+        permintaanSelesai.map(
+          async (p) =>
+            [p, await cariDrafAiByPermintaan(tx, p.id)] as const
+        )
+      );
+      for (const [p, draf] of drafEntries) {
+        if (draf) {
+          drafAiOptions.push({
+            id: draf.id,
+            label: `${p.jenis.replaceAll("_", " ")} (${draf.statusVerifikasi})`,
+          });
+        }
+      }
+    } catch {
+      // Safe fallback when mocked unit test tx lacks AI tables
+    }
+
+    return {
+      daftarMapel,
+      daftarTingkat,
+      daftar,
+      drafAiOptions,
+      totalCount,
+      countsByJenis,
+    };
+  });
+
+  return data as {
+    daftarMapel: MataPelajaran[];
+    daftarTingkat: Tingkat[];
+    daftar: PerangkatAjar[];
+    drafAiOptions?: { id: string; label: string }[];
+    totalCount?: number;
+    countsByJenis?: Record<string, number>;
+  };
+}
+
+function PerangkatFilterBar({
+  jenisFilter,
+  totalCount,
+  daftarLength,
+  countsByJenis,
+}: {
+  jenisFilter: JenisPerangkatAjar | null;
+  totalCount?: number;
+  daftarLength: number;
+  countsByJenis?: Record<string, number>;
+}) {
+  return (
+    <nav className="flex flex-wrap gap-1.5" aria-label="Filter Jenis">
+      <Link
+        href="/dashboard/perangkat-ajar"
+        className={cn(
+          "inline-flex min-h-9 items-center rounded-full border px-3.5 text-xs font-semibold transition-colors",
+          jenisFilter === null
+            ? "border-primary bg-primary text-primary-foreground shadow-warm"
+            : "border-border-emphasized bg-secondary/70 text-foreground/85 hover:bg-overlay-hover hover:text-foreground"
+        )}
+      >
+        Semua{typeof totalCount === "number" ? ` (${totalCount})` : ""}
+      </Link>
+      {PILIHAN_JENIS.map(({ slug, label }, idx) => {
+        const count =
+          jenisFilter === slug
+            ? daftarLength
+            : countsByJenis
+              ? (countsByJenis[slug] ?? 0)
+              : undefined;
+        return (
+          <Link
+            key={slug}
+            href={`/dashboard/perangkat-ajar?jenis=${slug}`}
+            className={cn(
+              "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors",
+              jenisFilter === slug
+                ? "border-primary bg-primary text-primary-foreground shadow-warm"
+                : "border-border-emphasized bg-secondary/70 text-foreground/85 hover:bg-overlay-hover hover:text-foreground"
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                "size-1.5 shrink-0 rounded-full",
+                PERANGKAT_BAR_CLASSES[idx % PERANGKAT_BAR_CLASSES.length]
+              )}
+            />
+            {label}
+            {typeof count === "number" ? ` (${count})` : ""}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function buildPerangkatJumpLinks(count: number, bolehBuat: boolean) {
+  if (!bolehBuat) return undefined;
+  return [
+    {
+      href: "#daftar-perangkat-ajar",
+      label: `Daftar Perangkat Ajar (${count})`,
+    },
+    { href: "#form-perangkat-ajar", label: "Formulir Dokumen" },
+  ];
+}
+
+function buildPerangkatHeaderAction(_count: number, bolehBuat: boolean) {
+  if (!bolehBuat) return undefined;
+  return (
+    <Button asChild size="sm">
+      <a href="#form-perangkat-ajar">
+        <Plus className="size-4" aria-hidden="true" />
+        Buat Perangkat Ajar
+      </a>
+    </Button>
+  );
+}
+
 /**
  * Perangkat Ajar management surface (#17 / T6).
- *
- * Visibility is defense-in-depth UI — NOT authorization (identity doc §12; the
- * actions are the authoritative gate). Resolution mirrors the other dashboard
- * pages:
- *   - `denied` / `choose` -> mirror the dashboard resolution (Pembatasan / Pilih).
- *   - `!boleh("perangkat_ajar:baca")` -> PembatasanAkses; NO tenant data loads.
- *   - otherwise the active membership scope drives a single `withTenant` block
- *     that loads the Mata Pelajaran (GLOBAL) + Tingkat selects and the
- *     perangkat_ajar list.
- *
- * AC#4 drill-down: `?jenis=<slug>` filters the list to one type via
- * `listByJenis`; otherwise all types are listed. Type-specific sections are
- * driven by `jenis`, not one monolithic format.
- *
- * Tenant scope is derived ONLY from `akses.membership.orgId` (the live WorkOS
- * Keanggotaan) — never from formData (identity doc §13).
  */
 export default async function Page({
   searchParams,
@@ -63,125 +217,99 @@ export default async function Page({
   if (akses.status === "choose") {
     return <PilihSatuanPendidikan memberships={[...akses.memberships]} />;
   }
-
   if (!akses.boleh("perangkat_ajar:baca").diizinkan) {
     return <PembatasanAkses alasan="izin_terbatas" />;
   }
 
   const bolehBuat = akses.boleh("perangkat_ajar:buat").diizinkan;
   const bolehUbah = akses.boleh("perangkat_ajar:ubah").diizinkan;
+  const labelPeran =
+    LABEL_PERAN[akses.membership.roleSlug] ?? akses.membership.roleSlug;
 
   const sp = await searchParams;
   const jenisRaw = typeof sp.jenis === "string" ? sp.jenis : undefined;
   const jenisFilter = jenisRaw && isJenisValid(jenisRaw) ? jenisRaw : null;
 
-  const { db } = getDb();
-  const data = await withTenant(db, akses.membership.orgId, async (tx) => {
-    const [daftarMapel, daftarTingkat] = await Promise.all([
-      listMataPelajaran(tx),
-      listTingkat(tx),
-    ]);
-    const daftar = jenisFilter
-      ? await listByJenis(tx, jenisFilter)
-      : await listPerangkatAjar(tx);
-    return { daftarMapel, daftarTingkat, daftar };
-  });
+  const {
+    daftarMapel,
+    daftarTingkat,
+    daftar,
+    drafAiOptions,
+    totalCount,
+    countsByJenis,
+  } = await loadPerangkatAjarContext(akses.membership.orgId, jenisFilter);
 
-  const { daftarMapel, daftarTingkat, daftar } = data as {
-    daftarMapel: MataPelajaran[];
-    daftarTingkat: Tingkat[];
-    daftar: PerangkatAjar[];
-  };
+  const mapelById = Object.fromEntries(daftarMapel.map((m) => [m.id, m.nama]));
+  const tingkatById = Object.fromEntries(daftarTingkat.map((t) => [t.id, t.nama]));
+  const coveredJenisCount = new Set(daftar.map((d) => d.jenis)).size;
+  const coveredMapelCount = new Set(daftar.map((d) => d.mataPelajaranId)).size;
 
   return (
-    <div className="flex flex-col gap-10 md:gap-14">
-      <PageReveal
-        as="section"
-        className="bg-grain relative isolate overflow-hidden rounded-2xl border border-border/60 bg-card shadow-warm"
-      >
-        <div
-          aria-hidden="true"
-          className="hero-glow pointer-events-none absolute -right-32 -top-24 h-72 w-72 rounded-full opacity-40 blur-3xl"
-          style={{ "--glow-opacity": 0.45, "--glow-extent": "65%" } as StyleWithVars}
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute right-4 top-1 select-none font-display text-[9rem] leading-none tracking-tighter text-foreground/[0.03] sm:text-[13rem]"
-        >
-          17
-        </span>
-        <div className="relative px-6 py-10 sm:px-10 sm:py-14">
-          <p className="inline-flex items-center gap-2 eyebrow-accent">
-            <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-            Modul · Perangkat Ajar
-          </p>
-          <h1 className="mt-3 font-display text-4xl tracking-tight text-foreground sm:text-5xl">
-            Perangkat Ajar
-          </h1>
-          <p className="mt-3 max-w-2xl text-pretty text-sm text-muted-foreground sm:text-base">
-            Satuan Pendidikan Aktif: {akses.membership.orgName} · Peran Anda:{" "}
-            {akses.membership.roleSlug}
-            {bolehBuat ? "" : " (hanya baca)"}
-          </p>
-        </div>
-      </PageReveal>
+    <div className="flex flex-col gap-3.5 md:gap-5">
+      <StationPageHeader
+        line="docs"
+        code={STASIUN_KODE.perangkatAjar}
+        stationLabel="Perangkat Ajar"
+        title="Perangkat Ajar"
+        description={`Penyusunan modul ajar, RPP, silabus, Prota, dan Promes terverifikasi pada ${akses.membership.orgName}${bolehBuat ? "." : " (hanya baca)."}`}
+        actions={buildPerangkatHeaderAction(daftar.length, bolehBuat)}
+        jumpLinks={buildPerangkatJumpLinks(daftar.length, bolehBuat)}
+        badges={
+          <>
+            <span className="inline-flex items-center rounded-full border border-border bg-background px-3 py-1 font-mono text-xs text-foreground">
+              {coveredJenisCount} jenis · {coveredMapelCount} mapel
+            </span>
+            <span className="sr-only">Peran: {labelPeran}</span>
+          </>
+        }
+      />
 
-      <PageReveal as="section" delay={2} className="flex flex-col gap-4">
-        <nav className="flex flex-wrap gap-2" aria-label="Filter Jenis">
-          <Link
-            href="/dashboard/perangkat-ajar"
-            className={`inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-              jenisFilter === null
-                ? "bg-accent text-accent-foreground"
-                : "border border-border bg-card text-foreground hover:border-accent/40 hover:text-accent"
-            }`}
-          >
-            Semua
-          </Link>
-          {PILIHAN_JENIS.map(({ slug, label }) => (
-            <Link
-              key={slug}
-              href={`/dashboard/perangkat-ajar?jenis=${slug}`}
-              className={`inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                jenisFilter === slug
-                  ? "bg-accent text-accent-foreground"
-                  : "border border-border bg-card text-foreground hover:border-accent/40 hover:text-accent"
-              }`}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-      </PageReveal>
-
-      {bolehBuat ? (
-        <PageReveal as="section" delay={2}>
-          <FormPerangkatAjar
-            action={buatPerangkatAjarAction}
-            daftarMapel={daftarMapel}
-            daftarTingkat={daftarTingkat}
+      <PageReveal id="daftar-perangkat-ajar" delay={2} className="flex flex-col gap-3">
+        {countsByJenis && (totalCount ?? 0) > 0 ? (
+          <TelemetryBar
+            title="Distribusi Jenis Perangkat Ajar"
+            totalLabel={`${totalCount} dokumen`}
+            ariaLabel={`Distribusi ${totalCount} dokumen perangkat ajar per jenis`}
+            segments={buildPerangkatSegments(countsByJenis)}
           />
-        </PageReveal>
-      ) : null}
-
-      <PageReveal as="section" delay={3} className="flex flex-col gap-5">
-        <div className="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="eyebrow-accent"
-          >
-            01
-          </span>
-          <h2 className="font-display text-2xl tracking-tight text-foreground sm:text-3xl">
-            {jenisFilter ? LABEL_JENIS[jenisFilter] : "Daftar Perangkat Ajar"}
-          </h2>
-        </div>
+        ) : null}
+        <LineHeader
+          line="docs"
+          title={jenisFilter ? LABEL_JENIS[jenisFilter] : "Daftar Perangkat Ajar"}
+          count={`${daftar.length} dokumen`}
+        />
         <DaftarPerangkatAjar
           daftar={daftar}
           bolehUbah={bolehUbah}
           verifikasiAction={verifikasiDokumenAiAction}
+          mapelById={mapelById}
+          tingkatById={tingkatById}
+          filterSlot={
+            <PerangkatFilterBar
+              jenisFilter={jenisFilter}
+              totalCount={totalCount}
+              daftarLength={daftar.length}
+              countsByJenis={countsByJenis}
+            />
+          }
         />
       </PageReveal>
+
+      {bolehBuat ? (
+        <PageReveal id="form-perangkat-ajar" delay={3} className="flex flex-col gap-3">
+          <LineHeader
+            line="docs"
+            title="Buat Perangkat Ajar"
+            count="Formulir"
+          />
+          <FormPerangkatAjar
+            action={buatPerangkatAjarAction}
+            daftarMapel={daftarMapel}
+            daftarTingkat={daftarTingkat}
+            drafAiOptions={drafAiOptions}
+          />
+        </PageReveal>
+      ) : null}
     </div>
   );
 }

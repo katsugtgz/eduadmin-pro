@@ -9,9 +9,11 @@ import {
   LinePill,
   SectionEyebrow,
   StationNode,
+} from "@/components/ui/transit-line";
+import {
   TRANSIT_LINES,
   type TransitLineId,
-} from "@/components/ui/transit-line";
+} from "@/components/ui/transit-line-meta";
 
 const QUICK_ROUTE_STOPS: {
   step: string;

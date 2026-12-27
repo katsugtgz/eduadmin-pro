@@ -76,7 +76,7 @@ describe("AppShell — skip-link and main-content target", () => {
     expect(rootWrapper).not.toHaveClass("bg-background");
   });
 
-  it("gives the brand link a 44px minimum target height and hides 'Premium' below sm", () => {
+  it("gives the brand link a 44px minimum target height and hides 'Premium' below 2xl", () => {
     render(
       <AppShell>
         <p>konten</p>
@@ -88,6 +88,6 @@ describe("AppShell — skip-link and main-content target", () => {
     expect(brandLink).toHaveClass("min-h-11");
 
     const premiumSpan = within(brandLink).getByText("Premium");
-    expect(premiumSpan).toHaveClass("hidden", "sm:inline");
+    expect(premiumSpan).toHaveClass("hidden", "2xl:inline");
   });
 });

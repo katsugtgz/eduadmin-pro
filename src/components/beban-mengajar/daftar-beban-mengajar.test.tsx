@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 
 import type { Semester } from "@/db/queries/beban-mengajar";
 
@@ -32,14 +32,13 @@ describe("DaftarBebanMengajar (#10 / T6)", () => {
       />
     );
 
-    // ptkNama renders in its own span (exact match); sub-fields (Mata Pelajaran,
-    // Target, semester) render inline in the detail line, so match by regex.
-    expect(screen.getByText("Budi")).toBeInTheDocument();
-    expect(screen.getByText(/Matematika/)).toBeInTheDocument();
-    expect(screen.getByText(/Kelas 1A/)).toBeInTheDocument();
-    expect(screen.getByText("Siti")).toBeInTheDocument();
-    expect(screen.getByText(/Bahasa Indonesia/)).toBeInTheDocument();
-    expect(screen.getByText(/Kelas 2/)).toBeInTheDocument();
+    const table = within(screen.getByRole("table"));
+    expect(table.getByText("Budi")).toBeInTheDocument();
+    expect(table.getByText(/Matematika/)).toBeInTheDocument();
+    expect(table.getByText(/Kelas 1A/)).toBeInTheDocument();
+    expect(table.getByText("Siti")).toBeInTheDocument();
+    expect(table.getByText(/Bahasa Indonesia/)).toBeInTheDocument();
+    expect(table.getByText(/Kelas 2/)).toBeInTheDocument();
   });
 
   it("bolehKelola=true renders a Hapus form per row carrying the beban id", () => {

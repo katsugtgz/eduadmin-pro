@@ -1,36 +1,29 @@
-import { Download, Upload, FileSpreadsheet } from "lucide-react";
+import { Download } from "lucide-react";
 
-import { getDb, withTenant } from "@/db/client";
-import { listPesertaDidik } from "@/db/queries/peserta-didik";
-import { getAksesSaya } from "@/lib/auth/akses-saya";
-import { formatEksporCsv, generateTemplateCsv } from "@/lib/impor/validasi-peserta-didik";
-
+import { FormImporCsv } from "@/components/impor-peserta-didik/form-impor-csv";
 import { PageReveal } from "@/components/motion";
 import { PembatasanAkses } from "@/components/pembatasan-akses";
 import { PilihSatuanPendidikan } from "@/components/pilih-satuan-pendidikan";
+import { Button } from "@/components/ui/button";
+import { StationPanel } from "@/components/ui/data-table";
+import { StationPageHeader } from "@/components/ui/station-header";
+import { LineHeader } from "@/components/ui/transit-line";
+import { LABEL_PERAN, STASIUN_KODE } from "@/components/ui/transit-line-meta";
+import { getDb, withTenant } from "@/db/client";
+import { listPesertaDidik } from "@/db/queries/peserta-didik";
+import { getAksesSaya } from "@/lib/auth/akses-saya";
+import {
+  formatEksporCsv,
+  generateTemplateCsv,
+} from "@/lib/impor/validasi-peserta-didik";
 
 import { imporPesertaDidikAction } from "./actions";
-import { type StyleWithVars } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Impor/Ekspor Peserta Didik — CSV bulk import + export for the active Satuan
  * Pendidikan.
- *
- * Visibility (defense-in-depth UI; NOT authorization — the T6 action is the
- * authoritative gate, identity doc §12):
- *   - `denied` / `choose` → mirror the dashboard resolution.
- *   - `!boleh("impor_peserta_didik:baca")` → PembatasanAkses, NO tenant data
- *     loaded (no leak). Every role with any impor/ekspor izin has `:baca`.
- *   - `impor_peserta_didik:kelola` (admin / dev) → Template download + Impor
- *     upload form + Ekspor download.
- *   - `impor:baca` without `kelola` (kepala_sekolah) → Ekspor download only.
- *
- * Template + export are server-generated CSV strings surfaced as `data:` URI
- * download links (no client JS). Tenant scope is derived ONLY from
- * `akses.membership.orgId` — never from formData (§13). Export data (AC#4) is
- * scoped by loading listPesertaDidik inside withTenant (RLS).
  */
 export default async function Page() {
   const akses = await getAksesSaya();
@@ -39,20 +32,17 @@ export default async function Page() {
     return <PembatasanAkses authenticated={akses.authenticated} />;
   }
   if (akses.status === "choose") {
-    return (
-      <PilihSatuanPendidikan memberships={[...akses.memberships]} />
-    );
+    return <PilihSatuanPendidikan memberships={[...akses.memberships]} />;
   }
-
-  // akses.status === "active"
   if (!akses.boleh("impor_peserta_didik:baca").diizinkan) {
     return <PembatasanAkses alasan="izin_terbatas" />;
   }
 
   const bolehKelola = akses.boleh("impor_peserta_didik:kelola").diizinkan;
   const bolehEkspor = akses.boleh("ekspor_peserta_didik:baca").diizinkan;
+  const labelPeran =
+    LABEL_PERAN[akses.membership.roleSlug] ?? akses.membership.roleSlug;
 
-  // Load tenant-scoped peserta ONLY for export (AC#4 — scoped via RLS GUC).
   let peserta: Awaited<ReturnType<typeof listPesertaDidik>> = [];
   if (bolehEkspor) {
     const { db } = getDb();
@@ -65,141 +55,144 @@ export default async function Page() {
   const exportHref = `data:text/csv;charset=utf-8,${encodeURIComponent(formatEksporCsv(peserta))}`;
 
   return (
-    <section className="flex flex-col gap-10 md:gap-12">
-      <PageReveal
-        as="header"
-        className="bg-grain relative isolate overflow-hidden rounded-2xl border border-border/60 bg-card p-6 text-card-foreground shadow-warm md:p-8"
-      >
-        <div
-          aria-hidden="true"
-          className="hero-glow pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full opacity-40 blur-3xl"
-          style={{ "--glow-opacity": 0.35, "--glow-extent": "70%" } as StyleWithVars}
-        />
-        <div className="relative flex flex-col gap-3">
-          <p className="inline-flex items-center gap-2 eyebrow-accent">
-            <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
-            Bergerak Data
-          </p>
-          <h1 className="font-display text-3xl tracking-tight text-foreground sm:text-4xl">
-            Impor/Ekspor Peserta Didik
-          </h1>
-          <p className="text-sm text-muted-foreground md:text-base">
-            Satuan Pendidikan Aktif: {akses.membership.orgName} · Peran Anda:{" "}
-            <span className="font-medium text-foreground">
-              {akses.membership.roleSlug}
-            </span>
-            {bolehKelola ? "" : " (hanya baca)"}
-          </p>
+    <section className="flex flex-col gap-3.5 md:gap-5">
+      <StationPageHeader
+        line="gov"
+        code={STASIUN_KODE.imporPesertaDidik}
+        stationLabel="Impor/Ekspor"
+        title="Impor/Ekspor Peserta Didik"
+        description={`Migrasi data massal berbasis CSV tervalidasi tanpa menimpa NISN/NIS yang ada pada ${akses.membership.orgName}${bolehKelola ? "." : " (hanya baca)."}`}
+        jumpLinks={
+          bolehKelola && bolehEkspor
+            ? [
+                { href: "#impor-data", label: "Impor CSV" },
+                { href: "#template-impor", label: "Template" },
+                { href: "#ekspor-data", label: `Ekspor (${peserta.length})` },
+              ]
+            : undefined
+        }
+        badges={
+          <>
+            {bolehEkspor ? (
+              <span className="inline-flex items-center rounded-full border border-border bg-background px-3 py-1 font-mono text-xs text-foreground">
+                {peserta.length} siswa siap ekspor
+              </span>
+            ) : null}
+            <span className="sr-only">Peran: {labelPeran}</span>
+          </>
+        }
+      />
+
+      {bolehKelola ? (
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch lg:gap-7">
+          <section id="impor-data" aria-label="Impor Data" className="flex flex-col gap-3">
+            <PageReveal delay={2} className="flex flex-1 flex-col gap-3">
+              <LineHeader line="gov" title="Impor Data" count="Unggah CSV" />
+              <StationPanel className="flex flex-1 flex-col justify-start gap-3.5">
+                <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  Unggah berkas CSV. Baris valid akan ditambahkan; baris dengan
+                  NISN/NIS ganda akan dilewati (tidak menimpa data lama).
+                </p>
+                <div className="rounded-[var(--radius-element)] border border-border bg-muted/55 px-3 py-2.5 dark:bg-background/80">
+                  <p className="mb-1 text-xs font-medium text-muted-foreground">
+                    Header kolom CSV:
+                  </p>
+                  <code className="block font-mono text-xs font-medium text-foreground">
+                    nama,<wbr />nisn,<wbr />nis,<wbr />tanggal_lahir,<wbr />jenis_kelamin
+                  </code>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+                    Wajib: <span className="font-mono text-foreground">nama</span>,{" "}
+                    <span className="font-mono text-foreground">tanggal_lahir</span> (YYYY-MM-DD),{" "}
+                    <span className="font-mono text-foreground">jenis_kelamin</span> (L/P) · Opsional:{" "}
+                    <span className="font-mono text-foreground">nisn</span> (8 digit),{" "}
+                    <span className="font-mono text-foreground">nis</span>
+                  </p>
+                </div>
+                <FormImporCsv action={imporPesertaDidikAction} />
+              </StationPanel>
+            </PageReveal>
+          </section>
+
+          <div className="flex flex-1 flex-col gap-3">
+            <PageReveal delay={3} className="flex flex-1 flex-col gap-3">
+              <LineHeader
+                line="gov"
+                title="Template & Ekspor CSV"
+                count="Format CSV"
+              />
+              <section id="template-impor" aria-label="Template Impor">
+                <StationPanel className="flex flex-col justify-between gap-3">
+                  <div className="flex flex-col gap-1">
+                    <h3 className="font-display text-sm font-bold text-foreground">
+                      Template Impor
+                    </h3>
+                    <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                      Unduh berkas CSV kosong dengan kolom yang benar, lalu isi data
+                      Peserta Didik sebelum mengunggah.
+                    </p>
+                  </div>
+                  <Button asChild variant="outline" className="w-fit">
+                    <a
+                      href={templateHref}
+                      download="template-peserta-didik.csv"
+                    >
+                      <Download className="size-4" aria-hidden="true" />
+                      Unduh Template
+                    </a>
+                  </Button>
+                </StationPanel>
+              </section>
+
+              {bolehEkspor && (
+                <section id="ekspor-data" aria-label="Ekspor Data" className="flex flex-1 flex-col">
+                  <StationPanel className="flex h-full flex-col justify-between gap-3">
+                    <div className="flex flex-col gap-1">
+                      <h3 className="font-display text-sm font-bold text-foreground">
+                        Ekspor Data
+                      </h3>
+                      <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                        Unduh seluruh Peserta Didik di {akses.membership.orgName} sebagai
+                        berkas CSV.
+                      </p>
+                    </div>
+                    <Button
+                      asChild
+                      variant="outline"
+                      className="w-fit border-line-gov-border bg-line-gov-muted/65 font-semibold text-line-gov-fg hover:bg-line-gov-muted dark:border-line-gov-border dark:bg-line-gov-muted/85 dark:text-line-gov-fg dark:hover:bg-line-gov-muted"
+                    >
+                      <a href={exportHref} download="peserta-didik.csv">
+                        <Download className="size-4" aria-hidden="true" />
+                        Unduh Ekspor CSV ({peserta.length})
+                      </a>
+                    </Button>
+                    <p className="border-t border-border pt-2.5 font-mono text-[11px] leading-relaxed text-muted-foreground">
+                      {"UTF-8\u00A0CSV · Kolom: nama, nisn, nis, tanggal_lahir,\u00A0jenis_kelamin"}
+                    </p>
+                  </StationPanel>
+                </section>
+              )}
+            </PageReveal>
+          </div>
         </div>
-      </PageReveal>
-
-      {bolehKelola && (
-        <section aria-label="Template Impor">
-          <PageReveal
-            delay={2}
-            className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-card p-6 text-card-foreground shadow-warm md:p-8"
-          >
-            <div className="flex flex-col gap-1">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-muted-foreground sm:text-xs">
-                01 — Template
-              </p>
-              <h2 className="font-display text-xl tracking-tight text-foreground sm:text-2xl">
-                Template Impor
-              </h2>
-              <p className="text-xs text-muted-foreground sm:text-sm">
-                Unduh berkas CSV kosong dengan kolom yang benar, lalu isi data
-                Peserta Didik.
-              </p>
-            </div>
-            <a
-              href={templateHref}
-              download="template-peserta-didik.csv"
-              className="inline-flex h-10 w-fit items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-warm transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              Unduh Template
-            </a>
-          </PageReveal>
-        </section>
-      )}
-
-      {bolehKelola && (
-        <section aria-label="Impor Data">
-          <PageReveal
-            delay={3}
-            className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-card p-6 text-card-foreground shadow-warm md:p-8"
-          >
-            <div className="flex flex-col gap-1">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-muted-foreground sm:text-xs">
-                02 — Unggah
-              </p>
-              <h2 className="font-display text-xl tracking-tight text-foreground sm:text-2xl">
-                Impor Data
-              </h2>
-              <p className="text-xs text-muted-foreground sm:text-sm">
-                Unggah berkas CSV. Baris valid akan ditambahkan; baris dengan
-                NISN/NIS ganda akan dilewati (tidak menimpa data lama).
-              </p>
-            </div>
-            <form
-              action={imporPesertaDidikAction}
-              aria-label="Impor Data"
-              className="flex flex-col gap-3"
-            >
-              <div className="flex flex-col gap-1">
-                <label htmlFor="impor-file" className="text-sm font-medium">
-                  Berkas CSV
-                </label>
-                <input
-                  id="impor-file"
-                  name="file"
-                  type="file"
-                  accept=".csv,text/csv"
-                  required
-                  className="text-sm file:mr-3 file:inline-flex file:h-9 file:items-center file:rounded-md file:border-0 file:bg-secondary file:px-3 file:text-sm file:font-medium file:text-secondary-foreground hover:file:bg-accent hover:file:text-accent-foreground"
-                />
-              </div>
-              <button
-                type="submit"
-                className="inline-flex h-10 w-fit items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-warm transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              >
-                <Upload className="h-4 w-4" aria-hidden="true" />
-                Impor
-              </button>
-            </form>
-          </PageReveal>
-        </section>
-      )}
-
-      {bolehEkspor && (
-        <section aria-label="Ekspor Data">
-          <PageReveal
-            delay={4}
-            className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-card p-6 text-card-foreground shadow-warm md:p-8"
-          >
-            <div className="flex flex-col gap-1">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-muted-foreground sm:text-xs">
-                03 — Ekspor
-              </p>
-              <h2 className="font-display text-xl tracking-tight text-foreground sm:text-2xl">
-                Ekspor Data
-              </h2>
-              <p className="text-xs text-muted-foreground sm:text-sm">
-                Unduh seluruh Peserta Didik di Satuan Pendidikan Aktif sebagai
+      ) : bolehEkspor ? (
+        <section aria-label="Ekspor Data" className="flex flex-col gap-4">
+          <PageReveal delay={2} className="flex flex-col gap-4">
+            <LineHeader line="gov" title="Ekspor Data" count="Unduh CSV" />
+            <StationPanel className="flex flex-col justify-between gap-4">
+              <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                Unduh seluruh Peserta Didik di {akses.membership.orgName} sebagai
                 berkas CSV.
               </p>
-            </div>
-            <a
-              href={exportHref}
-              download="peserta-didik.csv"
-              className="inline-flex h-10 w-fit items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-warm transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              Unduh Ekspor
-            </a>
+              <Button asChild variant="outline" className="w-fit">
+                <a href={exportHref} download="peserta-didik.csv">
+                  <Download className="size-4" aria-hidden="true" />
+                  Unduh Ekspor CSV ({peserta.length})
+                </a>
+              </Button>
+            </StationPanel>
           </PageReveal>
         </section>
-      )}
+      ) : null}
     </section>
   );
 }

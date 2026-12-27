@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 
 import { STASIUN_BERANDA } from "@/components/beranda/stasiun-beranda";
-import { STASIUN_KODE } from "@/components/ui/transit-line";
+import { STASIUN_KODE } from "@/components/ui/transit-line-meta";
 
 import BerandaPage from "./page";
 

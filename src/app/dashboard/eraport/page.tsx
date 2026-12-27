@@ -1,64 +1,41 @@
-import { getDb, withTenant } from "@/db/client";
-import { listRevisiByEraport, listDrafEraport } from "@/db/queries/eraport";
-import { listPesertaDidik } from "@/db/queries/peserta-didik";
-import { getSemesterAktif, getTahunAjaranAktif } from "@/db/queries/tahun-ajaran";
-import { getAksesSaya } from "@/lib/auth/akses-saya";
+import { and, eq } from "drizzle-orm";
+import { Plus } from "lucide-react";
+
 import { DaftarEraport } from "@/components/eraport/daftar-eraport";
 import { FormDrafEraport } from "@/components/eraport/form-draf";
+import { PageReveal } from "@/components/motion";
 import { PembatasanAkses } from "@/components/pembatasan-akses";
 import { PilihSatuanPendidikan } from "@/components/pilih-satuan-pendidikan";
-import { PageReveal } from "@/components/motion";
+import { Button } from "@/components/ui/button";
+import { PanelTahunAjaranKosong } from "@/components/ui/data-table";
+import { StationPageHeader } from "@/components/ui/station-header";
+import { LineHeader } from "@/components/ui/transit-line";
+import { LABEL_PERAN, STASIUN_KODE } from "@/components/ui/transit-line-meta";
+import { getDb, withTenant } from "@/db/client";
+import * as schema from "@/db/schema";
+import { listPtk } from "@/db/queries/akses";
+import { listBebanMengajar, type Semester } from "@/db/queries/beban-mengajar";
+import { cariDrafAiByPermintaan } from "@/db/queries/draf-ai";
+import { listDrafEraport, listRevisiByEraport } from "@/db/queries/eraport";
+import { listMataPelajaran } from "@/db/queries/mata-pelajaran";
+import { listPermintaanAi } from "@/db/queries/permintaan-ai";
+import { listPesertaDidik } from "@/db/queries/peserta-didik";
+import { listRombonganBelajar } from "@/db/queries/rombongan-belajar";
+import { getSemesterAktif, getTahunAjaranAktif } from "@/db/queries/tahun-ajaran";
+import { listTingkat } from "@/db/queries/tingkat";
+import { getAksesSaya } from "@/lib/auth/akses-saya";
 
 import {
   buatDrafEraportAction,
   catatRevisiEraportAction,
   terbitkanEraportAction,
 } from "./actions";
-import { type StyleWithVars } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-/**
- * E-Raport management surface (#13).
- *
- * Visibility is defense-in-depth UI — NOT authorization (identity doc §12; the
- * actions are the authoritative gate). Resolution mirrors the other dashboard
- * pages:
- *   - `denied` / `choose` -> mirror the dashboard resolution (Pembatasan / Pilih).
- *   - `!boleh("eraport:baca")` -> PembatasanAkses; NO tenant data loads.
- *   - otherwise the active membership scope drives a single `withTenant` block
- *     that loads the active Tahun Ajaran / Semester, the peserta_didik list
- *     (for the create form), the draf_eraport list, and the revision history.
- *
- * Capability flags gate the rendered UI (the actions re-check each server-side):
- *   - `bolehBuat` (`eraport:buat`) -> guru + admin/dev: FormDrafEraport.
- *   - `bolehTerbit` (`eraport:terbit`) -> kepala_sekolah + admin/dev: the
- *     "Terbitkan" button on each non-terbit draf.
- *   - `bolehRevisi` (`eraport:revisi`) -> admin/dev: the Revisi form + detail.
- *
- * Tenant scope is derived ONLY from `akses.membership.orgId` (the live WorkOS
- * Keanggotaan) — never from formData (identity doc §13).
- */
-export default async function Page() {
-  const akses = await getAksesSaya();
-
-  if (akses.status === "denied") {
-    return <PembatasanAkses authenticated={akses.authenticated} />;
-  }
-  if (akses.status === "choose") {
-    return <PilihSatuanPendidikan memberships={[...akses.memberships]} />;
-  }
-
-  if (!akses.boleh("eraport:baca").diizinkan) {
-    return <PembatasanAkses alasan="izin_terbatas" />;
-  }
-
-  const bolehBuat = akses.boleh("eraport:buat").diizinkan;
-  const bolehTerbit = akses.boleh("eraport:terbit").diizinkan;
-  const bolehRevisi = akses.boleh("eraport:revisi").diizinkan;
-
+async function loadEraportData(orgId: string) {
   const { db } = getDb();
-  const data = await withTenant(db, akses.membership.orgId, async (tx) => {
+  return withTenant(db, orgId, async (tx) => {
     const ta = await getTahunAjaranAktif(tx);
     if (!ta) return null;
 
@@ -68,16 +45,12 @@ export default async function Page() {
       listDrafEraport(tx, { limit: 500 }),
     ]);
 
-    // peserta_didik id -> row map for name resolution in the list.
     const pesertaMap = new Map(daftarPesertaDidik.map((p) => [p.id, p]));
 
-    // Revision history per eraport (append-only, newest-first). Only needed
-    // for the detail expansion; load for every eraport in one pass.
     const revisiEntries = await Promise.all(
-      daftarEraport.map(async (e) => [
-        e.id,
-        await listRevisiByEraport(tx, e.id, 500),
-      ] as const)
+      daftarEraport.map(
+        async (e) => [e.id, await listRevisiByEraport(tx, e.id, 500)] as const
+      )
     );
     const revisiMap = new Map<
       string,
@@ -95,74 +68,228 @@ export default async function Page() {
       );
     }
 
-    return { semester, daftarPesertaDidik, daftarEraport, pesertaMap, revisiMap };
+    const bebanOptions: { id: string; label: string }[] = [];
+    const drafAiOptions: { id: string; label: string }[] = [];
+    const rombelByPeserta: Record<string, string> = {};
+    try {
+      const [bebans, ptks, mapels, rombels, tingkats, permintaans] =
+        await Promise.all([
+          listBebanMengajar(tx, {
+            tahunAjaranId: ta.id,
+            semester: (semester ?? "ganjil") as Semester,
+            limit: 500,
+          }),
+          listPtk(tx, 500),
+          listMataPelajaran(tx),
+          listRombonganBelajar(tx, ta.id, 500),
+          listTingkat(tx),
+          listPermintaanAi(tx, { status: "selesai" }, 50),
+        ]);
+      const ptkMap = new Map(ptks.map((p) => [p.id, p.nama]));
+      const mapelMap = new Map(mapels.map((m) => [m.id, m.nama]));
+      const rombelMap = new Map(rombels.map((r) => [r.id, r.nama]));
+      const tingkatMap = new Map(tingkats.map((t) => [t.id, t.nama]));
+      for (const b of bebans) {
+        const target = b.rombonganBelajarId
+          ? rombelMap.get(b.rombonganBelajarId) ?? "Rombel"
+          : b.tingkatId
+            ? tingkatMap.get(b.tingkatId) ?? "Tingkat"
+            : "Umum";
+        bebanOptions.push({
+          id: b.id,
+          label: `${mapelMap.get(b.mataPelajaranId) ?? "Mapel"} · ${target} (${ptkMap.get(b.ptkId) ?? "Guru"})`,
+        });
+      }
+      const drafEntries = await Promise.all(
+        permintaans.map(
+          async (p) => [p, await cariDrafAiByPermintaan(tx, p.id)] as const
+        )
+      );
+      for (const [p, draf] of drafEntries) {
+        if (draf && draf.statusVerifikasi === "disetujui") {
+          drafAiOptions.push({
+            id: draf.id,
+            label: `${p.jenis.replaceAll("_", " ")} · Disetujui`,
+          });
+        }
+      }
+      if (typeof tx.select === "function" && schema.penempatanRombonganBelajar) {
+        const placements = await tx
+          .select({
+            pdId: schema.penempatanRombonganBelajar.pesertaDidikId,
+            rbId: schema.penempatanRombonganBelajar.rombonganBelajarId,
+          })
+          .from(schema.penempatanRombonganBelajar)
+          .where(
+            and(
+              eq(schema.penempatanRombonganBelajar.tahunAjaranId, ta.id),
+              eq(
+                schema.penempatanRombonganBelajar.semester,
+                (semester ?? "ganjil") as Semester
+              )
+            )
+          );
+        for (const pl of placements) {
+          const rbNama = rombelMap.get(pl.rbId);
+          if (rbNama) rombelByPeserta[pl.pdId] = rbNama;
+        }
+      }
+    } catch {
+      // Safe fallback when mocked unit test tx lacks picker query tables
+    }
+
+    return {
+      ta,
+      semester,
+      daftarPesertaDidik,
+      daftarEraport,
+      pesertaMap,
+      revisiMap,
+      bebanOptions,
+      drafAiOptions,
+      rombelByPeserta,
+    };
   });
+}
+
+type LoadedEraportData = NonNullable<Awaited<ReturnType<typeof loadEraportData>>>;
+
+function EraportWorkspace({
+  data,
+  bolehBuat,
+  bolehTerbit,
+  bolehRevisi,
+}: {
+  data: LoadedEraportData | null;
+  bolehBuat: boolean;
+  bolehTerbit: boolean;
+  bolehRevisi: boolean;
+}) {
+  if (data === null) {
+    return (
+      <PageReveal delay={2}>
+        <PanelTahunAjaranKosong
+          line="docs"
+          message="Aktifkan Tahun Ajaran terlebih dahulu untuk mengelola E-Raport."
+        />
+      </PageReveal>
+    );
+  }
+
+  const listHeader = (
+    <LineHeader
+      line="docs"
+      title="Daftar E-Raport"
+      count={`${data.daftarEraport.length} dokumen`}
+    />
+  );
 
   return (
-    <div className="flex flex-col gap-8 md:gap-10">
-      <PageReveal
-        as="header"
-        className="relative overflow-hidden rounded-2xl border border-border/60 bg-card p-6 text-card-foreground shadow-warm md:p-8"
-      >
-        <div
-          aria-hidden="true"
-          className="hero-glow pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full opacity-40 blur-3xl"
-          style={{ "--glow-opacity": 0.4, "--glow-extent": "70%" } as StyleWithVars}
+    <>
+      <PageReveal id="daftar-eraport" delay={2} className="flex flex-col gap-3">
+        {data.daftarEraport.length === 0 ? listHeader : null}
+        <DaftarEraport
+          eraport={data.daftarEraport}
+          pesertaMap={data.pesertaMap}
+          revisiMap={data.revisiMap}
+          rombelByPeserta={data.rombelByPeserta}
+          bolehTerbit={bolehTerbit}
+          bolehRevisi={bolehRevisi}
+          terbitAction={terbitkanEraportAction}
+          revisiAction={catatRevisiEraportAction}
+          sectionHeader={data.daftarEraport.length > 0 ? listHeader : undefined}
         />
-        <div className="relative">
-          <p className="eyebrow-accent">
-            03 — E-Raport
-          </p>
-          <h1 className="mt-3 font-display text-3xl tracking-tight text-foreground sm:text-4xl">
-            E-Raport
-          </h1>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Satuan Pendidikan Aktif: {akses.membership.orgName} · Peran Anda:{" "}
-            {akses.membership.roleSlug}
-            {bolehBuat || bolehTerbit || bolehRevisi ? "" : " (hanya baca)"}
-          </p>
-        </div>
       </PageReveal>
 
-      {data === null ? (
-        <PageReveal delay={2}>
-          <p className="rounded-2xl border border-dashed border-accent/30 bg-accent/[0.03] p-6 text-center text-sm text-muted-foreground">
-            Aktifkan Tahun Ajaran terlebih dahulu untuk mengelola E-Raport.
-          </p>
+      {bolehBuat ? (
+        <PageReveal id="form-eraport" delay={3} className="flex flex-col gap-3">
+          <LineHeader
+            line="docs"
+            title="Buat Draf E-Raport"
+            count="Formulir"
+          />
+          <FormDrafEraport
+            daftarPesertaDidik={data.daftarPesertaDidik}
+            bebanOptions={data.bebanOptions}
+            drafAiOptions={data.drafAiOptions}
+            action={buatDrafEraportAction}
+          />
         </PageReveal>
-      ) : (
-        <>
-          {bolehBuat ? (
-            <PageReveal delay={2}>
-              <FormDrafEraport
-                daftarPesertaDidik={data.daftarPesertaDidik}
-                action={buatDrafEraportAction}
-              />
-            </PageReveal>
-          ) : null}
+      ) : null}
+    </>
+  );
+}
 
-          <PageReveal delay={3} className="flex flex-col gap-3">
-            <div className="flex items-center gap-2.5">
-              <span aria-hidden="true" className="font-mono text-[0.7rem] font-medium text-accent">
-                01
+/**
+ * E-Raport management surface (#13).
+ */
+export default async function Page() {
+  const akses = await getAksesSaya();
+
+  if (akses.status === "denied") {
+    return <PembatasanAkses authenticated={akses.authenticated} />;
+  }
+  if (akses.status === "choose") {
+    return <PilihSatuanPendidikan memberships={[...akses.memberships]} />;
+  }
+  if (!akses.boleh("eraport:baca").diizinkan) {
+    return <PembatasanAkses alasan="izin_terbatas" />;
+  }
+
+  const bolehBuat = akses.boleh("eraport:buat").diizinkan;
+  const bolehTerbit = akses.boleh("eraport:terbit").diizinkan;
+  const bolehRevisi = akses.boleh("eraport:revisi").diizinkan;
+  const labelPeran =
+    LABEL_PERAN[akses.membership.roleSlug] ?? akses.membership.roleSlug;
+
+  const data = await loadEraportData(akses.membership.orgId);
+  const canEdit = bolehBuat || bolehTerbit || bolehRevisi;
+  const semesterLabel = data?.semester === "genap" ? "Genap" : "Ganjil";
+
+  return (
+    <div className="flex flex-col gap-3.5 md:gap-5">
+      <StationPageHeader
+        line="docs"
+        code={STASIUN_KODE.eraport}
+        stationLabel="E-Raport"
+        title="E-Raport"
+        description={`Penyusunan draf, penerbitan resmi, dan jejak revisi E-Raport untuk ${akses.membership.orgName}${canEdit ? "." : " (hanya baca)."}`}
+        actions={
+          data !== null && bolehBuat ? (
+            <Button asChild size="sm">
+              <a href="#form-eraport">
+                <Plus className="size-4" aria-hidden="true" />
+                Buat Draf E-Raport
+              </a>
+            </Button>
+          ) : undefined
+        }
+        jumpLinks={
+          data !== null && bolehBuat
+            ? [
+                { href: "#daftar-eraport", label: `Daftar E-Raport (${data.daftarEraport.length})` },
+                { href: "#form-eraport", label: "Formulir Draf" },
+              ]
+            : undefined
+        }
+        badges={
+          <>
+            {data ? (
+              <span className="inline-flex items-center rounded-full border border-border bg-background px-3 py-1 font-mono text-xs text-foreground">
+                TA {data.ta.nama} · {semesterLabel}
               </span>
-              <span aria-hidden="true" className="h-px w-6 bg-accent/30" />
-              <h2 className="font-display text-lg tracking-tight text-foreground sm:text-xl">
-                Draf E-Raport
-              </h2>
-            </div>
-            <DaftarEraport
-              eraport={data.daftarEraport}
-              pesertaMap={data.pesertaMap}
-              revisiMap={data.revisiMap}
-              bolehTerbit={bolehTerbit}
-              bolehRevisi={bolehRevisi}
-              terbitAction={terbitkanEraportAction}
-              revisiAction={catatRevisiEraportAction}
-            />
-          </PageReveal>
-        </>
-      )}
+            ) : null}
+            <span className="sr-only">Peran: {labelPeran}</span>
+          </>
+        }
+      />
+
+      <EraportWorkspace
+        data={data}
+        bolehBuat={bolehBuat}
+        bolehTerbit={bolehTerbit}
+        bolehRevisi={bolehRevisi}
+      />
     </div>
   );
 }

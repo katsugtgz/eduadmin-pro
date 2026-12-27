@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 import { BadanEraport } from "@/components/cetak/badan-eraport";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import type { ServerAksi } from "./form-draf";
 const formatterTanggalMedium = new Intl.DateTimeFormat("id-ID", {
   dateStyle: "medium",
   timeStyle: "short",
+  timeZone: "Asia/Jakarta",
 });
 
 /** Compact revision-history row view (append-only, newest-first). */
@@ -59,6 +61,10 @@ export function DetailEraport({
   revisiList,
   bolehRevisi,
   revisiAction,
+  metaSlot,
+  extraActions,
+  expandedActions,
+  reviewCtaLabel,
 }: {
   eraport: DrafEraport;
   revisiList: readonly {
@@ -69,38 +75,65 @@ export function DetailEraport({
   }[];
   bolehRevisi: boolean;
   revisiAction: ServerAksi;
+  metaSlot?: React.ReactNode;
+  extraActions?: React.ReactNode;
+  expandedActions?: React.ReactNode;
+  reviewCtaLabel?: string;
 }) {
   const [terbuka, setTerbuka] = useState(false);
 
   return (
-    <div className="flex flex-col gap-2">
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        className="w-fit"
-        aria-expanded={terbuka}
-        onClick={() => setTerbuka((v) => !v)}
-      >
-        {terbuka ? "Sembunyikan Detail" : "Lihat Detail"}
-      </Button>
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        {metaSlot ? <div className="min-w-0">{metaSlot}</div> : null}
+        <div className="flex flex-wrap items-center gap-2">
+          {extraActions}
+          {!terbuka && reviewCtaLabel ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setTerbuka(true)}
+              className="min-w-[7.5rem] justify-center border-warning/45 bg-warning-muted/60 text-xs font-semibold text-on-warning-muted hover:bg-warning-muted md:h-8 md:min-h-8"
+            >
+              {reviewCtaLabel}
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="min-w-[7.5rem] justify-center text-xs md:h-8 md:min-h-8"
+            aria-expanded={terbuka}
+            onClick={() => setTerbuka((v) => !v)}
+          >
+            {terbuka ? (
+              <ChevronUp className="size-3.5" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="size-3.5" aria-hidden="true" />
+            )}
+            {terbuka ? "Sembunyikan Detail" : "Lihat Detail"}
+          </Button>
+        </div>
+      </div>
 
       {terbuka ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-border/60 bg-background p-4">
+        <div className="flex flex-col gap-4 rounded-[var(--radius-element)] border border-border bg-background p-4">
           <div className="flex flex-col gap-2">
-            <span className="eyebrow text-muted-foreground">
+            <span className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Konten
             </span>
             <BadanEraport konten={eraport.konten} varian="layar" />
           </div>
 
           {eraport.drafAiId ? (
-            <p className="text-xs text-muted-foreground">
+            <p className="font-mono text-xs text-muted-foreground">
               Tautan Draf AI: {eraport.drafAiId}
             </p>
           ) : null}
 
           <RiwayatRevisi revisiList={revisiList} />
+          {expandedActions}
 
           {bolehRevisi ? (
             <FormRevisi eraportId={eraport.id} action={revisiAction} />

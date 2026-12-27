@@ -1,14 +1,13 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, Target } from "lucide-react";
 
-import { CardHover } from "@/components/motion";
+import { StationEmptyState } from "@/components/ui/data-table";
+import { LineHeader } from "@/components/ui/transit-line";
 import type { TujuanPembelajaran } from "@/db/schema";
+import { cn } from "@/lib/utils";
 
 /**
- * Level 4 of the Kurikulum drill-down (#9 / T6): tujuan pembelajaran for the
- * selected capaian pembelajaran. Each item is a `<Link>` preserving the active
- * ancestor params + `cpId`, and adding `tpId`. Ordered by `urutan`. Read-only.
- * GLOBAL data (ADR 0001).
+ * Level 4 of the Kurikulum drill-down: Tujuan Pembelajaran for the selected CP.
  */
 export function DaftarTujuanPembelajaran({
   items,
@@ -27,18 +26,17 @@ export function DaftarTujuanPembelajaran({
 }) {
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <p className="eyebrow-accent">
-          05 — Tujuan
-        </p>
-        <h2 className="font-display text-2xl tracking-tight text-foreground sm:text-3xl">
-          Tujuan Pembelajaran
-        </h2>
-      </div>
+      <LineHeader
+        line="academic"
+        title="Tujuan Pembelajaran"
+        count={`${items.length} tujuan`}
+      />
       {items.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border bg-muted/40 p-8 text-center text-sm text-muted-foreground">
-          Belum ada Tujuan Pembelajaran.
-        </p>
+        <StationEmptyState
+          icon={<Target className="size-5" />}
+          title="Belum ada Tujuan Pembelajaran."
+          description="Pilih capaian lain di atas untuk menelusuri indikator berikutnya."
+        />
       ) : (
         <ul className="flex flex-col gap-3">
           {items.map((t) => {
@@ -52,38 +50,42 @@ export function DaftarTujuanPembelajaran({
             if (faseId) params.set("faseId", faseId);
             return (
               <li key={t.id}>
-                <CardHover asChild>
-                  <Link
-                    href={`/dashboard/kurikulum?${params.toString()}`}
-                    aria-current={selected ? "true" : undefined}
-                    className={`group flex items-start gap-3 rounded-2xl border bg-card p-5 shadow-warm transition-colors hover:border-accent/40 hover:shadow-warm-lg ${
+                <Link
+                  href={`/dashboard/kurikulum?${params.toString()}`}
+                  aria-current={selected ? "true" : undefined}
+                  className={cn(
+                    "group flex items-start gap-3 rounded-[var(--radius-container)] border bg-card p-4 shadow-warm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5",
+                    selected
+                      ? "border-line-academic-border bg-line-academic-muted/45"
+                      : "border-border hover:bg-overlay-hover"
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-inner)] font-mono text-sm font-bold tabular-nums",
                       selected
-                        ? "border-accent ring-2 ring-accent/25"
-                        : "border-border"
-                    }`}
+                        ? "bg-accent text-accent-foreground"
+                        : "border border-line-academic-border bg-line-academic-muted text-line-academic-fg"
+                    )}
                   >
-                    <span
-                      aria-hidden="true"
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/10 font-display text-sm font-semibold text-accent transition-colors group-hover:bg-accent group-hover:text-accent-foreground"
-                    >
-                      {t.urutan}
+                    {t.urutan}
+                  </span>
+                  <span className="flex flex-1 flex-col gap-1">
+                    <span className="text-sm leading-relaxed text-foreground">
+                      {t.deskripsi}
                     </span>
-                    <span className="flex flex-1 flex-col gap-1">
-                      <span className="text-sm text-foreground sm:text-[15px]">
-                        {t.deskripsi}
+                    {t.sumber ? (
+                      <span className="font-mono text-xs text-muted-foreground">
+                        Sumber: {t.sumber}
                       </span>
-                      {t.sumber ? (
-                        <span className="font-mono text-xs text-muted-foreground">
-                          Sumber: {t.sumber}
-                        </span>
-                      ) : null}
-                    </span>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/40 transition-all group-hover:-translate-y-0.5 group-hover:text-accent"
-                    />
-                  </Link>
-                </CardHover>
+                    ) : null}
+                  </span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+                  />
+                </Link>
               </li>
             );
           })}

@@ -41,7 +41,7 @@ describe("SinkronisasiPage (#21) — header + indicator", () => {
     expect(
       screen.getByRole("heading", { name: /Sinkronisasi Data/i })
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Kembali ke Dasbor/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /^Dashboard$/i })).toHaveAttribute(
       "href",
       "/dashboard"
     );

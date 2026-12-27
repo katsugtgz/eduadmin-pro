@@ -1,22 +1,14 @@
-import { Button } from "@/components/ui/button";
+import { Layers } from "lucide-react";
 
-/**
- * A server action reference — `(formData) => Promise<void>`. Plain server forms
- * post directly to this; no client hooks, no client validation (the T5 actions
- * are the authoritative gate — identity doc §12).
- */
+import { Button } from "@/components/ui/button";
+import { StationPanel } from "@/components/ui/data-table";
+import { Input } from "@/components/ui/input";
+
+/** Server action reference for Penilaian forms. */
 export type ServerAksi = (formData: FormData) => Promise<void> | void;
 
 /**
- * Form to add a Komponen Nilai (grading component — UTS / UAS / Tugas Harian)
- * on a Beban Mengajar. Server-rendered only; posts to
- * `simpanKomponenNilaiBaruAction`. The page only renders this when
- * `boleh("penilaian:buat")` (guru / admin / dev) — the action re-checks
- * server-side (gate 1) AND re-resolves ownership (gate 2, AC#4).
- *
- * `bebanMengajarId` is resolved server-side (never client-supplied) and carried
- * as a hidden field. `bobot` is the positive weight used for Nilai Akhir
- * derivation (AC#3); the schema CHECK + the action enforce positivity.
+ * Form to add a Komponen Nilai (UTS / UAS / Tugas Harian) with 16px controls.
  */
 export function FormKomponenNilai({
   action,
@@ -26,54 +18,53 @@ export function FormKomponenNilai({
   bebanMengajarId: string;
 }) {
   return (
-    <form
-      action={action}
-      className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-card p-6 text-card-foreground shadow-warm"
-    >
-      <input type="hidden" name="bebanMengajarId" value={bebanMengajarId} />
+    <StationPanel>
+      <form action={action} className="flex flex-col gap-4">
+        <input type="hidden" name="bebanMengajarId" value={bebanMengajarId} />
 
-      <div className="flex flex-col gap-1">
-        <h3 className="font-display text-lg tracking-tight text-foreground">
+        <div className="flex flex-col gap-1 border-b border-border pb-3">
+          <p className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-wider text-line-docs-fg uppercase">
+            <Layers className="size-3.5" aria-hidden="true" />
+            Struktur Bobot
+          </p>
+          <h3 className="font-display text-lg tracking-tight text-foreground">
+            Tambah Komponen Nilai
+          </h3>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Komponen (mis. UTS, UAS, Tugas Harian) dengan bobot untuk perhitungan
+            Nilai Akhir.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="kn-nama" className="text-sm font-medium text-foreground">
+              Nama
+            </label>
+            <Input id="kn-nama" name="nama" type="text" required placeholder="Misal: UTS" />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="kn-bobot" className="text-sm font-medium text-foreground">
+              Bobot
+            </label>
+            <Input
+              id="kn-bobot"
+              name="bobot"
+              type="number"
+              step="any"
+              min="0"
+              inputMode="decimal"
+              required
+              placeholder="30"
+            />
+          </div>
+        </div>
+
+        <Button type="submit" className="w-fit">
           Tambah Komponen Nilai
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          Komponen (mis. UTS, UAS, Tugas Harian) dengan bobot untuk perhitungan
-          Nilai Akhir.
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <label htmlFor="kn-nama" className="text-sm font-medium">
-          Nama
-        </label>
-        <input
-          id="kn-nama"
-          name="nama"
-          type="text"
-          required
-          className="h-11 rounded-md border border-input bg-background px-3 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <label htmlFor="kn-bobot" className="text-sm font-medium">
-          Bobot
-        </label>
-        <input
-          id="kn-bobot"
-          name="bobot"
-          type="number"
-          step="any"
-          min="0"
-          inputMode="decimal"
-          required
-          className="h-11 rounded-md border border-input bg-background px-3 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-      </div>
-
-      <Button type="submit" className="w-fit">
-        Tambah Komponen Nilai
-      </Button>
-    </form>
+        </Button>
+      </form>
+    </StationPanel>
   );
 }

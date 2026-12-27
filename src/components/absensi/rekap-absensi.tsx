@@ -1,15 +1,15 @@
+import { CalendarCheck } from "lucide-react";
+
+import {
+  DataTableShell,
+  StationEmptyState,
+  TelemetryBar,
+} from "@/components/ui/data-table";
 import type { RekapAbsensi } from "@/db/queries/absensi";
 
 /**
- * AC#4 — Rekap Absensi display. Shows per-student attendance buckets
- * (Hadir / Izin / Sakit / Alpa) over a date range. Used on the Absensi page
- * after a rombel+tanggal context is chosen so the teacher / wali_kelas /
- * kepala_sekolah sees a per-student summary alongside the per-day entry form.
- *
- * `rekap` is a Map keyed by pesertaDidikId (from `getRekapByRombonganBelajar`);
- * `pesertaNama` resolves names. Students with NO attendance rows in range are
- * absent from the Map (the page decides how to render the gap — typically
- * shown with zero counts).
+ * AC#4 — Rekap Absensi display with OpenDota-inspired stacked attendance
+ * breakdown bar above a sticky-header DataTableShell.
  */
 export function RekapAbsensiTable({
   rekap,
@@ -20,62 +20,110 @@ export function RekapAbsensiTable({
 }) {
   if (rekap.size === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-border bg-muted/30 p-8 text-center text-sm text-muted-foreground">
-        Belum ada Absensi.
-      </p>
+      <StationEmptyState
+        icon={<CalendarCheck className="size-5" />}
+        title="Belum ada Absensi"
+        description="Catat kehadiran hari pertama pada Rombongan Belajar ini untuk melihat rekapitulasi siswa."
+      />
     );
   }
 
-  // Stable order: alphabetical by name (instead of by opaque uuid).
-  // CI targets Node 20+, so `toSorted` (ES2023) is available.
   const rows = Array.from(rekap.entries()).toSorted(([aId], [bId]) => {
     const aNama = pesertaNama.get(aId) ?? "—";
     const bNama = pesertaNama.get(bId) ?? "—";
     return aNama < bNama ? -1 : aNama > bNama ? 1 : 0;
   });
 
+  const totals = rows.reduce(
+    (acc, [, r]) => ({
+      hadir: acc.hadir + r.hadir,
+      izin: acc.izin + r.izin,
+      sakit: acc.sakit + r.sakit,
+      alpa: acc.alpa + r.alpa,
+      total: acc.total + r.total,
+    }),
+    { hadir: 0, izin: 0, sakit: 0, alpa: 0, total: 0 }
+  );
+
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border bg-card text-card-foreground shadow-warm">
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr className="border-b border-border text-left eyebrow text-muted-foreground">
-            <th scope="col" className="p-3.5 font-medium">
+    <div className="flex flex-col gap-4">
+      <TelemetryBar
+        title="Distribusi Kehadiran Rombongan Belajar"
+        totalLabel={`${totals.total} catatan`}
+        ariaLabel={`Distribusi absensi: ${totals.hadir} Hadir, ${totals.izin} Izin, ${totals.sakit} Sakit, ${totals.alpa} Alpa`}
+        segments={[
+          { id: "hadir", label: "Hadir", value: totals.hadir, barClass: "bg-success" },
+          { id: "izin", label: "Izin", value: totals.izin, barClass: "bg-info" },
+          { id: "sakit", label: "Sakit", value: totals.sakit, barClass: "bg-warning" },
+          { id: "alpa", label: "Alpa", value: totals.alpa, barClass: "bg-destructive" },
+        ]}
+      />
+
+      <DataTableShell label="Rekap absensi per Peserta Didik">
+        <thead className="sticky top-0 z-10 border-b border-border bg-muted/60 text-xs font-semibold text-muted-foreground">
+          <tr>
+            <th scope="col" className="px-4 py-3">
               Nama
             </th>
-            <th scope="col" className="p-3.5 font-medium text-right">
+            <th scope="col" className="px-4 py-3 text-right">
               Hadir
             </th>
-            <th scope="col" className="p-3.5 font-medium text-right">
+            <th scope="col" className="px-4 py-3 text-right">
               Izin
             </th>
-            <th scope="col" className="p-3.5 font-medium text-right">
+            <th scope="col" className="px-4 py-3 text-right">
               Sakit
             </th>
-            <th scope="col" className="p-3.5 font-medium text-right">
+            <th scope="col" className="px-4 py-3 text-right">
               Alpa
             </th>
-            <th scope="col" className="p-3.5 font-medium text-right">
+            <th scope="col" className="px-4 py-3 text-right">
               Total
             </th>
           </tr>
         </thead>
-        <tbody>
-          {rows.map(([pdId, r]) => (
-            <tr key={pdId} className="border-b border-border/60 transition-colors last:border-0 hover:bg-muted/40">
-              <td className="p-3.5 font-medium text-foreground">
-                {pesertaNama.get(pdId) ?? "—"}
-              </td>
-              <td className="p-3.5 text-right tabular-nums">{r.hadir}</td>
-              <td className="p-3.5 text-right tabular-nums">{r.izin}</td>
-              <td className="p-3.5 text-right tabular-nums">{r.sakit}</td>
-              <td className="p-3.5 text-right tabular-nums">{r.alpa}</td>
-              <td className="p-3.5 text-right font-semibold tabular-nums text-accent">
-                {r.total}
-              </td>
-            </tr>
-          ))}
+        <tbody className="divide-y divide-border">
+          {rows.map(([pdId, r]) => {
+            const pctHadir = r.total > 0 ? Math.round((r.hadir / r.total) * 100) : 0;
+            return (
+              <tr
+                key={pdId}
+                className="transition-colors hover:bg-overlay-hover"
+              >
+                <td className="px-4 py-3.5 font-medium text-foreground">
+                  <div className="flex flex-col gap-1">
+                    <span>{pesertaNama.get(pdId) ?? "—"}</span>
+                    <span
+                      aria-hidden="true"
+                      className="h-1 w-24 overflow-hidden rounded-full bg-muted"
+                    >
+                      <span
+                        className="block h-full rounded-full bg-line-ops"
+                        style={{ width: `${pctHadir}%` }}
+                      />
+                    </span>
+                  </div>
+                </td>
+                <td className="px-4 py-3.5 text-right font-mono tabular-nums text-on-success-muted">
+                  {r.hadir}
+                </td>
+                <td className="px-4 py-3.5 text-right font-mono tabular-nums">
+                  {r.izin}
+                </td>
+                <td className="px-4 py-3.5 text-right font-mono tabular-nums">
+                  {r.sakit}
+                </td>
+                <td className="px-4 py-3.5 text-right font-mono tabular-nums text-on-destructive-muted">
+                  {r.alpa}
+                </td>
+                <td className="px-4 py-3.5 text-right font-mono font-semibold tabular-nums text-accent">
+                  {r.total}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
-      </table>
+      </DataTableShell>
     </div>
   );
 }

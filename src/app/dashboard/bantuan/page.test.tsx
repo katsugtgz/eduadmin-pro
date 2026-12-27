@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-import { TRANSIT_LINE_ORDER } from "@/components/ui/transit-line";
+import { TRANSIT_LINE_ORDER } from "@/components/ui/transit-line-meta";
 
 import DashboardBantuanPage from "./page";
 

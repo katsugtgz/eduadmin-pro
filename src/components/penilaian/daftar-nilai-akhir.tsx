@@ -1,22 +1,18 @@
+import { BarChart3 } from "lucide-react";
+
+import { DataTableShell, StationEmptyState } from "@/components/ui/data-table";
 import type { NilaiAkhirPesertaDidik } from "@/db/queries/nilai-peserta-didik";
+import { cn } from "@/lib/utils";
+
+function warnaBarNilai(skor: number): string {
+  if (skor >= 80) return "bg-success";
+  if (skor >= 60) return "bg-info";
+  return "bg-warning";
+}
 
 /**
- * AC#3 — Nilai Akhir derivation display. Nilai Akhir is PURELY DERIVED (never
- * stored — see `getNilaiAkhir`). This table shows, per student who has any
- * nilai row under the Beban Mengajar:
- *   - their resolved display name (from `pesertaNama`);
- *   - the derived `nilaiAkhir` = Σ(component_avg × bobot) / Σ(bobot);
- *   - an expandable `<details>` rincian exposing every contributing component
- *     (nama, bobot, rata-rata) so the derivation is fully auditable (AC#3:
- *     visible & auditable bobot weights).
- *
- * `<details>` is pure HTML — collapsible without any client JS (the page is
- * server-rendered with no `"use client"`).
- *
- * NOTE: in the derived `rincian`, `bobot` and `rataRata` are already `number`
- * (the derivation converts the numeric-column strings via `Number(...)`).
- * `rataRata` is `null` when the student was absent for every penilaian in that
- * component (excluded from the weighted average).
+ * AC#3 — Nilai Akhir derivation table with OpenDota-inspired tabular score meter
+ * and expandable auditable component breakdown.
  */
 export function DaftarNilaiAkhir({
   nilaiAkhir,
@@ -27,47 +23,69 @@ export function DaftarNilaiAkhir({
 }) {
   if (nilaiAkhir.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-accent/30 bg-accent/[0.03] p-6 text-center text-sm text-muted-foreground">
-        Belum ada Nilai Akhir.
-      </p>
+      <StationEmptyState
+        icon={<BarChart3 className="size-5" />}
+        title="Belum ada Nilai Akhir."
+        description="Masukkan skor pada salah satu komponen di atas agar rata-rata tertimbang otomatis dihitung."
+      />
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border/60 bg-card text-card-foreground shadow-warm">
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr className="border-b border-border text-left eyebrow text-muted-foreground">
-            <th scope="col" className="p-3 font-medium sm:p-4">
-              Nama
-            </th>
-            <th scope="col" className="p-3 font-medium sm:p-4">
-              Nilai Akhir
-            </th>
-            <th scope="col" className="p-3 font-medium sm:p-4">
-              Rincian
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {nilaiAkhir.map((n) => (
-            <tr key={n.pesertaDidikId} className="border-b border-border/60 transition-colors last:border-0 hover:bg-accent/[0.03]">
-              <td className="p-3 font-medium sm:p-4">
+    <DataTableShell label="Daftar Nilai Akhir">
+      <thead className="sticky top-0 z-10 border-b border-border bg-muted/60 text-xs font-semibold text-muted-foreground">
+        <tr>
+          <th scope="col" className="px-4 py-3.5">
+            Nama
+          </th>
+          <th scope="col" className="w-56 px-4 py-3.5">
+            Nilai Akhir
+          </th>
+          <th scope="col" className="px-4 py-3.5">
+            Rincian
+          </th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-border">
+        {nilaiAkhir.map((n) => {
+          const pct = Math.max(0, Math.min(100, Number(n.nilaiAkhir) || 0));
+          return (
+            <tr
+              key={n.pesertaDidikId}
+              className="align-top transition-colors hover:bg-overlay-hover"
+            >
+              <td className="px-4 py-3.5 font-semibold text-foreground">
                 {pesertaNama.get(n.pesertaDidikId) ?? "—"}
               </td>
-              <td className="p-3 font-display text-base tabular-nums text-foreground sm:p-4">
-                {n.nilaiAkhir}
+              <td className="px-4 py-3.5">
+                <div className="flex items-center gap-3">
+                  <span className="min-w-[2.5rem] font-display text-base font-bold text-foreground tabular-nums">
+                    {n.nilaiAkhir}
+                  </span>
+                  <div
+                    aria-hidden="true"
+                    className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
+                  >
+                    <div
+                      style={{ width: `${pct}%` }}
+                      className={cn(
+                        "h-full rounded-full transition-[width] duration-300",
+                        warnaBarNilai(pct)
+                      )}
+                    />
+                  </div>
+                </div>
               </td>
-              <td className="p-3 sm:p-4">
+              <td className="px-4 py-3.5">
                 <details>
-                  <summary className="cursor-pointer text-xs text-accent underline-offset-4 hover:underline">
+                  <summary className="cursor-pointer font-mono text-xs font-medium text-accent underline-offset-4 hover:underline">
                     Rincian ({n.rincian.length} komponen)
                   </summary>
-                  <ul className="mt-2 flex flex-col gap-1">
+                  <ul className="mt-2 flex flex-col gap-1 border-t border-border/60 pt-2">
                     {n.rincian.map((r) => (
                       <li
                         key={r.komponenNilaiId}
-                        className="text-xs text-muted-foreground"
+                        className="font-mono text-xs text-muted-foreground tabular-nums"
                       >
                         {r.nama} · Bobot: {r.bobot} · Rata-rata:{" "}
                         {r.rataRata ?? "—"}
@@ -77,9 +95,9 @@ export function DaftarNilaiAkhir({
                 </details>
               </td>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          );
+        })}
+      </tbody>
+    </DataTableShell>
   );
 }

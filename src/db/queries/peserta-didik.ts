@@ -145,6 +145,7 @@ export async function buatPesertaDidikBatch(
   for (let i = 0; i < inputs.length; i += BATCH_CHUNK_SIZE) {
     const chunk = inputs.slice(i, i + BATCH_CHUNK_SIZE);
 
+    // react-doctor-disable-next-line react-doctor/async-await-in-loop -- sequential chunks on a single transaction client
     const created = await db
       .insert(pesertaDidik)
       .values(
@@ -158,6 +159,7 @@ export async function buatPesertaDidikBatch(
       )
       .returning();
 
+    // react-doctor-disable-next-line react-doctor/async-await-in-loop -- sequential chunks on a single transaction client
     await db
       .insert(riwayatStatusPesertaDidik)
       .values(

@@ -1,79 +1,81 @@
 import { Button } from "@/components/ui/button";
+import { StationPanel } from "@/components/ui/data-table";
+import { REQUIRED_FIELD_BADGE_CLASS } from "@/components/ui/input-variants";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+
 import { PILIHAN_JENIS } from "./jenis-permintaan";
 
-/**
- * A server action reference — `(formData) => Promise<void>`. Plain server forms
- * post directly to this; no client hooks, no client validation (the T7 actions
- * are the authoritative gate — identity doc §12). Shared with sibling
- * components in this folder.
- */
+/** Server action reference shared across Permintaan AI components. */
 export type ServerAksi = (formData: FormData) => Promise<void> | void;
 
 /**
- * Form to submit a Permintaan AI. Server-rendered only; posts to
- * `buatPermintaanAiAction`. The page renders this only when
- * `boleh("permintaan_ai:buat")` (guru / admin / dev) — the action re-checks
- * server-side. `konteks` is an optional JSON object string (default `{}` is
- * applied server-side when the field is blank).
+ * Form to submit a Permintaan AI with accessible 16px controls.
  */
 export function FormPermintaan({ action }: { action: ServerAksi }) {
   return (
-    <form
-      action={action}
-      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-warm"
-    >
-      <div className="flex flex-col gap-1">
-        <h2 className="font-display text-2xl tracking-tight text-foreground">
-          Permintaan AI Baru{" "}
-          <span className="align-middle eyebrow-accent">
-            (mode demo)
-          </span>
-        </h2>
-        <p className="text-xs text-muted-foreground">
-          Buat permintaan konten AI. Saat ini{" "}
-          <strong className="font-medium text-foreground">mode demo</strong>:
-          draf contoh dihasilkan tanpa LLM nyata (lihat ADR 0003). Draf yang
-          dihasilkan tetap perlu diverifikasi sebelum digunakan.
+    <StationPanel>
+      <form action={action} className="flex flex-col gap-5">
+        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          Sistem menyiapkan draf contoh secara lokal tanpa mengirim data ke
+          pihak ketiga. Setiap draf wajib diverifikasi sebelum digunakan.
         </p>
-      </div>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="permintaan-jenis" className="text-sm font-medium">
-          Jenis
-        </label>
-        <select
-          id="permintaan-jenis"
-          name="jenis"
-          defaultValue="deskripsi_cp"
-          className="h-11 rounded-lg border border-input bg-background px-3 text-sm ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {PILIHAN_JENIS.map(({ slug, label }) => (
-            <option key={slug} value={slug}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </div>
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <label
+              htmlFor="permintaan-jenis"
+              className="text-sm font-medium text-foreground"
+            >
+              Jenis
+            </label>
+            <span className={REQUIRED_FIELD_BADGE_CLASS}>
+              Wajib
+            </span>
+          </div>
+          <Select
+            id="permintaan-jenis"
+            name="jenis"
+            defaultValue="deskripsi_cp"
+          >
+            {PILIHAN_JENIS.map(({ slug, label }) => (
+              <option key={slug} value={slug}>
+                {label}
+              </option>
+            ))}
+          </Select>
+        </div>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="permintaan-konteks" className="text-sm font-medium">
-          Konteks
-        </label>
-        <textarea
-          id="permintaan-konteks"
-          name="konteks"
-          rows={4}
-          placeholder='{"mapel":"Matematika","fase":"C","elemen":"Bilangan"}'
-          className="rounded-lg border border-input bg-background px-3 py-2 font-mono text-xs ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        />
-        <span className="text-xs text-muted-foreground">
-          Opsional — objek JSON sebagai konteks permintaan.
-        </span>
-      </div>
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <label
+              htmlFor="permintaan-konteks"
+              className="text-sm font-medium text-foreground"
+            >
+              Konteks
+            </label>
+            <span className="font-mono text-[11px] text-muted-foreground">
+              Opsional
+            </span>
+          </div>
+          <Textarea
+            id="permintaan-konteks"
+            name="konteks"
+            rows={4}
+            placeholder='Contoh: {"mata_pelajaran": "Matematika", "fase": "C", "topik": "Bilangan"}'
+            className="font-mono text-sm"
+          />
+          <span className="text-xs text-muted-foreground">
+            Opsional — detail mata pelajaran, fase, atau catatan tambahan.
+          </span>
+        </div>
 
-      <Button type="submit" className="w-fit">
-        Kirim Permintaan AI
-      </Button>
-    </form>
+        <div className="flex justify-end border-t border-border pt-3.5">
+          <Button type="submit" className="w-full sm:w-fit">
+            Kirim Permintaan AI
+          </Button>
+        </div>
+      </form>
+    </StationPanel>
   );
 }

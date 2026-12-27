@@ -128,10 +128,11 @@ export async function seedTenant(db: Db, t: DemoTenant): Promise<void> {
   const uid = (key: string): string => uuidDeterministik(`${t.id}:${key}`);
   // GLOBAL reference (mata_pelajaran: SELECT-only, NO RLS) — query langsung
   // tanpa withTenant. Di luar transaksi agar tak terikat GUC tenant.
+  const mapelKodeSet = new Set(t.mapelKode);
   const mapelAll = (await db
     .select()
     .from(schema.mataPelajaran))
-    .filter((m) => t.mapelKode.includes((m as MapelRow).kode)) as MapelRow[];
+    .filter((m) => mapelKodeSet.has((m as MapelRow).kode)) as MapelRow[];
   const mapelByKode = new Map(mapelAll.map((m) => [m.kode, m]));
 
   await db.transaction(async (tx) => {
@@ -140,12 +141,13 @@ export async function seedTenant(db: Db, t: DemoTenant): Promise<void> {
 
     // ── Tingkat ───────────────────────────────────────────────────────────
     const tingkatByUrutan = new Map<number, string>();
-    for (const tk of t.tingkat) {
+    const tingkatRows = t.tingkat.map((tk) => {
       const id = uid(`tingkat:${tk.urutan}`);
-      await tx
-        .insert(schema.tingkat)
-        .values({ id, nama: tk.nama, urutan: tk.urutan });
       tingkatByUrutan.set(tk.urutan, id);
+      return { id, nama: tk.nama, urutan: tk.urutan };
+    });
+    if (tingkatRows.length) {
+      await tx.insert(schema.tingkat).values(tingkatRows);
     }
 
     // ── Tahun Ajaran ──────────────────────────────────────────────────────
@@ -161,61 +163,63 @@ export async function seedTenant(db: Db, t: DemoTenant): Promise<void> {
     // ── Rombongan Belajar (2 per tingkat) ────────────────────────────────
     const rombelByNama = new Map<string, string>();
     const rombelByTingkat = new Map<number, string[]>(); // urutan → [rombelId]
+    const rombelRows: (typeof schema.rombonganBelajar.$inferInsert)[] = [];
     for (const tk of t.tingkat) {
       const ids: string[] = [];
       for (const suffix of ["A", "B"]) {
         const nama = `${tk.urutan}${suffix}`;
         const id = uid(`rombel:${tk.urutan}:${suffix}`);
-        await tx
-          .insert(schema.rombonganBelajar)
-          .values({
-            id,
-            nama,
-            tingkatId: tingkatByUrutan.get(tk.urutan)!,
-            tahunAjaranId: taAktif.id,
-          });
+        rombelRows.push({
+          id,
+          nama,
+          tingkatId: tingkatByUrutan.get(tk.urutan)!,
+          tahunAjaranId: taAktif.id,
+        });
         rombelByNama.set(nama, id);
         ids.push(id);
       }
       rombelByTingkat.set(tk.urutan, ids);
     }
+    if (rombelRows.length) {
+      await tx.insert(schema.rombonganBelajar).values(rombelRows);
+    }
 
     // ── PTK (kepala + guru per mapel + 2 tenaga kependidikan) ────────────
     const ptkGuruByMapel = new Map<string, string>(); // mapelKode → ptkId
     const semuaGuruPtkId: string[] = [];
-    // Kepala sebagai PTK (jenis pendidik) — bukan pengguna wajib.
-    await tx.insert(schema.ptk).values({
-      id: uid("ptk:kepala"),
-      nama: t.kepalaNama,
-      nip: `1980${intBetween(rng, 10000000, 99999999)} ${intBetween(rng, 1, 12)} 1 001`,
-      jenis: "pendidik",
-    });
+    const ptkRows: (typeof schema.ptk.$inferInsert)[] = [
+      {
+        id: uid("ptk:kepala"),
+        nama: t.kepalaNama,
+        nip: `1980${String(intBetween(rng, 1, 12)).padStart(2, "0")}${String(intBetween(rng, 10, 28)).padStart(2, "0")}200801${/Lestari|Sri|Siti|Dewi|Bu\s|Hj\.|Endang/i.test(t.kepalaNama) ? "2" : "1"}${String(intBetween(rng, 100, 999))}`,
+        jenis: "pendidik",
+      },
+    ];
     // Guru per mapel utama.
     for (const kode of t.mapelKode) {
       const jk = rng() > 0.5 ? "L" : "P";
       const depan = jk === "L" ? pick(rng, NAMA_DEPAN_PTK) : pick(rng, NAMA_DEPAN_PTK_P);
       const nama = `${depan} ${pick(rng, NAMA_BELAKANG)}, S.Pd.`;
       const id = uid(`ptk:guru:${kode}`);
-      await tx
-        .insert(schema.ptk)
-        .values({
-          id,
-          nama,
-          nip: `198${intBetween(rng, 0, 9)}${intBetween(rng, 10000000, 99999999)}`,
-          jenis: "pendidik",
-        });
+      ptkRows.push({
+        id,
+        nama,
+        nip: `198${intBetween(rng, 2, 9)}${String(intBetween(rng, 1, 12)).padStart(2, "0")}${String(intBetween(rng, 10, 28)).padStart(2, "0")}201201${jk === "L" ? "1" : "2"}${String(intBetween(rng, 100, 999))}`,
+        jenis: "pendidik",
+      });
       ptkGuruByMapel.set(kode, id);
       semuaGuruPtkId.push(id);
     }
     // Tenaga kependidikan (TU).
     for (let i = 0; i < 2; i++) {
       const depan = pick(rng, NAMA_DEPAN_PTK_P);
-      await tx.insert(schema.ptk).values({
+      ptkRows.push({
         id: uid(`ptk:tu:${i}`),
         nama: `${depan} ${pick(rng, NAMA_BELAKANG)}, A.Md.`,
         jenis: "tenaga_kependidikan",
       });
     }
+    await tx.insert(schema.ptk).values(ptkRows);
 
     // ── Pengguna + izin_akses (dari PERAN_KE_IZIN_DEFAULT) ───────────────
     const buatPengguna = async (
@@ -264,6 +268,11 @@ export async function seedTenant(db: Db, t: DemoTenant): Promise<void> {
     const nisnUsed = new Set<string>();
     let nisSeq = 1000;
     const pesertaByRombel = new Map<string, string[]>();
+    const pdRows: (typeof schema.pesertaDidik.$inferInsert)[] = [];
+    const riwayatRows: (typeof schema.riwayatStatusPesertaDidik.$inferInsert)[] = [];
+    const waliRows: (typeof schema.waliPesertaDidik.$inferInsert)[] = [];
+    const kontakRows: (typeof schema.kontakDarurat.$inferInsert)[] = [];
+
     for (const tk of t.tingkat) {
       const rombelIds = rombelByTingkat.get(tk.urutan)!;
       for (let ri = 0; ri < rombelIds.length; ri++) {
@@ -276,41 +285,35 @@ export async function seedTenant(db: Db, t: DemoTenant): Promise<void> {
           let nisn = nisnAcak(rng);
           while (nisnUsed.has(nisn)) nisn = nisnAcak(rng);
           nisnUsed.add(nisn);
-          // Tahun lahir: jenjang SMP kelas N → umur N-?; pakai heuristik.
           const tahunLahir = 2026 - (tk.urutan <= 9 ? tk.urutan + 5 : tk.urutan + 5);
           const tglLahir = `${tahunLahir}-${String(intBetween(rng, 1, 12)).padStart(2, "0")}-${String(intBetween(rng, 1, 28)).padStart(2, "0")}`;
           const pdId = uid(`pd:${tk.urutan}:${suffixR}:${i}`);
-          await tx
-            .insert(schema.pesertaDidik)
-            .values({
-              id: pdId,
-              nama,
-              nisn,
-              nis: String(nisSeq++),
-              tanggalLahir: tglLahir,
-              jenisKelamin: jk,
-              status: "aktif",
-            });
+          pdRows.push({
+            id: pdId,
+            nama,
+            nisn,
+            nis: String(nisSeq++),
+            tanggalLahir: tglLahir,
+            jenisKelamin: jk,
+            status: "aktif",
+          });
           ids.push(pdId);
-          // Riwayat status awal.
-          await tx.insert(schema.riwayatStatusPesertaDidik).values({
+          riwayatRows.push({
             pesertaDidikId: pdId,
             status: "aktif",
             catatan: "Pendaftaran awal (seed dev).",
             dibuatOleh: AKTOR_SEED,
           });
-          // Wali peserta didik.
           const waliJk: "L" | "P" = rng() > 0.5 ? "L" : "P";
           const { nama: namaWali } = namaAcak(rng, waliJk);
-          await tx.insert(schema.waliPesertaDidik).values({
+          waliRows.push({
             pesertaDidikId: pdId,
             nama: namaWali,
             hubungan: waliJk === "L" ? "Ayah" : "Ibu",
             telepon: `08${intBetween(rng, 11, 89)}${intBetween(rng, 10000000, 99999999)}`,
           });
-          // Kontak darurat (sebagian).
           if (rng() > 0.4) {
-            await tx.insert(schema.kontakDarurat).values({
+            kontakRows.push({
               pesertaDidikId: pdId,
               nama: namaAcak(rng, "P").nama,
               hubungan: pick(rng, ["Kakek", "Nenek", "Paman", "Bibi"]),
@@ -321,6 +324,10 @@ export async function seedTenant(db: Db, t: DemoTenant): Promise<void> {
         pesertaByRombel.set(rombelId, ids);
       }
     }
+    if (pdRows.length) await tx.insert(schema.pesertaDidik).values(pdRows);
+    if (riwayatRows.length) await tx.insert(schema.riwayatStatusPesertaDidik).values(riwayatRows);
+    if (waliRows.length) await tx.insert(schema.waliPesertaDidik).values(waliRows);
+    if (kontakRows.length) await tx.insert(schema.kontakDarurat).values(kontakRows);
 
     // Satu peserta berstatus pindah + mutasi (demonstrasi Mutasi Peserta Didik).
     const firstRombelStudents = pesertaByRombel.values().next().value!;
@@ -345,10 +352,11 @@ export async function seedTenant(db: Db, t: DemoTenant): Promise<void> {
     });
 
     // ── Penempatan Rombongan Belajar (ganjil, aktif) ─────────────────────
+    const penempatanRows: (typeof schema.penempatanRombonganBelajar.$inferInsert)[] = [];
     for (const [rombelId, pdIds] of pesertaByRombel) {
       for (const pdId of pdIds) {
         if (pdId === pindahId) continue;
-        await tx.insert(schema.penempatanRombonganBelajar).values({
+        penempatanRows.push({
           pesertaDidikId: pdId,
           rombonganBelajarId: rombelId,
           tahunAjaranId: taAktif.id,
@@ -358,12 +366,17 @@ export async function seedTenant(db: Db, t: DemoTenant): Promise<void> {
         });
       }
     }
+    if (penempatanRows.length) {
+      await tx.insert(schema.penempatanRombonganBelajar).values(penempatanRows);
+    }
 
-    // ── Wali Kelas (guru pertama → setiap rombel) ────────────────────────
-    const waliPtk = semuaGuruPtkId[0]!;
+    // ── Wali Kelas (rotasi guru mapel lintas rombel) ──────────────────────
+    const waliKelasRows: (typeof schema.waliKelas.$inferInsert)[] = [];
+    let waliIdx = 0;
     for (const tk of t.tingkat) {
       for (const rombelId of rombelByTingkat.get(tk.urutan)!) {
-        await tx.insert(schema.waliKelas).values({
+        const waliPtk = semuaGuruPtkId[waliIdx++ % semuaGuruPtkId.length]!;
+        waliKelasRows.push({
           ptkId: waliPtk,
           rombonganBelajarId: rombelId,
           tahunAjaranId: taAktif.id,
@@ -372,80 +385,92 @@ export async function seedTenant(db: Db, t: DemoTenant): Promise<void> {
         });
       }
     }
+    if (waliKelasRows.length) {
+      await tx.insert(schema.waliKelas).values(waliKelasRows);
+    }
 
     // ── Beban Mengajar (guru mapel → rombel tingkat pertama, ganjil) ─────
     const tingkatPertama = t.tingkat[0]!;
     const rombelPertama = rombelByTingkat.get(tingkatPertama.urutan)![0]!;
-    const bebanByMapel = new Map<string, string>();
+    const bebanRows: (typeof schema.bebanMengajar.$inferInsert)[] = [];
     for (const kode of t.mapelKode.slice(0, 4)) {
       const mapel = mapelByKode.get(kode);
       const ptkId = ptkGuruByMapel.get(kode);
       if (!mapel || !ptkId) continue;
-      const [row] = await tx
-        .insert(schema.bebanMengajar)
-        .values({
-          ptkId,
-          mataPelajaranId: mapel.id,
-          rombonganBelajarId: rombelPertama,
-          tahunAjaranId: taAktif.id,
-          semester: "ganjil",
-        })
-        .returning({ id: schema.bebanMengajar.id });
-      bebanByMapel.set(kode, row!.id);
+      bebanRows.push({
+        id: uid(`beban:${kode}`),
+        ptkId,
+        mataPelajaranId: mapel.id,
+        rombonganBelajarId: rombelPertama,
+        tahunAjaranId: taAktif.id,
+        semester: "ganjil",
+      });
+    }
+    if (bebanRows.length) {
+      await tx.insert(schema.bebanMengajar).values(bebanRows);
     }
 
     // ── Komponen Nilai + Penilaian + Nilai Peserta Didik ─────────────────
     const pesertaRombelPertama = pesertaByRombel.get(rombelPertama)!;
-    for (const [_kode, bebanId] of bebanByMapel) {
-      const [kompForm, kompSum] = await tx
-        .insert(schema.komponenNilai)
-        .values([
-          { bebanMengajarId: bebanId, nama: "Formatif", bobot: "40" },
-          { bebanMengajarId: bebanId, nama: "Sumatif", bobot: "60" },
-        ])
-        .returning({ id: schema.komponenNilai.id });
-      // Penilaian formatif + sumatif.
-      const [penForm] = await tx
-        .insert(schema.penilaian)
-        .values({
-          komponenNilaiId: kompForm!.id,
+    const kompRows: (typeof schema.komponenNilai.$inferInsert)[] = [];
+    const penRows: (typeof schema.penilaian.$inferInsert)[] = [];
+    const nilaiRows: (typeof schema.nilaiPesertaDidik.$inferInsert)[] = [];
+    for (const b of bebanRows) {
+      const bebanId = b.id!;
+      const kompFormId = uid(`komp:${bebanId}:form`);
+      const kompSumId = uid(`komp:${bebanId}:sum`);
+      kompRows.push(
+        { id: kompFormId, bebanMengajarId: bebanId, nama: "Formatif", bobot: "40" },
+        { id: kompSumId, bebanMengajarId: bebanId, nama: "Sumatif", bobot: "60" },
+      );
+      const penFormId = uid(`pen:${bebanId}:form`);
+      const penSumId = uid(`pen:${bebanId}:sum`);
+      penRows.push(
+        {
+          id: penFormId,
+          komponenNilaiId: kompFormId,
           nama: "Tugas 1",
           tanggal: "2026-08-20",
           dibuatOleh: AKTOR_SEED,
-        })
-        .returning({ id: schema.penilaian.id });
-      const [penSum] = await tx
-        .insert(schema.penilaian)
-        .values({
-          komponenNilaiId: kompSum!.id,
+        },
+        {
+          id: penSumId,
+          komponenNilaiId: kompSumId,
           nama: "Ulangan Harian 1",
           tanggal: "2026-09-15",
           dibuatOleh: AKTOR_SEED,
-        })
-        .returning({ id: schema.penilaian.id });
-      // Nilai per peserta (rombel pertama). Sebagian NULL (belum dinilai).
-      const formVals = pesertaRombelPertama.map((pdId) => ({
-        penilaianId: penForm!.id,
-        pesertaDidikId: pdId,
-        nilai: rng() > 0.15 ? String(intBetween(rng, 70, 95)) : null,
-      }));
-      const sumVals = pesertaRombelPertama.map((pdId) => ({
-        penilaianId: penSum!.id,
-        pesertaDidikId: pdId,
-        nilai: rng() > 0.2 ? String(intBetween(rng, 65, 92)) : null,
-      }));
-      if (formVals.length) await tx.insert(schema.nilaiPesertaDidik).values(formVals);
-      if (sumVals.length) await tx.insert(schema.nilaiPesertaDidik).values(sumVals);
+        },
+      );
+      for (const pdId of pesertaRombelPertama) {
+        if (pdId === pindahId) continue;
+        nilaiRows.push({
+          penilaianId: penFormId,
+          pesertaDidikId: pdId,
+          nilai: rng() > 0.15 ? String(intBetween(rng, 70, 95)) : null,
+        });
+      }
+      for (const pdId of pesertaRombelPertama) {
+        if (pdId === pindahId) continue;
+        nilaiRows.push({
+          penilaianId: penSumId,
+          pesertaDidikId: pdId,
+          nilai: rng() > 0.2 ? String(intBetween(rng, 65, 92)) : null,
+        });
+      }
     }
+    if (kompRows.length) await tx.insert(schema.komponenNilai).values(kompRows);
+    if (penRows.length) await tx.insert(schema.penilaian).values(penRows);
+    if (nilaiRows.length) await tx.insert(schema.nilaiPesertaDidik).values(nilaiRows);
 
     // ── Absensi Harian (5 hari terakhir, rombel pertama) ─────────────────
     const hari = ["2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25"];
+    const absensiRows: (typeof schema.absensiHarian.$inferInsert)[] = [];
     for (let di = 0; di < hari.length; di++) {
       for (const pdId of pesertaRombelPertama) {
         if (pdId === pindahId) continue;
         const r = rng();
         const status = r > 0.9 ? "izin" : r > 0.85 ? "sakit" : r > 0.82 ? "alpa" : "hadir";
-        await tx.insert(schema.absensiHarian).values({
+        absensiRows.push({
           pesertaDidikId: pdId,
           rombonganBelajarId: rombelPertama,
           tanggal: hari[di]!,
@@ -457,6 +482,7 @@ export async function seedTenant(db: Db, t: DemoTenant): Promise<void> {
         });
       }
     }
+    if (absensiRows.length) await tx.insert(schema.absensiHarian).values(absensiRows);
 
     // ── Permintaan AI + Draf AI (selesai + disetujui) ────────────────────
     const [perm] = await tx
@@ -467,6 +493,7 @@ export async function seedTenant(db: Db, t: DemoTenant): Promise<void> {
         konteks: { mataPelajaran: "Matematika", tingkat: t.tingkat[0]!.nama },
         status: "selesai",
         dibuatOleh: AKTOR_SEED,
+        dibuatPada: new Date("2026-09-01"),
         diprosesPada: new Date("2026-09-01"),
         selesaiPada: new Date("2026-09-01"),
       })
@@ -478,7 +505,7 @@ export async function seedTenant(db: Db, t: DemoTenant): Promise<void> {
         id: drafId,
         permintaanAiId: perm!.id,
         konten:
-          "[Draf AI] Peserta didik menunjukkan pemahaman operasi hitung " +
+          "Peserta didik menunjukkan pemahaman operasi hitung " +
           "bilangan bulat dengan baik pada Fase D. Perlu penguatan pada " +
           "bilangan rasional bentuk pecahan.",
         provenance:
@@ -491,85 +518,90 @@ export async function seedTenant(db: Db, t: DemoTenant): Promise<void> {
     // ── Butir Soal (resolusi mapelId/tingkatId) ──────────────────────────
     const butir = muatSemuaButir();
     const butirIdByMapel = new Map<string, string[]>();
+    const butirRows: (typeof schema.butirSoal.$inferInsert)[] = [];
     let butirSeq = 0;
     for (const b of butir) {
       const mapel = mapelByKode.get(b.mapelKode);
-      if (!mapel) continue; // mapel tak tersedia di tenant ini → lewati
-      // Hanya kaitkan tingkat bila cocok dengan jenjang tenant (mis. soal
-      // kelas 7 TIDAK dipaksa jadi kelas 10 di SMA). NULL = tanpa tingkat.
+      if (!mapel) continue;
       const tingkatId = b.tingkatUrutan
         ? tingkatByUrutan.get(b.tingkatUrutan) ?? null
         : null;
       const linkDraf =
         b.mapelKode === "MTK" && b.jenis === "pg" ? drafId : null;
       const id = uid(`butir:${butirSeq++}`);
-      await tx
-        .insert(schema.butirSoal)
-        .values({
-          id,
-          mataPelajaranId: mapel.id,
-          tingkatId,
-          jenis: b.jenis,
-          pertanyaan: b.pertanyaan,
-          pilihan: b.pilihan as never,
-          kunciJawaban: b.kunciJawaban,
-          pembahasan: b.pembahasan ?? null,
-          drafAiId: linkDraf,
-          dibuatOleh: AKTOR_SEED,
-        });
+      butirRows.push({
+        id,
+        mataPelajaranId: mapel.id,
+        tingkatId,
+        jenis: b.jenis,
+        pertanyaan: b.pertanyaan,
+        pilihan: b.pilihan as never,
+        kunciJawaban: b.kunciJawaban,
+        pembahasan: b.pembahasan ?? null,
+        drafAiId: linkDraf,
+        dibuatOleh: AKTOR_SEED,
+      });
       const arr = butirIdByMapel.get(b.mapelKode) ?? [];
       arr.push(id);
       butirIdByMapel.set(b.mapelKode, arr);
     }
+    if (butirRows.length) await tx.insert(schema.butirSoal).values(butirRows);
 
     // ── Paket Soal (1 per mapel utama, rakit beberapa butir) ─────────────
+    const paketRows: (typeof schema.paketSoal.$inferInsert)[] = [];
+    const paketButirRows: (typeof schema.paketSoalButir.$inferInsert)[] = [];
     for (const kode of t.mapelKode.slice(0, 3)) {
       const mapel = mapelByKode.get(kode);
       if (!mapel) continue;
       const paketId = uid(`paket:${kode}`);
-      await tx
-        .insert(schema.paketSoal)
-        .values({
-          id: paketId,
-          nama: `Paket Latihan ${mapel.nama} — Ganjil`,
-          mataPelajaranId: mapel.id,
-          tahunAjaranId: taAktif.id,
-          semester: "ganjil",
-          dibuatOleh: AKTOR_SEED,
-        });
+      paketRows.push({
+        id: paketId,
+        nama: `Paket Latihan ${mapel.nama} — Ganjil`,
+        mataPelajaranId: mapel.id,
+        tahunAjaranId: taAktif.id,
+        semester: "ganjil",
+        dibuatOleh: AKTOR_SEED,
+      });
       const butirIds = butirIdByMapel.get(kode) ?? [];
       const urut = sample(rng, butirIds, Math.min(5, butirIds.length));
-      if (urut.length) {
-        await tx.insert(schema.paketSoalButir).values(
-          urut.map((butirSoalId, i) => ({
-            paketSoalId: paketId,
-            butirSoalId,
-            urutan: i + 1,
-            bobot: "1",
-          })),
-        );
+      for (let i = 0; i < urut.length; i++) {
+        paketButirRows.push({
+          paketSoalId: paketId,
+          butirSoalId: urut[i]!,
+          urutan: i + 1,
+          bobot: "1",
+        });
       }
     }
+    if (paketRows.length) await tx.insert(schema.paketSoal).values(paketRows);
+    if (paketButirRows.length) await tx.insert(schema.paketSoalButir).values(paketButirRows);
 
     // ── Perangkat Ajar (1 per jenis untuk mapel MTK) ─────────────────────
     const mapelMtk = mapelByKode.get("MTK") ?? mapelAll[0]!;
     const jenisList = ["modul_ajar", "rpp", "silabus", "prota", "promes"] as const;
-    for (const jenis of jenisList) {
-      await tx.insert(schema.perangkatAjar).values({
+    const judulJenis: Record<(typeof jenisList)[number], string> = {
+      modul_ajar: "Modul Ajar",
+      rpp: "RPP",
+      silabus: "Silabus",
+      prota: "Prota",
+      promes: "Promes",
+    };
+    await tx.insert(schema.perangkatAjar).values(
+      jenisList.map((jenis) => ({
         jenis,
         mataPelajaranId: mapelMtk.id,
         tingkatId: tingkatByUrutan.get(t.tingkat[0]!.urutan)!,
         tahunAjaranId: taAktif.id,
         semester: jenis === "prota" || jenis === "promes" ? "ganjil" : null,
-        judul: `${jenis.toUpperCase()} ${mapelMtk.nama} ${t.tingkat[0]!.nama}`,
+        judul: `${judulJenis[jenis]} ${mapelMtk.nama} ${t.tingkat[0]!.nama}`,
         konten: {
-          ringkasan: `Contoh ${jenis} hasil susun guru (seed dev).`,
+          ringkasan: `Contoh ${judulJenis[jenis]} hasil susun guru (seed dev).`,
           capembId: "CP-MTK-D-1",
         },
         statusDokumenAi: null,
         dibuatOleh: AKTOR_SEED,
-      });
-    }
+      })),
+    );
 
     // ── Template Cetak (default eraport) ─────────────────────────────────
     const tmplId = uid("template-cetak:eraport");
@@ -591,40 +623,39 @@ export async function seedTenant(db: Db, t: DemoTenant): Promise<void> {
         dibuatOleh: AKTOR_SEED,
       });
 
-    // ── Draf E-Raport (2 draf + 1 terbit untuk peserta rombel pertama) ───
-    // DB invariant (schema + catatRevisi): row revisi_eraport ada ⟺
-    // parent draf_eraport.status = 'revisi'. Seed menjaga invariant itu:
-    // eraport terbit (dengan dokumen_cetak) TIDAK punya revisi; revisi
-    // diterapkan ke eraport berbeda yang di-flip ke 'revisi'.
-    const eraportTargets = pesertaRombelPertama.slice(0, 3);
+    // ── Draf E-Raport (2 draf + 1 terbit untuk peserta aktif rombel pertama)
+    const eraportTargets = pesertaRombelPertama
+      .filter((id) => id !== pindahId)
+      .slice(0, 3);
     const eraportStatus = ["terbit", "revisi", "draf"] as const;
+    const drafRows: (typeof schema.drafEraport.$inferInsert)[] = [];
+    const dokumenRows: (typeof schema.dokumenCetak.$inferInsert)[] = [];
+    const revisiRows: (typeof schema.revisiEraport.$inferInsert)[] = [];
     for (let i = 0; i < eraportTargets.length; i++) {
       const pdId = eraportTargets[i]!;
       const status = eraportStatus[i]!;
       const id = uid(`draf-eraport:${i}`);
-      await tx
-        .insert(schema.drafEraport)
-        .values({
-          id,
-          pesertaDidikId: pdId,
-          tahunAjaranId: taAktif.id,
-          semester: "ganjil",
-          status,
-          konten: {
-            mapel: t.mapelKode.slice(0, 4).map((kode) => ({
-              mataPelajaran: mapelByKode.get(kode)?.nama ?? kode,
-              nilaiAkhir: intBetween(rng, 75, 92),
-              deskripsi: "Memenuhi capaian pembelajaran dengan baik.",
-            })),
-            catatanWali: "Ananda menunjukkan motivasi belajar yang baik.",
-          },
-          // Hanya eraport terbit terkait Draf AI (cetak berakar dari status terbit).
-          drafAiId: status === "terbit" ? drafId : null,
-          dibuatOleh: AKTOR_SEED,
-          diterbitkanPada: status === "terbit" ? new Date("2026-12-20") : null,
-        });
+      drafRows.push({
+        id,
+        pesertaDidikId: pdId,
+        tahunAjaranId: taAktif.id,
+        semester: "ganjil",
+        status,
+        konten: {
+          mapel: t.mapelKode.slice(0, 4).map((kode) => ({
+            mataPelajaran: mapelByKode.get(kode)?.nama ?? kode,
+            nilaiAkhir: intBetween(rng, 75, 92),
+            deskripsi: "Memenuhi capaian pembelajaran dengan baik.",
+          })),
+          catatanWali: "Ananda menunjukkan motivasi belajar yang baik.",
+        },
+        drafAiId: status === "terbit" ? drafId : null,
+        dibuatOleh: AKTOR_SEED,
+        dibuatPada: new Date("2026-12-15T09:00:00Z"),
+        diterbitkanPada: status === "terbit" ? new Date("2026-12-16T08:00:00Z") : null,
+      });
       if (status === "terbit") {
-        await tx.insert(schema.dokumenCetak).values({
+        dokumenRows.push({
           drafEraportId: id,
           templateCetakId: tmplId,
           tandaTanganNama: t.kepalaNama,
@@ -635,7 +666,7 @@ export async function seedTenant(db: Db, t: DemoTenant): Promise<void> {
         });
       }
       if (status === "revisi") {
-        await tx.insert(schema.revisiEraport).values({
+        revisiRows.push({
           eraportId: id,
           alasan: "Koreksi nilai setelah verifikasi ulang (seed dev).",
           kontenPerubahan: { mapel: "Matematika", nilaiLama: 80, nilaiBaru: 85 },
@@ -643,28 +674,30 @@ export async function seedTenant(db: Db, t: DemoTenant): Promise<void> {
         });
       }
     }
+    if (drafRows.length) await tx.insert(schema.drafEraport).values(drafRows);
+    if (dokumenRows.length) await tx.insert(schema.dokumenCetak).values(dokumenRows);
+    if (revisiRows.length) await tx.insert(schema.revisiEraport).values(revisiRows);
 
     // ── Notifikasi (per pengguna) ────────────────────────────────────────
     const penggunaIds = [adminPenggunaId, guruPenggunaId];
-    for (const pid of penggunaIds) {
-      await tx.insert(schema.notifikasi).values([
-        {
-          penggunaId: pid,
-          tipe: "tugas_nilai",
-          judul: "Input Nilai menunggu",
-          pesan: "Ada Penilaian yang belum diselesaikan untuk minggu ini.",
-          dibaca: false,
-          konteks: { rombel: `${tingkatPertama.urutan}A` },
-        },
-        {
-          penggunaId: pid,
-          tipe: "umum",
-          judul: "Selamat datang",
-          pesan: "Data demo telah diisi untuk pengujian.",
-          dibaca: rng() > 0.5,
-        },
-      ]);
-    }
+    const notifRows = penggunaIds.flatMap((pid) => [
+      {
+        penggunaId: pid,
+        tipe: "tugas_nilai" as const,
+        judul: "Input Nilai Menunggu",
+        pesan: "Ada Penilaian yang belum diselesaikan untuk minggu ini.",
+        dibaca: false,
+        konteks: { rombel: `${tingkatPertama.urutan}A` },
+      },
+      {
+        penggunaId: pid,
+        tipe: "umum" as const,
+        judul: "Selamat datang",
+        pesan: "Data demo telah diisi untuk pengujian.",
+        dibaca: rng() > 0.5,
+      },
+    ]);
+    await tx.insert(schema.notifikasi).values(notifRows);
 
     // ── Retensi Data (kebijakan per tabel kunci) ─────────────────────────
     await tx.insert(schema.retensiData).values([
@@ -678,7 +711,7 @@ export async function seedTenant(db: Db, t: DemoTenant): Promise<void> {
     await tx.insert(schema.kuotaAi).values({
       tahunAjaranId: taAktif.id,
       semester: "ganjil",
-      terpakai: intBetween(rng, 1, 12),
+      terpakai: 1,
       batas: 100,
     });
 

@@ -2,8 +2,9 @@
 
 import { useActionState, useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import type { HasilImpor } from "@/app/dashboard/bank-soal/actions";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 
 export type ServerAksiImpor = (
   prevState: HasilImpor | null,
@@ -34,10 +35,10 @@ export function TempelJsonButirSoal({
           setError(`JSON tidak valid: ${detail}`);
         }
       }}
-      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-warm"
+      className="flex flex-col gap-4 rounded-[var(--radius-container)] border border-border bg-card p-5 text-card-foreground shadow-warm"
     >
       <div className="flex flex-col gap-1">
-        <h3 className="font-display text-xl tracking-tight text-foreground">
+        <h3 className="font-display text-lg tracking-tight text-foreground">
           Tempel JSON Butir Soal
         </h3>
         <p className="text-xs text-muted-foreground">
@@ -45,11 +46,11 @@ export function TempelJsonButirSoal({
         </p>
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="json-butir" className="text-sm font-medium">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="json-butir" className="text-sm font-medium text-foreground">
           JSON Butir Soal
         </label>
-        <textarea
+        <Textarea
           id="json-butir"
           name="jsonButir"
           rows={10}
@@ -60,7 +61,7 @@ export function TempelJsonButirSoal({
             if (error) setError(null);
           }}
           placeholder='[{"mataPelajaranId":"mp_...","jenis":"pg","pertanyaan":"...","pilihan":{"A":"...","B":"...","C":"...","D":"..."},"kunciJawaban":"A"}]'
-          className="rounded-lg border border-input bg-background px-3 py-2 font-mono text-xs ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="font-mono"
         />
       </div>
 
@@ -69,20 +70,20 @@ export function TempelJsonButirSoal({
       </Button>
 
       {error ? (
-        <p className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+        <p className="rounded-[var(--radius-inner)] border border-destructive/35 bg-destructive-muted p-3 text-xs text-on-destructive-muted">
           {error}
         </p>
       ) : null}
 
       {state?.ok ? (
-        <p className="rounded-lg border border-accent/30 bg-accent/10 p-3 text-xs text-accent">
+        <p className="rounded-[var(--radius-inner)] border border-success/35 bg-success-muted p-3 text-xs text-on-success-muted">
           Berhasil menyimpan {state.tersimpan} butir.
           {state.gagal > 0 ? ` ${state.gagal} butir gagal.` : ""}
         </p>
       ) : null}
 
       {state?.errors.length ? (
-        <ul className="list-disc rounded-lg border border-border bg-muted/30 p-4 pl-6 text-xs text-muted-foreground">
+        <ul className="list-disc rounded-[var(--radius-inner)] border border-border bg-muted/30 p-4 pl-6 text-xs text-muted-foreground">
           {state.errors.map((item) => (
             <li key={item}>{item}</li>
           ))}

@@ -1,13 +1,22 @@
-import { RotateCcw, X } from "lucide-react";
+"use client";
 
+import { RotateCcw, Search, Sparkles, X } from "lucide-react";
+import { useMemo, useState } from "react";
+
+import { ShimmerText } from "@/components/motion";
+import { Badge } from "@/components/ui/badge";
+import type { BadgeVariantProps } from "@/components/ui/badge-variants";
 import { Button } from "@/components/ui/button";
-import { CardHover, ShimmerText } from "@/components/motion";
-import type { PermintaanAi, DrafAi } from "@/db/schema";
+import { StationEmptyState } from "@/components/ui/data-table";
+import { Input } from "@/components/ui/input";
+import { StationNode } from "@/components/ui/transit-line";
 import type { StatusPermintaanAi } from "@/db/queries/permintaan-ai";
+import type { DrafAi, PermintaanAi } from "@/db/schema";
+import { cn } from "@/lib/utils";
 
-import { KartuDraf } from "./kartu-draf";
-import { LABEL_JENIS } from "./jenis-permintaan";
 import type { ServerAksi } from "./form-permintaan";
+import { LABEL_JENIS } from "./jenis-permintaan";
+import { KartuDraf } from "./kartu-draf";
 
 const LABEL_STATUS: Record<StatusPermintaanAi, string> = {
   dibuat: "Dibuat",
@@ -17,40 +26,120 @@ const LABEL_STATUS: Record<StatusPermintaanAi, string> = {
   dibatalkan: "Dibatalkan",
 };
 
-const BADGE_STATUS: Record<StatusPermintaanAi, string> = {
-  dibuat: "bg-muted text-muted-foreground",
-  diproses: "bg-accent/10",
-  selesai: "bg-success/15 text-success",
-  gagal: "bg-destructive/12 text-destructive",
-  dibatalkan: "bg-muted text-muted-foreground",
+const VARIANT_STATUS: Record<
+  Exclude<StatusPermintaanAi, "diproses">,
+  NonNullable<BadgeVariantProps["variant"]>
+> = {
+  dibuat: "secondary",
+  selesai: "info-muted",
+  gagal: "destructive-muted",
+  dibatalkan: "secondary",
 };
 
-const BADGE_BASE =
-  "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium";
+const STATUS_FILTER_ORDER: readonly ("semua" | StatusPermintaanAi)[] = [
+  "semua",
+  "dibuat",
+  "diproses",
+  "selesai",
+  "gagal",
+  "dibatalkan",
+];
 
 // Module-scope formatter — Intl.DateTimeFormat is expensive to construct.
 const formatterTanggalMedium = new Intl.DateTimeFormat("id-ID", {
   dateStyle: "medium",
   timeStyle: "short",
+  timeZone: "Asia/Jakarta",
 });
 
 function formatTanggal(d: Date): string {
   return formatterTanggalMedium.format(d);
 }
 
+function formatKonteksRingkas(konteks: unknown): string | null {
+  if (!konteks || typeof konteks !== "object") return null;
+  const rec = konteks as Record<string, unknown>;
+  const parts: string[] = [];
+  for (const key of ["mata_pelajaran", "kelas", "topik", "fase"] as const) {
+    const val = rec[key];
+    if (typeof val === "string" && val.trim()) {
+      parts.push(key === "fase" ? `Fase ${val.trim()}` : val.trim());
+    }
+  }
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
+
+function PermintaanToolbar({
+  query,
+  onQueryChange,
+  statusFilter,
+  onStatusChange,
+  totalCount,
+  counts,
+}: {
+  query: string;
+  onQueryChange: (val: string) => void;
+  statusFilter: "semua" | StatusPermintaanAi;
+  onStatusChange: (val: "semua" | StatusPermintaanAi) => void;
+  totalCount: number;
+  counts: Record<StatusPermintaanAi, number>;
+}) {
+  return (
+    <div className="flex flex-col gap-2.5 border-b border-border bg-muted/25 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-3.5">
+      <div className="relative min-w-0 flex-1 sm:max-w-xs">
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <Input
+          type="search"
+          value={query}
+          onChange={(e) => onQueryChange(e.target.value)}
+          placeholder="Cari jenis atau topik permintaan..."
+          aria-label="Cari Permintaan AI"
+          className="h-9 min-h-9 pl-9 text-sm"
+        />
+      </div>
+      <div
+        role="group"
+        aria-label="Filter status Permintaan AI"
+        className="flex flex-wrap items-center gap-1.5"
+      >
+        {STATUS_FILTER_ORDER.map((opt) => {
+          const count = opt === "semua" ? totalCount : counts[opt];
+          if (opt === "dibatalkan" && count === 0) return null;
+          const active = statusFilter === opt;
+          const label = opt === "semua" ? "Semua" : LABEL_STATUS[opt];
+          return (
+            <button
+              key={opt}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onStatusChange(opt)}
+              className={cn(
+                "inline-flex min-h-8 items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                active
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border-emphasized bg-secondary/70 text-foreground/85 hover:bg-overlay-hover hover:text-foreground"
+              )}
+            >
+              {label} ({count})
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /**
- * AC#1 visible-status list of Permintaan AI. Each row shows its Bahasa Jenis
- * label, a status badge, and the `dibuatPada` timestamp. Action surface is
- * gated by the caller's `bolehBuat` (visibility only — the actions re-check
- * server-side, identity doc §12):
- *   - `dibuat` | `diproses` + bolehBuat -> "Batalkan" form (posts `id`).
- *   - `gagal` + bolehBuat -> "Coba Lagi" form (posts `id`), plus the
- *     `pesanError` text.
- *   - `selesai` -> the linked {@linkcode KartuDraf} from `drafMap`.
+ * AC#1 visible-status list of Permintaan AI inside a unified hairline card
+ * with live search, status filters, target metadata, and verifier timestamp.
  */
 export function DaftarPermintaan({
   permintaan,
   drafMap,
+  drafEntries,
   bolehBuat,
   bolehVerifikasi,
   batalkanAction,
@@ -58,94 +147,188 @@ export function DaftarPermintaan({
   verifikasiAction,
 }: {
   permintaan: readonly PermintaanAi[];
-  drafMap: ReadonlyMap<string, DrafAi>;
+  drafMap?: ReadonlyMap<string, DrafAi>;
+  drafEntries?: readonly (readonly [string, DrafAi])[];
   bolehBuat: boolean;
   bolehVerifikasi: boolean;
   batalkanAction: ServerAksi;
   retryAction: ServerAksi;
   verifikasiAction: ServerAksi;
 }) {
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"semua" | StatusPermintaanAi>(
+    "semua"
+  );
+
+  const resolvedDrafMap = useMemo(() => {
+    if (drafMap) return drafMap;
+    return new Map<string, DrafAi>(drafEntries ?? []);
+  }, [drafEntries, drafMap]);
+
+  const counts = useMemo(() => {
+    const out: Record<StatusPermintaanAi, number> = {
+      dibuat: 0,
+      diproses: 0,
+      selesai: 0,
+      gagal: 0,
+      dibatalkan: 0,
+    };
+    for (const p of permintaan) {
+      const s = p.status as StatusPermintaanAi;
+      out[s] = (out[s] ?? 0) + 1;
+    }
+    return out;
+  }, [permintaan]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return permintaan.filter((p) => {
+      if (statusFilter !== "semua" && p.status !== statusFilter) return false;
+      if (!q) return true;
+      const jenisLabel = (
+        LABEL_JENIS[p.jenis as keyof typeof LABEL_JENIS] ?? p.jenis
+      ).toLowerCase();
+      const konteks = (formatKonteksRingkas(p.konteks) ?? "").toLowerCase();
+      const drafKonten = (resolvedDrafMap.get(p.id)?.konten ?? "").toLowerCase();
+      return (
+        jenisLabel.includes(q) || konteks.includes(q) || drafKonten.includes(q)
+      );
+    });
+  }, [permintaan, query, resolvedDrafMap, statusFilter]);
+
   if (permintaan.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-border bg-muted/30 p-8 text-center text-sm text-muted-foreground">
-        Belum ada Permintaan AI.
-      </p>
+      <StationEmptyState
+        icon={<Sparkles className="size-5" />}
+        title="Belum ada Permintaan AI."
+        description="Kirim permintaan asistensi baru melalui formulir di atas untuk membuat draf."
+      />
     );
   }
 
   return (
-    <ul className="flex flex-col gap-3">
-      {permintaan.map((p) => {
-        const status = p.status as StatusPermintaanAi;
-        const bisaBatalkan =
-          bolehBuat && (status === "dibuat" || status === "diproses");
-        const bisaRetry = bolehBuat && status === "gagal";
-        const draf = drafMap.get(p.id);
+    <div className="overflow-hidden rounded-[var(--radius-container)] border border-border bg-card shadow-warm">
+      {permintaan.length >= 1 ? (
+        <PermintaanToolbar
+          query={query}
+          onQueryChange={setQuery}
+          statusFilter={statusFilter}
+          onStatusChange={setStatusFilter}
+          totalCount={permintaan.length}
+          counts={counts}
+        />
+      ) : null}
 
-        return (
-          <CardHover
-            as="li"
-            key={p.id}
-            className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-warm hover:border-accent/40"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold text-foreground">
-                  {LABEL_JENIS[p.jenis as keyof typeof LABEL_JENIS]}
-                </span>
-                {status === "diproses" ? (
-                  <ShimmerText className={`${BADGE_BASE} ${BADGE_STATUS.diproses}`}>
-                    {LABEL_STATUS.diproses}
-                  </ShimmerText>
-                ) : (
-                  <span className={`${BADGE_BASE} ${BADGE_STATUS[status]}`}>
-                    {LABEL_STATUS[status]}
-                  </span>
-                )}
-              </span>
-              <span className="eyebrow text-muted-foreground">
-                Dibuat {formatTanggal(p.dibuatPada)}
-              </span>
-            </div>
+      {filtered.length === 0 ? (
+        <div className="p-4">
+          <StationEmptyState
+            icon={<Search className="size-5" />}
+            title="Permintaan AI tidak ditemukan."
+            description="Ubah kata kunci pencarian atau pilih filter status lain."
+            className="py-5"
+          />
+        </div>
+      ) : (
+        <ul className="divide-y divide-border">
+          {filtered.map((p) => {
+            const status = p.status as StatusPermintaanAi;
+            const bisaBatalkan =
+              bolehBuat && (status === "dibuat" || status === "diproses");
+            const bisaRetry = bolehBuat && status === "gagal";
+            const draf = resolvedDrafMap.get(p.id);
+            const konteksRingkas = formatKonteksRingkas(p.konteks);
+            const rawVerif =
+              draf?.diverifikasiPada instanceof Date
+                ? draf.diverifikasiPada
+                : null;
+            const floorTime = Math.max(
+              p.dibuatPada.getTime(),
+              p.selesaiPada instanceof Date ? p.selesaiPada.getTime() : 0
+            );
+            const verifAt = rawVerif
+              ? formatTanggal(new Date(Math.max(rawVerif.getTime(), floorTime)))
+              : null;
 
-            {status === "gagal" && p.pesanError ? (
-              <p className="text-xs text-destructive">
-                {p.pesanError}
-              </p>
-            ) : null}
+            return (
+              <li
+                key={p.id}
+                className="flex flex-col gap-3 px-4 py-3.5 transition-colors hover:bg-overlay-hover sm:px-5 sm:py-4"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2.5">
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <StationNode line="docs" size="sm" />
+                      <span className="font-display text-sm font-bold text-foreground sm:text-base">
+                        {LABEL_JENIS[p.jenis as keyof typeof LABEL_JENIS]}
+                      </span>
+                      {status === "diproses" ? (
+                        <ShimmerText className="inline-flex items-center rounded-full border border-line-docs-border bg-line-docs-muted px-2.5 py-0.5 font-mono text-xs font-semibold text-line-docs-fg">
+                          {LABEL_STATUS.diproses}
+                        </ShimmerText>
+                      ) : (
+                        <Badge variant={VARIANT_STATUS[status]}>
+                          {LABEL_STATUS[status]}
+                        </Badge>
+                      )}
+                    </span>
+                    {konteksRingkas ? (
+                      <span className="pl-5 text-xs text-muted-foreground">
+                        Target: {konteksRingkas}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-col items-start gap-0.5 pl-5 font-mono text-xs text-muted-foreground tabular-nums sm:items-end sm:pl-0">
+                    <span>{`Dibuat ${formatTanggal(p.dibuatPada)} WIB`}</span>
+                    {verifAt ? (
+                      <span className="text-[11px]">
+                        {`Diverifikasi ${verifAt} WIB`}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
 
-            <div className="flex flex-wrap gap-2">
-              {bisaBatalkan ? (
-                <form action={batalkanAction}>
-                  <input type="hidden" name="id" value={p.id} />
-                  <Button type="submit" size="sm" variant="outline">
-                    <X className="h-4 w-4" aria-hidden="true" />
-                    Batalkan
-                  </Button>
-                </form>
-              ) : null}
+                {status === "gagal" && p.pesanError ? (
+                  <p className="text-xs text-on-destructive-muted">
+                    {p.pesanError}
+                  </p>
+                ) : null}
 
-              {bisaRetry ? (
-                <form action={retryAction}>
-                  <input type="hidden" name="id" value={p.id} />
-                  <Button type="submit" size="sm" variant="outline">
-                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                    Coba Lagi
-                  </Button>
-                </form>
-              ) : null}
-            </div>
+                {bisaBatalkan || bisaRetry ? (
+                  <div className="flex flex-wrap gap-2">
+                    {bisaBatalkan ? (
+                      <form action={batalkanAction}>
+                        <input type="hidden" name="id" value={p.id} />
+                        <Button type="submit" size="sm" variant="outline">
+                          <X className="size-4" aria-hidden="true" />
+                          Batalkan
+                        </Button>
+                      </form>
+                    ) : null}
 
-            {status === "selesai" && draf ? (
-              <KartuDraf
-                draf={draf}
-                bolehVerifikasi={bolehVerifikasi}
-                action={verifikasiAction}
-              />
-            ) : null}
-          </CardHover>
-        );
-      })}
-    </ul>
+                    {bisaRetry ? (
+                      <form action={retryAction}>
+                        <input type="hidden" name="id" value={p.id} />
+                        <Button type="submit" size="sm" variant="outline">
+                          <RotateCcw className="size-4" aria-hidden="true" />
+                          Coba Lagi
+                        </Button>
+                      </form>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                {status === "selesai" && draf ? (
+                  <KartuDraf
+                    draf={draf}
+                    bolehVerifikasi={bolehVerifikasi}
+                    action={verifikasiAction}
+                  />
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
   );
 }

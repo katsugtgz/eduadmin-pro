@@ -3,7 +3,7 @@ import type { JenisButirSoal } from "@/db/queries/bank-soal";
 /** Bahasa label for each {@linkcode JenisButirSoal} slug. */
 export const LABEL_JENIS_BUTIR: Record<JenisButirSoal, string> = {
   pg: "Pilihan Ganda",
-  essay: "Essay",
+  essay: "Esai",
   isian: "Isian",
   jodohkan: "Jodohkan",
   benar_salah: "Benar/Salah",

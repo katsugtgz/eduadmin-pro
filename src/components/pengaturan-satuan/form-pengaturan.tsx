@@ -1,27 +1,22 @@
+"use client";
+
+import { useState } from "react";
+
 import { simpanPengaturanSatuanPendidikanAction } from "@/app/dashboard/pengaturan/actions";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  MONO_CODE_INPUT_CLASS,
+  REQUIRED_FIELD_BADGE_CLASS,
+} from "@/components/ui/input-variants";
+import { Select } from "@/components/ui/select";
 import type { ProfilDanPengaturanRow } from "@/db/queries/satuan-pendidikan";
 
-/**
- * Form Pengaturan Satuan Pendidikan — operational defaults (Tahun Ajaran,
- * Semester, zona waktu, Preferensi Cetak). Server-rendered (no "use client");
- * the form posts directly to {@link simpanPengaturanSatuanPendidikanAction},
- * which re-validates tenancy + role server-side.
- *
- * Checkboxes are sent as `"on"` when checked (HTML default) and omitted when
- * unchecked; the server action coerces both to booleans. We rely on
- * `defaultChecked` so the form is fully uncontrolled and stays server-friendly.
- *
- * When `readOnly` is set (non-admin Pengguna), every field renders `disabled`
- * and no submit control is exposed.
- */
 export interface FormPengaturanProps {
   values: ProfilDanPengaturanRow;
   readOnly?: boolean;
 }
 
-// Lowercase canonical values (DB CHECK constraint, see 0003_rombongan_belajar.sql);
-// Bahasa labels are capitalized for display.
 const SEMESTER_OPTIONS = [
   { value: "ganjil", label: "Ganjil" },
   { value: "genap", label: "Genap" },
@@ -32,14 +27,28 @@ export function FormPengaturan({
   values,
   readOnly = false,
 }: FormPengaturanProps) {
+  const [isDirty, setIsDirty] = useState(false);
+
   return (
-    <form action={simpanPengaturanSatuanPendidikanAction} className="space-y-4">
+    <form
+      action={simpanPengaturanSatuanPendidikanAction}
+      onChange={() => setIsDirty(true)}
+      className="space-y-4"
+    >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <label htmlFor="pengaturan-tahunAjaran" className="text-sm font-medium">
-            Tahun Ajaran Aktif
-          </label>
-          <input
+          <div className="flex items-baseline justify-between gap-2">
+            <label
+              htmlFor="pengaturan-tahunAjaran"
+              className="text-sm font-medium text-foreground"
+            >
+              Tahun Ajaran Aktif
+            </label>
+            <span className={REQUIRED_FIELD_BADGE_CLASS}>
+              Wajib
+            </span>
+          </div>
+          <Input
             id="pengaturan-tahunAjaran"
             name="tahunAjaran"
             type="text"
@@ -47,96 +56,115 @@ export function FormPengaturan({
             placeholder="2026/2027"
             disabled={readOnly}
             defaultValue={values.tahunAjaranAktif ?? ""}
-            className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm ring-offset-background transition-colors disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className={MONO_CODE_INPUT_CLASS}
           />
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="pengaturan-semester" className="text-sm font-medium">
-            Semester Aktif
-          </label>
-          <select
+          <div className="flex items-baseline justify-between gap-2">
+            <label
+              htmlFor="pengaturan-semester"
+              className="text-sm font-medium text-foreground"
+            >
+              Semester Aktif
+            </label>
+            <span className={REQUIRED_FIELD_BADGE_CLASS}>
+              Wajib
+            </span>
+          </div>
+          <Select
             id="pengaturan-semester"
             name="semester"
             disabled={readOnly}
             defaultValue={values.semesterAktif ?? "ganjil"}
-            className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm ring-offset-background transition-colors disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             {SEMESTER_OPTIONS.map((s) => (
               <option key={s.value} value={s.value}>
                 {s.label}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="pengaturan-zonaWaktu" className="text-sm font-medium">
-            Zona Waktu
-          </label>
-          <input
+          <div className="flex items-baseline justify-between gap-2">
+            <label
+              htmlFor="pengaturan-zonaWaktu"
+              className="text-sm font-medium text-foreground"
+            >
+              Zona Waktu
+            </label>
+            <span className={REQUIRED_FIELD_BADGE_CLASS}>
+              Wajib
+            </span>
+          </div>
+          <Input
             id="pengaturan-zonaWaktu"
             name="zonaWaktu"
             type="text"
             disabled={readOnly}
             defaultValue={values.zonaWaktu || "Asia/Jakarta"}
-            className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm ring-offset-background transition-colors disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className={MONO_CODE_INPUT_CLASS}
           />
         </div>
 
         <div className="space-y-1.5">
-          <label
-            htmlFor="pengaturan-cetakPaperSize"
-            className="text-sm font-medium"
-          >
-            Ukuran Kertas Cetak
-          </label>
-          <select
+          <div className="flex items-baseline justify-between gap-2">
+            <label
+              htmlFor="pengaturan-cetakPaperSize"
+              className="text-sm font-medium text-foreground"
+            >
+              Ukuran Kertas Cetak
+            </label>
+            <span className={REQUIRED_FIELD_BADGE_CLASS}>
+              Wajib
+            </span>
+          </div>
+          <Select
             id="pengaturan-cetakPaperSize"
             name="cetakPaperSize"
             disabled={readOnly}
             defaultValue={values.cetakPaperSize || "a4"}
-            className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm ring-offset-background transition-colors disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             {PAPER_SIZE_OPTIONS.map((p) => (
               <option key={p} value={p}>
                 {p.toUpperCase()}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-border/60 pt-4 sm:flex-row sm:items-center sm:gap-6">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:gap-6">
+        <div className="flex min-h-11 items-center gap-2">
           <input
             id="pengaturan-cetakTampilkanLogo"
             name="cetakTampilkanLogo"
             type="checkbox"
             disabled={readOnly}
             defaultChecked={values.cetakTampilkanLogo}
-            className="h-4 w-4 rounded border-input accent-accent disabled:cursor-not-allowed disabled:opacity-60"
+            className="size-4 accent-accent disabled:cursor-not-allowed disabled:opacity-60"
           />
           <label
             htmlFor="pengaturan-cetakTampilkanLogo"
-            className="text-sm font-medium"
+            className="text-sm font-medium text-foreground"
           >
             Tampilkan Logo di Cetak
           </label>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex min-h-11 items-center gap-2">
           <input
             id="pengaturan-cetakTampilkanHeader"
             name="cetakTampilkanHeader"
             type="checkbox"
             disabled={readOnly}
             defaultChecked={values.cetakTampilkanHeader}
-            className="h-4 w-4 rounded border-input accent-accent disabled:cursor-not-allowed disabled:opacity-60"
+            className="size-4 accent-accent disabled:cursor-not-allowed disabled:opacity-60"
           />
           <label
             htmlFor="pengaturan-cetakTampilkanHeader"
-            className="text-sm font-medium"
+            className="text-sm font-medium text-foreground"
           >
             Tampilkan Kop Surat di Cetak
           </label>
@@ -148,7 +176,16 @@ export function FormPengaturan({
           Anda hanya dapat melihat (Peran Akses tidak mengizinkan ubah).
         </p>
       ) : (
-        <Button type="submit">Simpan Pengaturan</Button>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3.5">
+          <span className="text-xs text-muted-foreground">
+            {isDirty
+              ? "Perubahan pengaturan operasional siap disimpan."
+              : "Belum ada perubahan untuk disimpan."}
+          </span>
+          <Button type="submit" disabled={!isDirty} className="w-full sm:w-fit">
+            Simpan Pengaturan
+          </Button>
+        </div>
       )}
     </form>
   );

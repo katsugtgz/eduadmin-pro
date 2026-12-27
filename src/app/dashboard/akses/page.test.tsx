@@ -192,7 +192,7 @@ describe("AksesPage — render by akses context (#6 / T6)", () => {
 
     // lists ARE shown
     expect(screen.getByText("Budi")).toBeInTheDocument();
-    expect(screen.getByText("Pengguna Satu")).toBeInTheDocument();
+    expect(screen.getAllByText("Pengguna Satu").length).toBeGreaterThanOrEqual(1);
     // no management surface
     expect(
       screen.queryByRole("button", { name: /Tambah PTK/i })

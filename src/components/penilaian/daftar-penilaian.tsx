@@ -1,21 +1,16 @@
 import Link from "next/link";
+import { ArrowRight, ClipboardList, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { StationEmptyState } from "@/components/ui/data-table";
+import { StationNode } from "@/components/ui/transit-line";
 import type { Penilaian } from "@/db/schema";
+import { cn } from "@/lib/utils";
 
 import type { ServerAksi } from "./form-komponen-nilai";
 
 /**
  * Read-only or manageable list of Penilaian within one Komponen Nilai.
- *
- * Each row is a `<Link>` that drills into the per-student Nilai entry by adding
- * `penilaianId` to the query. When `bolehTulis` is true each row also renders a
- * destructive Hapus form posting to `hapusPenilaianAction`; the action
- * re-checks `penilaian:ubah` + ownership (AC#4) server-side.
- *
- * `selectedId` marks the row matching the active `penilaianId` searchParam with
- * `aria-current="true"`. `bebanId` + `komponenId` are echoed back into the drill
- * href so navigating deeper does not lose the parent context.
  */
 export function DaftarPenilaian({
   penilaian,
@@ -34,45 +29,64 @@ export function DaftarPenilaian({
 }) {
   if (penilaian.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-accent/30 bg-accent/[0.03] p-6 text-center text-sm text-muted-foreground">
-        Belum ada Penilaian.
-      </p>
+      <StationEmptyState
+        icon={<ClipboardList className="size-5" />}
+        title="Belum ada Penilaian."
+        description="Buat daftar tugas atau ujian pada formulir di atas untuk mulai mengisi angka nilai."
+      />
     );
   }
 
   const baseHref = `/dashboard/penilaian?bebanId=${encodeURIComponent(bebanId)}&komponenId=${encodeURIComponent(komponenId)}`;
 
   return (
-    <ul className="flex flex-col gap-2">
-      {penilaian.map((p) => {
-        const selected = p.id === selectedId;
-        return (
-          <li
-            key={p.id}
-            aria-current={selected ? "true" : undefined}
-            className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-warm transition-colors hover:border-accent/40 hover:shadow-warm-lg aria-[current=true]:border-accent/50 aria-[current=true]:ring-2 aria-[current=true]:ring-accent/40 t-lift"
-          >
-            <Link
-              href={`${baseHref}&penilaianId=${encodeURIComponent(p.id)}`}
-              className="flex flex-col gap-0.5 hover:text-accent"
+    <div className="overflow-hidden rounded-[var(--radius-container)] border border-border bg-card shadow-warm">
+      <ul className="divide-y divide-border">
+        {penilaian.map((p) => {
+          const selected = p.id === selectedId;
+          return (
+            <li
+              key={p.id}
+              aria-current={selected ? "true" : undefined}
+              className={cn(
+                "flex flex-wrap items-center justify-between gap-3 px-5 py-4 transition-colors",
+                selected
+                  ? "bg-line-docs-muted/45"
+                  : "hover:bg-overlay-hover"
+              )}
             >
-              <span className="text-sm font-semibold">{p.nama}</span>
-              <span className="eyebrow text-muted-foreground">
-                Tanggal: {p.tanggal}
-              </span>
-            </Link>
+              <Link
+                href={`${baseHref}&penilaianId=${encodeURIComponent(p.id)}`}
+                className="group flex min-w-0 flex-1 items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-[var(--radius-inner)]"
+              >
+                <StationNode line="docs" size="sm" interchange={selected} />
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="font-display text-sm font-bold text-foreground group-hover:text-accent sm:text-base">
+                    {p.nama}
+                  </span>
+                  <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                    Tanggal: {p.tanggal}
+                  </span>
+                </span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="ml-1 size-4 shrink-0 text-muted-foreground opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100"
+                />
+              </Link>
 
-            {bolehTulis && (
-              <form action={hapusAction}>
-                <input type="hidden" name="id" value={p.id} />
-                <Button type="submit" variant="destructive" size="sm">
-                  Hapus
-                </Button>
-              </form>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+              {bolehTulis && (
+                <form action={hapusAction}>
+                  <input type="hidden" name="id" value={p.id} />
+                  <Button type="submit" variant="destructive" size="sm">
+                    <Trash2 className="size-4" aria-hidden="true" />
+                    Hapus
+                  </Button>
+                </form>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

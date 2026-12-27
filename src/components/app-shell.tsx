@@ -1,15 +1,25 @@
 import Link from "next/link";
 
-import { DesktopNav, MobileTabBar } from "@/components/main-nav";
+import {
+  AuthUtilityDivider,
+  CorridorStationStrip,
+  DesktopNav,
+  DesktopTenantLink,
+  MobileHelpButton,
+  MobileSignOutDivider,
+  MobileTabBar,
+  MobileTenantBar,
+  NotificationBellLink,
+} from "@/components/main-nav";
 import { NavAuth } from "@/components/nav-auth";
 import { TombolTema } from "@/components/tombol-tema";
-import { TRANSIT_LINE_ORDER } from "@/components/ui/transit-line";
+import { TRANSIT_LINE_ORDER } from "@/components/ui/transit-line-meta";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const tahunSekarang = new Date().getFullYear();
 
   return (
-    <div className="flex min-h-dvh flex-col text-foreground">
+    <div className="flex min-h-dvh flex-col overflow-x-clip text-foreground">
       <a
         href="#konten-utama"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[var(--radius-element)] focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-foreground focus:shadow-warm-lg"
@@ -17,8 +27,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         Langsung ke konten
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-border bg-card/90 backdrop-blur-md supports-[backdrop-filter]:bg-card/80">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 sm:gap-3 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-border bg-card md:bg-card/90 md:backdrop-blur-md md:supports-[backdrop-filter]:bg-card/80">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-1.5 px-3 sm:h-16 sm:gap-2.5 sm:px-6">
           <Link
             href="/"
             className="group flex min-h-11 shrink-0 items-center gap-2 rounded-[var(--radius-element)] font-display text-base leading-tight tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:gap-2.5"
@@ -60,26 +70,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <circle cx="17.5" cy="13.5" r="1.9" fill="#ff944d" />
               </svg>
             </span>
-            <span className="inline-flex items-baseline gap-1 text-sm sm:gap-1.5 sm:text-base">
+            <span className="inline-flex items-baseline gap-1 text-[13px] tracking-tight sm:text-base">
               <span className="font-bold text-foreground">EduAdmin</span>
-              <span className="font-medium text-muted-foreground">
-                Pro<span className="hidden sm:inline"> Premium</span>
+              <span className="font-medium text-foreground/80">Pro</span>
+              <span className="hidden font-medium text-foreground/80 2xl:inline">
+                Premium
               </span>
             </span>
           </Link>
 
           <DesktopNav />
 
-          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5">
+            <DesktopTenantLink />
+            <AuthUtilityDivider />
+            <NotificationBellLink />
+            <MobileHelpButton />
             <TombolTema />
+            <MobileSignOutDivider />
             <NavAuth />
           </div>
         </div>
       </header>
 
+      <MobileTenantBar />
+      <CorridorStationStrip />
+
       <main
         id="konten-utama"
-        className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-28 pt-8 sm:px-6 md:pb-14 md:pt-10"
+        className="mx-auto flex min-w-0 w-full max-w-6xl flex-1 flex-col px-4 pb-24 pt-2.5 sm:px-6 sm:pt-4 md:pb-10 md:pt-5"
       >
         {children}
       </main>

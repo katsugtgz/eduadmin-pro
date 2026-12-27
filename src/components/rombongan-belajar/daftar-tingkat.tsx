@@ -1,20 +1,18 @@
 import { KosongDenganTautan } from "@/components/kosong-dengan-tautan";
+import { Badge } from "@/components/ui/badge";
+import { StationNode } from "@/components/ui/transit-line";
 import type { Tingkat } from "@/db/schema";
 
-/**
- * Read-only list of Tingkat (grade levels) in the active Satuan Pendidikan,
- * ordered by `urutan` ascending (the progression order). The list is purely
- * informational — there is no delete action (archive, not hard-delete per
- * docs/domain-glossary.md). `bolehBuat` is accepted for contract symmetry with the page
- * (which gates the create forms); the list itself renders identically for all
- * viewers who pass the `rombongan_belajar:baca` gate.
- */
 export function DaftarTingkat({
   tingkat,
   bolehBuat: _bolehBuat,
+  ringkasanByTingkat,
 }: {
   tingkat: readonly Tingkat[];
   bolehBuat: boolean;
+  ringkasanByTingkat?: Readonly<
+    Record<string, { readonly rombelCount: number; readonly siswaCount: number }>
+  >;
 }) {
   if (tingkat.length === 0) {
     return (
@@ -28,27 +26,36 @@ export function DaftarTingkat({
 
   return (
     <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {tingkat.map((t, idx) => (
-        <li
-          key={t.id}
-          className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-warm transition-shadow hover:shadow-warm-lg"
-        >
-          <span
-            aria-hidden="true"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary font-display text-lg text-secondary-foreground"
+      {tingkat.map((t) => {
+        const stats = ringkasanByTingkat?.[t.id];
+        return (
+          <li
+            key={t.id}
+            className="flex items-center justify-between gap-3 rounded-[var(--radius-container)] border border-border bg-muted/35 px-4 py-3 shadow-none"
           >
-            {t.urutan}
-          </span>
-          <span className="flex flex-col gap-0.5">
-            <span className="text-base font-semibold text-foreground">
-              {t.nama}
-            </span>
-            <span className="font-mono text-xs text-muted-foreground">
-              {String(idx + 1).padStart(2, "0")} · Urutan: {t.urutan}
-            </span>
-          </span>
-        </li>
-      ))}
+            <div className="flex min-w-0 items-center gap-3">
+              <StationNode
+                line="academic"
+                size="sm"
+                interchange={Boolean(stats && stats.rombelCount > 0)}
+              />
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="truncate font-display text-base font-bold text-foreground">
+                  {t.nama}
+                </span>
+                <span className="truncate font-mono text-xs text-muted-foreground">
+                  {stats
+                    ? `Tingkat ${t.urutan} · ${stats.siswaCount} siswa`
+                    : `Urutan: ${t.urutan}`}
+                </span>
+              </span>
+            </div>
+            <Badge variant="line-academic" className="shrink-0 font-mono text-[11px]">
+              {stats ? `${stats.rombelCount} rombel` : `Tingkat ${t.urutan}`}
+            </Badge>
+          </li>
+        );
+      })}
     </ul>
   );
 }

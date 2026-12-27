@@ -1,12 +1,14 @@
 import { STASIUN_BERANDA, type StasiunBeranda } from "@/components/beranda/stasiun-beranda";
 import {
   LinePill,
-  STASIUN_KODE,
   StationNode,
+} from "@/components/ui/transit-line";
+import {
+  STASIUN_KODE,
   TRANSIT_LINES,
   TRANSIT_LINE_ORDER,
   type TransitLineId,
-} from "@/components/ui/transit-line";
+} from "@/components/ui/transit-line-meta";
 
 type MapCoord = {
   readonly cx: number;
