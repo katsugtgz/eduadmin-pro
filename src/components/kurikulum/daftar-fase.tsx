@@ -1,14 +1,13 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, Layers } from "lucide-react";
 
-import { CardHover } from "@/components/motion";
+import { StationEmptyState } from "@/components/ui/data-table";
+import { LineHeader, StationNode } from "@/components/ui/transit-line";
 import type { Fase } from "@/db/schema";
+import { cn } from "@/lib/utils";
 
 /**
- * Level 2 of the Kurikulum drill-down (#9 / T6): the fase that have capaian
- * pembelajaran for the selected (kurikulum, mata pelajaran). Each item is a
- * `<Link>` preserving `kurikulumId`+`mapelId` and adding `faseId` (clearing
- * deeper levels). Read-only. GLOBAL data (ADR 0001).
+ * Level 2 of the Kurikulum drill-down: Fase available for the selected kurikulum + mapel.
  */
 export function DaftarFase({
   items,
@@ -23,18 +22,17 @@ export function DaftarFase({
 }) {
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <p className="eyebrow-accent">
-          03 — Fase
-        </p>
-        <h2 className="font-display text-2xl tracking-tight text-foreground sm:text-3xl">
-          Fase
-        </h2>
-      </div>
+      <LineHeader
+        line="academic"
+        title="Fase"
+        count={`${items.length} fase`}
+      />
       {items.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border bg-muted/40 p-8 text-center text-sm text-muted-foreground">
-          Belum ada Fase.
-        </p>
+        <StationEmptyState
+          icon={<Layers className="size-5" />}
+          title="Belum ada Fase."
+          description="Tidak ada fase yang terdaftar pada kombinasi kurikulum dan mata pelajaran ini."
+        />
       ) : (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((f) => {
@@ -46,35 +44,35 @@ export function DaftarFase({
             }).toString();
             return (
               <li key={f.id}>
-                <CardHover asChild>
-                  <Link
-                    href={`/dashboard/kurikulum?${qs}`}
-                    aria-current={selected ? "true" : undefined}
-                    className={`group relative flex h-full flex-col gap-2 overflow-hidden rounded-2xl border bg-card p-5 shadow-warm transition-colors hover:border-accent/40 hover:shadow-warm-lg ${
-                      selected
-                        ? "border-accent ring-2 ring-accent/25"
-                        : "border-border"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <span className="rounded-lg bg-accent/10 px-2.5 py-1 font-mono text-xs font-semibold text-accent">
-                        {f.kode}
-                      </span>
-                      <ArrowUpRight
-                        aria-hidden="true"
-                        className="h-4 w-4 text-muted-foreground/40 transition-all group-hover:-translate-y-0.5 group-hover:text-accent"
-                      />
-                    </div>
-                    <span className="text-base font-semibold text-foreground">
-                      {f.nama}
+                <Link
+                  href={`/dashboard/kurikulum?${qs}`}
+                  aria-current={selected ? "true" : undefined}
+                  className={cn(
+                    "group flex h-full flex-col gap-2 rounded-[var(--radius-container)] border bg-card p-4 shadow-warm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    selected
+                      ? "border-line-academic-border bg-line-academic-muted/45"
+                      : "border-border hover:bg-overlay-hover"
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 rounded-[var(--radius-inner)] border border-line-academic-border bg-line-academic-muted px-2.5 py-0.5 font-mono text-xs font-semibold text-line-academic-fg">
+                      <StationNode line="academic" size="sm" interchange={selected} />
+                      {f.kode}
                     </span>
-                    {f.rentangKelas ? (
-                      <span className="text-xs text-muted-foreground">
-                        {f.rentangKelas}
-                      </span>
-                    ) : null}
-                  </Link>
-                </CardHover>
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+                    />
+                  </div>
+                  <span className="font-display text-base font-bold text-foreground group-hover:text-accent">
+                    {f.nama}
+                  </span>
+                  {f.rentangKelas ? (
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {f.rentangKelas}
+                    </span>
+                  ) : null}
+                </Link>
               </li>
             );
           })}

@@ -35,7 +35,8 @@ vi.mock("@workos-inc/authkit-nextjs", () => ({
 }));
 
 import { config as middlewareConfig } from "@/middleware";
-import { AppAuthProvider, isAuthMiddlewarePath } from "./auth-provider";
+import { AppAuthProvider } from "./auth-provider";
+import { isAuthMiddlewarePath } from "./auth-middleware-paths";
 
 beforeEach(() => {
   mocks.usePathname.mockReset();

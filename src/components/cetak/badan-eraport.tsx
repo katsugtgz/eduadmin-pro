@@ -1,193 +1,12 @@
 import type { ReactNode } from "react";
 
-/**
- * Badan E-Raport — resilient structured renderer for the E-Raport `konten`
- * jsonb payload (AC#1 snapshot). Replaces the previous
- * `<pre>{JSON.stringify(konten)}</pre>` dumps in both the print preview and
- * the detail view with a polished, Bahasa-Indonesia report body.
- *
- * The parser is defensive: every field is read through a type guard, missing
- * fields are skipped (not crashed on), and a fully unrecognised shape renders
- * a human-readable fallback message — never raw JSON.
- *
- * Two presentational variants share one parser:
- *  - `cetak`: print-ready (slate palette, bordered table) — used by
- *    {@linkcode PratinjauEraport}.
- *  - `layar`: screen view (semantic theme tokens) — used by
- *    {@linkcode DetailEraport}.
- */
-
-// ---------------------------------------------------------------------------
-// Parsed shape
-// ---------------------------------------------------------------------------
-
-export interface PesertaDidikEraport {
-  readonly nama: string | null;
-  readonly nisn: string | null;
-  readonly kelas: string | null;
-}
-
-export interface MataPelajaranEraport {
-  readonly nama: string | null;
-  readonly nilai: number | null;
-  readonly predikat: string | null;
-  readonly catatan: string | null;
-}
-
-export interface KehadiranEraport {
-  readonly sakit: number | null;
-  readonly izin: number | null;
-  readonly alpa: number | null;
-}
-
-export interface BadanEraport {
-  readonly pesertaDidik: PesertaDidikEraport;
-  readonly mataPelajaran: readonly MataPelajaranEraport[];
-  readonly ekstrakurikuler: string | null;
-  readonly kehadiran: KehadiranEraport;
-  readonly catatanWaliKelas: string | null;
-  /** True when no recognised E-Raport field is present (unknown shape). */
-  readonly tidakDikenali: boolean;
-}
-
-// ---------------------------------------------------------------------------
-// Type guards / coercions (pure, no casts on unknown input)
-// ---------------------------------------------------------------------------
-
-function sebagaiObjek(v: unknown): Record<string, unknown> | null {
-  return typeof v === "object" && v !== null && !Array.isArray(v)
-    ? (v as Record<string, unknown>)
-    : null;
-}
-
-function sebagaiArray(v: unknown): readonly unknown[] {
-  return Array.isArray(v) ? v : [];
-}
-
-function sebagaiString(v: unknown): string | null {
-  if (typeof v === "string") return v;
-  if (typeof v === "number" && Number.isFinite(v)) return String(v);
-  return null;
-}
-
-function sebagaiAngka(v: unknown): number | null {
-  return typeof v === "number" && Number.isFinite(v) ? v : null;
-}
-
-// ---------------------------------------------------------------------------
-// Parser
-// ---------------------------------------------------------------------------
-
-function parsePesertaDidik(v: unknown): PesertaDidikEraport {
-  const o = sebagaiObjek(v);
-  if (o === null) {
-    return { nama: null, nisn: null, kelas: null };
-  }
-  return {
-    nama: sebagaiString(o.nama),
-    nisn: sebagaiString(o.nisn),
-    kelas: sebagaiString(o.kelas),
-  };
-}
-
-function parseMataPelajaran(v: unknown): readonly MataPelajaranEraport[] {
-  return sebagaiArray(v)
-    .map((item) => {
-      const o = sebagaiObjek(item);
-      if (o === null) return null;
-      const mp: MataPelajaranEraport = {
-        nama: sebagaiString(o.nama),
-        nilai: sebagaiAngka(o.nilai),
-        predikat: sebagaiString(o.predikat),
-        catatan: sebagaiString(o.catatan),
-      };
-      // Skip rows that carry no usable payload at all.
-      if (
-        mp.nama === null &&
-        mp.nilai === null &&
-        mp.predikat === null &&
-        mp.catatan === null
-      ) {
-        return null;
-      }
-      return mp;
-    })
-    .filter((m): m is MataPelajaranEraport => m !== null);
-}
-
-function parseKehadiran(v: unknown): KehadiranEraport {
-  const o = sebagaiObjek(v);
-  if (o === null) {
-    return { sakit: null, izin: null, alpa: null };
-  }
-  return {
-    sakit: sebagaiAngka(o.sakit),
-    izin: sebagaiAngka(o.izin),
-    alpa: sebagaiAngka(o.alpa),
-  };
-}
-
-/**
- * Parse an E-Raport `konten` jsonb payload into a typed, render-ready shape.
- * Accepts `unknown` so callers do not need to cast Drizzle/jsonb values.
- * Never throws — malformed input degrades to a `tidakDikenali` body.
- */
-export function parseBadanEraport(konten: unknown): BadanEraport {
-  const o = sebagaiObjek(konten);
-  if (o === null) {
-    return {
-      pesertaDidik: parsePesertaDidik(null),
-      mataPelajaran: [],
-      ekstrakurikuler: null,
-      kehadiran: parseKehadiran(null),
-      catatanWaliKelas: null,
-      tidakDikenali: true,
-    };
-  }
-
-  const pesertaDidik = parsePesertaDidik(o.peserta_didik);
-  const mataPelajaran = parseMataPelajaran(o.mata_pelajaran);
-  const ekstrakurikuler = sebagaiString(o.ekstrakurikuler);
-  const kehadiran = parseKehadiran(o.kehadiran);
-  const catatanWaliKelas = sebagaiString(o.catatan_wali_kelas);
-
-  const adaPeserta = pesertaDidik.nama ?? pesertaDidik.nisn ?? pesertaDidik.kelas;
-  const adaKehadiran =
-    kehadiran.sakit ?? kehadiran.izin ?? kehadiran.alpa;
-  const tidakDikenali =
-    adaPeserta === null &&
-    mataPelajaran.length === 0 &&
-    ekstrakurikuler === null &&
-    adaKehadiran === null &&
-    catatanWaliKelas === null;
-
-  return {
-    pesertaDidik,
-    mataPelajaran,
-    ekstrakurikuler,
-    kehadiran,
-    catatanWaliKelas,
-    tidakDikenali,
-  };
-}
-
-// ---------------------------------------------------------------------------
-// Number formatting
-// ---------------------------------------------------------------------------
-
-/**
- * Format a nilai for display. Uses plain decimal (`.` separator) so the value
- * is unambiguous in both screen and print contexts; intentionally NOT localised
- * to `id-ID` (which would emit `92,5`) to keep the numeric value legible and
- * copy-paste stable.
- */
-function formatNilai(n: number): string {
-  return String(n);
-}
-
-// ---------------------------------------------------------------------------
-// Presentation — variant-aware class bundles
-// ---------------------------------------------------------------------------
+import {
+  formatNilaiEraport,
+  parseBadanEraport,
+  type KehadiranEraport,
+  type MataPelajaranEraport,
+  type PesertaDidikEraport,
+} from "./badan-eraport-helpers";
 
 type Varian = "cetak" | "layar";
 
@@ -219,13 +38,13 @@ const KELAS_CETAK: KelasBadan = {
   td: "border border-slate-400 px-2 py-1 align-top text-slate-900",
   kehadiranBungkus: "flex flex-wrap gap-x-6 gap-y-1",
   kehadiranItem: "text-slate-900",
-  fallback: "rounded-sm border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600",
+  fallback:
+    "rounded-sm border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600",
 };
 
 const KELAS_LAYAR: KelasBadan = {
   bingkai: "flex flex-col gap-3",
-  judulBagian:
-    "eyebrow text-muted-foreground",
+  judulBagian: "eyebrow text-muted-foreground",
   pasanganLabel: "flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-6",
   label: "text-muted-foreground",
   nilai: "font-medium text-foreground",
@@ -242,10 +61,6 @@ const KELAS_LAYAR: KelasBadan = {
 function kelasUntuk(varian: Varian): KelasBadan {
   return varian === "cetak" ? KELAS_CETAK : KELAS_LAYAR;
 }
-
-// ---------------------------------------------------------------------------
-// Sub-renderers
-// ---------------------------------------------------------------------------
 
 function PasanganLabel({
   label,
@@ -321,8 +136,8 @@ function BagianMataPelajaran({
             <tr key={mp.nama ?? `baris-${i + 1}`}>
               <td className={`${k.td} text-center`}>{i + 1}</td>
               <td className={k.td}>{mp.nama ?? "—"}</td>
-              <td className={`${k.td} text-center`}>
-                {mp.nilai !== null ? formatNilai(mp.nilai) : "—"}
+              <td className={`${k.td} text-center tabular-nums`}>
+                {mp.nilai !== null ? formatNilaiEraport(mp.nilai) : "—"}
               </td>
               <td className={`${k.td} text-center`}>
                 {mp.predikat ?? "—"}
@@ -397,16 +212,9 @@ function BagianCatatanWali({
   );
 }
 
-// ---------------------------------------------------------------------------
-// Public component
-// ---------------------------------------------------------------------------
-
 /**
  * Render the E-Raport `konten` payload as a structured Bahasa-Indonesia
  * report body. Resilient to missing fields and unknown shapes.
- *
- * @param konten  the raw jsonb payload (typed `unknown` — no caller cast needed)
- * @param varian  `cetak` for print-ready output, `layar` for on-screen detail
  */
 export function BadanEraport({
   konten,

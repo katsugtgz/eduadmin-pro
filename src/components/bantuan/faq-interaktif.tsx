@@ -1,17 +1,30 @@
 "use client";
 
+import { ArrowRight, Search } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { BANTUAN_FAQ } from "@/components/bantuan/faq-data";
+import { StationEmptyState } from "@/components/ui/data-table";
 import {
   LinePill,
   StationNode,
-  TRANSIT_LINE_ORDER,
-  type TransitLineId,
 } from "@/components/ui/transit-line";
+import {
+  TransitLineFilterBar,
+  type TransitLineFilterValue,
+} from "@/components/ui/transit-line-filter-bar";
+import { type TransitLineId } from "@/components/ui/transit-line-meta";
 import { cn } from "@/lib/utils";
 
-type FilterValue = "semua" | TransitLineId;
+type FilterValue = TransitLineFilterValue;
+
+const FAQ_CTA_COLOR_CLASS: Record<TransitLineId, string> = {
+  ops: "text-line-ops-fg",
+  academic: "text-line-academic-fg",
+  docs: "text-line-docs-fg",
+  gov: "text-line-gov-fg",
+};
 
 export function FaqInteraktif({
   showTechnicalRef = false,
@@ -19,78 +32,60 @@ export function FaqInteraktif({
   showTechnicalRef?: boolean;
 }) {
   const [filter, setFilter] = useState<FilterValue>("semua");
+  const [query, setQuery] = useState("");
+  const qNorm = query.trim().toLowerCase();
 
-  const visibleFaqs =
-    filter === "semua"
-      ? BANTUAN_FAQ
-      : BANTUAN_FAQ.filter((item) => item.line === filter);
+  const visibleFaqs = BANTUAN_FAQ.filter((item) => {
+    if (filter !== "semua" && item.line !== filter) return false;
+    if (!qNorm) return true;
+    return (
+      item.q.toLowerCase().includes(qNorm) ||
+      item.a.toLowerCase().includes(qNorm) ||
+      item.kode.toLowerCase().includes(qNorm)
+    );
+  });
+
+  const lineCounts: Record<TransitLineId, number> = {
+    ops: BANTUAN_FAQ.filter((item) => item.line === "ops").length,
+    academic: BANTUAN_FAQ.filter((item) => item.line === "academic").length,
+    docs: BANTUAN_FAQ.filter((item) => item.line === "docs").length,
+    gov: BANTUAN_FAQ.filter((item) => item.line === "gov").length,
+  };
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Real interactive Transit Line filter bar */}
-      <div
-        role="group"
-        aria-label="Saring FAQ berdasarkan jalur layanan"
-        className="flex flex-wrap items-center gap-2"
-      >
-        <button
-          type="button"
-          aria-pressed={filter === "semua"}
-          onClick={() => setFilter("semua")}
-          className={cn(
-            "inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-            filter === "semua"
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-border-control bg-card text-foreground hover:bg-overlay-hover"
-          )}
-        >
-          <span>
-            Semua{" "}
-            <span className="font-mono text-[11px]">
-              ({BANTUAN_FAQ.length})
-            </span>
-          </span>
-        </button>
-
-        {TRANSIT_LINE_ORDER.map((line) => {
-          const active = filter === line.id;
-          const count = BANTUAN_FAQ.filter((item) => item.line === line.id).length;
-          return (
-            <button
-              key={line.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setFilter(line.id)}
-              className={cn(
-                "inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                active
-                  ? `${line.pillClass} ${line.ringClass} border-2`
-                  : "border-border-control bg-card text-foreground hover:bg-overlay-hover"
-              )}
-            >
-              <span
-                aria-hidden="true"
-                className={cn("h-2 w-2 rounded-full", line.dotClass)}
-              />
-              <span className="font-mono">{line.code}</span>
-              <span>
-                {line.label}{" "}
-                <span className="font-mono text-[11px]">({count})</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
+    <div className="flex flex-col gap-3 sm:gap-4">
+      <TransitLineFilterBar
+        value={filter}
+        onChange={setFilter}
+        counts={lineCounts}
+        totalCount={BANTUAN_FAQ.length}
+        groupLabel="Saring FAQ berdasarkan jalur layanan"
+        query={query}
+        onQueryChange={setQuery}
+        searchPlaceholder="Cari topik FAQ..."
+        searchAriaLabel="Cari pertanyaan bantuan"
+        showProportionBar
+        proportionUnit="topik"
+        compact
+        searchFirst
+      />
 
       <p className="sr-only" aria-live="polite">
         Menampilkan {visibleFaqs.length} dari {BANTUAN_FAQ.length} pertanyaan bantuan.
       </p>
 
       {/* Symmetrical 3x2 grid (6 total items when unfiltered) */}
-      <ul className="grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2">
+      {visibleFaqs.length === 0 ? (
+        <StationEmptyState
+          icon={<Search className="size-5" />}
+          title="Topik bantuan tidak ditemukan."
+          description="Coba kata kunci lain atau pilih filter Semua untuk menampilkan seluruh FAQ."
+        />
+      ) : (
+        <ul className="grid list-none grid-cols-1 gap-3 p-0 sm:gap-4 md:grid-cols-2">
         {visibleFaqs.map((item) => (
           <li key={item.q} className="list-none">
-            <article className="flex h-full flex-col rounded-[var(--radius-container)] border border-border bg-card p-6 shadow-warm">
+            <article className="flex h-full flex-col rounded-[var(--radius-container)] border border-border bg-card p-4 shadow-warm sm:p-6">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <StationNode line={item.line} />
@@ -118,10 +113,26 @@ export function FaqInteraktif({
                   </>
                 ) : null}
               </p>
+
+              {showTechnicalRef && item.stationHref && item.stationCta ? (
+                <div className="mt-auto border-t border-border/70 pt-3">
+                  <Link
+                    href={item.stationHref}
+                    className={cn(
+                      "inline-flex items-center gap-1 font-mono text-xs font-semibold transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      FAQ_CTA_COLOR_CLASS[item.line]
+                    )}
+                  >
+                    <span>{item.stationCta}</span>
+                    <ArrowRight className="size-3.5 shrink-0" aria-hidden="true" />
+                  </Link>
+                </div>
+              ) : null}
             </article>
           </li>
         ))}
-      </ul>
+        </ul>
+      )}
     </div>
   );
 }

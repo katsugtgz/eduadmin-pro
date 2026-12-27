@@ -1,25 +1,16 @@
 import Link from "next/link";
+import { ArrowRight, Layers, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { StationEmptyState } from "@/components/ui/data-table";
+import { StationNode } from "@/components/ui/transit-line";
 import type { KomponenNilai } from "@/db/schema";
+import { cn } from "@/lib/utils";
 
 import type { ServerAksi } from "./form-komponen-nilai";
 
 /**
  * Read-only or manageable list of Komponen Nilai for one Beban Mengajar.
- *
- * Each row is a `<Link>` that drills into the component's Penilaian list by
- * adding `komponenId` to the query (clearing any deeper `penilaianId`). When
- * `bolehTulis` is true (guru / admin / dev) each row also renders its own
- * server form posting to `hapusKomponenNilaiAction` (destructive); the action
- * re-checks `penilaian:ubah` + ownership (AC#4) server-side.
- *
- * `selectedId` marks the row matching the active `komponenId` searchParam with
- * `aria-current="true"` so the drill-down position is announced.
- *
- * NOTE: `KomponenNilai.bobot` is a drizzle `numeric()` column (string on read).
- * It is shown verbatim (e.g. "30"); the Nilai Akhir derivation converts it via
- * `Number(...)`.
  */
 export function DaftarKomponenNilai({
   komponen,
@@ -36,43 +27,62 @@ export function DaftarKomponenNilai({
 }) {
   if (komponen.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-accent/30 bg-accent/[0.03] p-6 text-center text-sm text-muted-foreground">
-        Belum ada Komponen Nilai.
-      </p>
+      <StationEmptyState
+        icon={<Layers className="size-5" />}
+        title="Belum ada Komponen Nilai."
+        description="Tambahkan struktur bobot seperti UTS, UAS, atau Tugas untuk mulai menilai."
+      />
     );
   }
 
   return (
-    <ul className="flex flex-col gap-2">
-      {komponen.map((k) => {
-        const selected = k.id === selectedId;
-        return (
-          <li
-            key={k.id}
-            aria-current={selected ? "true" : undefined}
-            className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-warm transition-colors hover:border-accent/40 hover:shadow-warm-lg aria-[current=true]:border-accent/50 aria-[current=true]:ring-2 aria-[current=true]:ring-accent/40 t-lift"
-          >
-            <Link
-              href={`/dashboard/penilaian?bebanId=${encodeURIComponent(bebanId)}&komponenId=${encodeURIComponent(k.id)}`}
-              className="flex flex-col gap-0.5 hover:text-accent"
+    <div className="overflow-hidden rounded-[var(--radius-container)] border border-border bg-card shadow-warm">
+      <ul className="divide-y divide-border">
+        {komponen.map((k) => {
+          const selected = k.id === selectedId;
+          return (
+            <li
+              key={k.id}
+              aria-current={selected ? "true" : undefined}
+              className={cn(
+                "flex flex-wrap items-center justify-between gap-3 px-5 py-4 transition-colors",
+                selected
+                  ? "bg-line-docs-muted/45"
+                  : "hover:bg-overlay-hover"
+              )}
             >
-              <span className="text-sm font-semibold">{k.nama}</span>
-              <span className="eyebrow text-muted-foreground">
-                Bobot: {k.bobot}
-              </span>
-            </Link>
+              <Link
+                href={`/dashboard/penilaian?bebanId=${encodeURIComponent(bebanId)}&komponenId=${encodeURIComponent(k.id)}`}
+                className="group flex min-w-0 flex-1 items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-[var(--radius-inner)]"
+              >
+                <StationNode line="docs" size="sm" interchange={selected} />
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="font-display text-sm font-bold text-foreground group-hover:text-accent sm:text-base">
+                    {k.nama}
+                  </span>
+                  <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                    Bobot: {k.bobot}
+                  </span>
+                </span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="ml-1 size-4 shrink-0 text-muted-foreground opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100"
+                />
+              </Link>
 
-            {bolehTulis && (
-              <form action={hapusAction}>
-                <input type="hidden" name="id" value={k.id} />
-                <Button type="submit" variant="destructive" size="sm">
-                  Hapus
-                </Button>
-              </form>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+              {bolehTulis && (
+                <form action={hapusAction}>
+                  <input type="hidden" name="id" value={k.id} />
+                  <Button type="submit" variant="destructive" size="sm">
+                    <Trash2 className="size-4" aria-hidden="true" />
+                    Hapus
+                  </Button>
+                </form>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

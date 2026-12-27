@@ -162,8 +162,10 @@ export async function catatAbsensiAction(formData: FormData): Promise<void> {
     // guru must own the rombel via beban_mengajar / wali_kelas).
     // react-doctor-disable-next-line async-parallel: catatAbsensi depends on ownership gate; audit depends on row.id, react-doctor/async-parallel
     await assertPemilikRombongan(tx, akses, async () => rombonganBelajarId);
-    const { tahunAjaranId, semester } = await resolvePeriodAktif(tx);
-    const penempatan = await listPenempatanByPesertaDidik(tx, pesertaDidikId);
+    const [{ tahunAjaranId, semester }, penempatan] = await Promise.all([
+      resolvePeriodAktif(tx),
+      listPenempatanByPesertaDidik(tx, pesertaDidikId),
+    ]);
     const terdaftar = penempatan.some(
       (p) =>
         p.rombonganBelajarId === rombonganBelajarId &&

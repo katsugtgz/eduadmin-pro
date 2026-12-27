@@ -1,15 +1,18 @@
-import { CalendarDays } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { PageReveal } from "@/components/motion";
-import { getDb, withTenant } from "@/db/client";
-import { getSemesterAktif, listTahunAjaran } from "@/db/queries/tahun-ajaran";
-import { getAksesSaya } from "@/lib/auth/akses-saya";
-
+import { PembatasanAkses } from "@/components/pembatasan-akses";
+import { PilihSatuanPendidikan } from "@/components/pilih-satuan-pendidikan";
 import { DaftarTahunAjaran } from "@/components/tahun-ajaran/daftar-tahun-ajaran";
 import { FormTahunAjaranBaru } from "@/components/tahun-ajaran/form-tahun-ajaran-baru";
 import { KontrolSemester } from "@/components/tahun-ajaran/kontrol-semester";
-import { PembatasanAkses } from "@/components/pembatasan-akses";
-import { PilihSatuanPendidikan } from "@/components/pilih-satuan-pendidikan";
+import { Button } from "@/components/ui/button";
+import { StationPageHeader } from "@/components/ui/station-header";
+import { LineHeader } from "@/components/ui/transit-line";
+import { LABEL_PERAN, STASIUN_KODE } from "@/components/ui/transit-line-meta";
+import { getDb, withTenant } from "@/db/client";
+import { getSemesterAktif, listTahunAjaran } from "@/db/queries/tahun-ajaran";
+import { getAksesSaya } from "@/lib/auth/akses-saya";
 
 import {
   aktifkanTahunAjaranAction,
@@ -22,18 +25,6 @@ export const dynamic = "force-dynamic";
 /**
  * Manajemen Tahun Ajaran — server-rendered management surface for the active
  * Satuan Pendidikan.
- *
- * Visibility (defense-in-depth UI; NOT authorization — the T8 actions are the
- * authoritative gate, identity doc §12):
- *   - `denied` / `choose` → mirror the dashboard resolution (Pembatasan / Pilih).
- *   - `!boleh("tahun_ajaran:baca")` (guru / wali_kelas) → PembatasanAkses, and
- *     NO tenant data is loaded (no leak).
- *   - `boleh("tahun_ajaran:baca")` but `!boleh("tahun_ajaran:kelola")`
- *     (kepala_sekolah) → read-only list, no management forms.
- *   - `boleh("tahun_ajaran:kelola")` (admin / dev) → full management forms.
- *
- * Tenant scope is derived ONLY from `akses.membership.orgId` (the live WorkOS
- * Keanggotaan) — never from formData (§13).
  */
 export default async function Page() {
   const akses = await getAksesSaya();
@@ -47,8 +38,6 @@ export default async function Page() {
     );
   }
 
-  // akses.status === "active"
-  // Page-level visibility gate: those without `tahun_ajaran:baca` see nothing.
   if (!akses.boleh("tahun_ajaran:baca").diizinkan) {
     return <PembatasanAkses alasan="izin_terbatas" />;
   }
@@ -68,59 +57,69 @@ export default async function Page() {
     }
   );
 
+  const labelPeran =
+    LABEL_PERAN[akses.membership.roleSlug] ?? akses.membership.roleSlug;
+  const taAktif = tahunAjaran.find((t) => t.aktif);
+
   return (
-    <div className="flex flex-col gap-10 md:gap-12">
-      <PageReveal
-        as="header"
-        className="relative isolate overflow-hidden rounded-2xl border border-border/60 bg-card"
-      >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute right-4 top-2 select-none font-display text-[10rem] leading-none tracking-tighter text-foreground/[0.03] sm:text-[13rem] md:right-8 md:text-[16rem]"
-        >
-          03
-        </span>
-        <div className="relative px-5 py-8 sm:px-8 sm:py-10 md:px-10">
-          <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
-            <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-            Kalender Akademik
-          </p>
-          <h1 className="mt-4 font-display text-3xl tracking-tight text-foreground sm:text-4xl md:text-5xl">
-            Tahun Ajaran
-          </h1>
-          <p className="mt-3 max-w-2xl text-pretty text-sm text-muted-foreground sm:text-base md:text-lg">
-            Satuan Pendidikan Aktif: {akses.membership.orgName} · Peran Anda:{" "}
-            {akses.membership.roleSlug}
-            {bolehKelola ? "" : " (hanya baca)"}
-          </p>
-        </div>
-      </PageReveal>
+    <div className="flex flex-col gap-3.5 md:gap-5">
+      <StationPageHeader
+        line="academic"
+        code={STASIUN_KODE.tahunAjaran}
+        stationLabel="Tahun Ajaran"
+        title="Tahun Ajaran"
+        description={`Kalender akademik dan penentuan semester aktif pada ${akses.membership.orgName}${bolehKelola ? "." : " (hanya baca)."}`}
+        actions={
+          bolehKelola && tahunAjaran.length > 5 ? (
+            <Button asChild size="sm">
+              <a href="#kelola-periode">
+                <Plus className="size-4" aria-hidden="true" />
+                Tambah Tahun Ajaran
+              </a>
+            </Button>
+          ) : undefined
+        }
+        badges={
+          <>
+            <span className="inline-flex items-center rounded-full border border-border bg-background px-3 py-1 font-mono text-xs text-foreground">
+              {taAktif
+                ? `TA ${taAktif.nama} · ${semester === "genap" ? "Genap" : "Ganjil"}`
+                : `Belum ada TA aktif · ${semester === "genap" ? "Genap" : "Ganjil"}`}
+            </span>
+            <span className="sr-only">Peran: {labelPeran}</span>
+          </>
+        }
+      />
 
-      {bolehKelola && (
-        <PageReveal className="flex flex-col gap-4 lg:flex-row lg:flex-wrap">
-          <FormTahunAjaranBaru action={simpanTahunAjaranBaruAction} />
-          <KontrolSemester
-            action={ubahSemesterAktifAction}
-            semesterAktif={semester}
-          />
-        </PageReveal>
-      )}
-
-      <PageReveal className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <p className="eyebrow-accent">
-            01 — Riwayat
-          </p>
-          <h2 className="font-display text-2xl tracking-tight text-foreground sm:text-3xl">
-            Daftar Tahun Ajaran
-          </h2>
-        </div>
+      <PageReveal delay={2} className="flex flex-col gap-3">
+        <LineHeader
+          line="academic"
+          title="Daftar Tahun Ajaran"
+          count={`${tahunAjaran.length} tahun`}
+        />
         <DaftarTahunAjaran
           tahunAjaran={tahunAjaran}
           bolehKelola={bolehKelola}
           action={aktifkanTahunAjaranAction}
         />
       </PageReveal>
+
+      {bolehKelola && (
+        <PageReveal id="kelola-periode" delay={3} className="flex flex-col gap-3">
+          <LineHeader
+            line="academic"
+            title="Kelola Periode Akademik"
+            count="Formulir"
+          />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <FormTahunAjaranBaru action={simpanTahunAjaranBaruAction} />
+            <KontrolSemester
+              action={ubahSemesterAktifAction}
+              semesterAktif={semester}
+            />
+          </div>
+        </PageReveal>
+      )}
     </div>
   );
 }

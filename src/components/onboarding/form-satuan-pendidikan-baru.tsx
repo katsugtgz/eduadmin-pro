@@ -1,18 +1,17 @@
 "use client";
 
+import { Building2 } from "lucide-react";
 import { useActionState } from "react";
 
 import { buatSatuanPendidikanBaruAction } from "@/app/onboarding/actions";
 import { Button } from "@/components/ui/button";
-import { inputVariants } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 /**
  * Jenjang options spanning the full Indonesian schooling ladder, including
- * Madrasah equivalents (MI = SD, MTs = SMP, MA = SMA/SMK). Rendered as a
- * native `<select>` because a dedicated Select
- * primitive is deferred; raw selects reuse `inputVariants()` for consistent
- * field chrome.
+ * Madrasah equivalents (MI = SD, MTs = SMP, MA = SMA/SMK).
  */
 const JENJANG_OPTIONS = [
   { value: "SD", label: "SD" },
@@ -25,27 +24,22 @@ const JENJANG_OPTIONS = [
 ] as const;
 
 /**
- * Form Onboarding Satuan Pendidikan — the self-service creation surface
- * (identity doc §14). Posts to {@linkcode buatSatuanPendidikanBaruAction};
- * on success the action redirects to `/dashboard` so this component only ever
- * renders an inline error on failure. The pending state disables the submit
- * control so a double-submit cannot provision two orgs.
+ * Form Onboarding Satuan Pendidikan — self-service school provisioning surface.
+ * Uses 16px accessible Input/Select/Textarea primitives.
  */
 export function FormSatuanPendidikanBaru() {
   const [state, formAction, pending] = useActionState(
     buatSatuanPendidikanBaruAction,
-    null,
+    null
   );
-
-  const fieldChrome = cn(inputVariants(), "w-full transition-colors");
 
   return (
     <form action={formAction} className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="onboarding-nama" className="text-sm font-medium">
+        <label htmlFor="onboarding-nama" className="text-sm font-medium text-foreground">
           Nama Satuan Pendidikan
         </label>
-        <input
+        <Input
           id="onboarding-nama"
           name="nama"
           type="text"
@@ -54,24 +48,22 @@ export function FormSatuanPendidikanBaru() {
           autoComplete="organization"
           disabled={pending}
           placeholder="cth. SMP Negeri 1 Nusantara"
-          className={fieldChrome}
         />
         <p className="text-xs text-muted-foreground">
-          Nama resmi sekolah/madrasah Anda.
+          Nama resmi sekolah atau madrasah Anda (minimal 3 karakter).
         </p>
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="onboarding-jenjang" className="text-sm font-medium">
+        <label htmlFor="onboarding-jenjang" className="text-sm font-medium text-foreground">
           Jenjang
         </label>
-        <select
+        <Select
           id="onboarding-jenjang"
           name="jenjang"
           required
           defaultValue=""
           disabled={pending}
-          className={fieldChrome}
         >
           <option value="" disabled>
             Pilih Jenjang
@@ -81,33 +73,33 @@ export function FormSatuanPendidikanBaru() {
               {j.label}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="onboarding-alamat" className="text-sm font-medium">
+        <label htmlFor="onboarding-alamat" className="text-sm font-medium text-foreground">
           Alamat
         </label>
-        <textarea
+        <Textarea
           id="onboarding-alamat"
           name="alamat"
           rows={3}
           disabled={pending}
           autoComplete="street-address"
           placeholder="Jl. Pendidikan No. 1, Kota, Provinsi"
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm ring-offset-background transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
-        <p className="text-xs text-muted-foreground">Opsional.</p>
+        <p className="text-xs text-muted-foreground">Opsional — dapat dilengkapi nanti di Profil Sekolah.</p>
       </div>
 
-      <Button type="submit" disabled={pending} className="w-full sm:w-fit">
+      <Button type="submit" size="lg" disabled={pending} className="w-full sm:w-fit">
+        <Building2 aria-hidden="true" />
         {pending ? "Membuat Satuan Pendidikan…" : "Buat Satuan Pendidikan"}
       </Button>
 
       {state && !state.ok ? (
         <p
           role="alert"
-          className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+          className="rounded-[var(--radius-element)] border border-destructive/30 bg-destructive-muted p-3.5 text-sm text-on-destructive-muted"
         >
           {state.error}
         </p>

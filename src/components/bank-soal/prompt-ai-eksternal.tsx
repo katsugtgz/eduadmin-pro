@@ -3,6 +3,8 @@
 import { useMemo, useReducer } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import type { JenisButirSoal } from "@/db/queries/bank-soal";
 import { LABEL_JENIS_BUTIR, PILIHAN_JENIS_BUTIR } from "./jenis-butir";
 
@@ -71,9 +73,9 @@ Aturan:
   }, [mataPelajaran, state, tingkat]);
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-warm">
+    <div className="flex flex-col gap-4 rounded-[var(--radius-container)] border border-border bg-card p-5 text-card-foreground shadow-warm">
       <div className="flex flex-col gap-1">
-        <h3 className="font-display text-xl tracking-tight text-foreground">
+        <h3 className="font-display text-lg tracking-tight text-foreground">
           Generator Prompt
         </h3>
         <p className="text-xs text-muted-foreground">
@@ -82,33 +84,31 @@ Aturan:
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="flex flex-col gap-1">
-          <label htmlFor="ai-mapel" className="text-sm font-medium">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="ai-mapel" className="text-sm font-medium text-foreground">
             Mata Pelajaran
           </label>
-          <select
+          <Select
             id="ai-mapel"
             value={state.mapelId}
             onChange={(event) => dispatch({ mapelId: event.target.value })}
-            className="h-10 rounded-lg border border-input bg-background px-3 text-sm ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {mataPelajaran.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.nama}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor="ai-tingkat" className="text-sm font-medium">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="ai-tingkat" className="text-sm font-medium text-foreground">
             Tingkat
           </label>
-          <select
+          <Select
             id="ai-tingkat"
             value={state.tingkatId}
             onChange={(event) => dispatch({ tingkatId: event.target.value })}
-            className="h-10 rounded-lg border border-input bg-background px-3 text-sm ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <option value="">Tanpa Tingkat</option>
             {tingkat.map((item) => (
@@ -116,46 +116,54 @@ Aturan:
                 {item.nama}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor="ai-jenis" className="text-sm font-medium">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="ai-jenis" className="text-sm font-medium text-foreground">
             Jenis
           </label>
-          <select
+          <Select
             id="ai-jenis"
             value={state.jenis}
             onChange={(event) =>
               dispatch({ jenis: event.target.value as JenisButirSoal })
             }
-            className="h-10 rounded-lg border border-input bg-background px-3 text-sm ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {PILIHAN_JENIS_BUTIR.map(({ slug, label }) => (
               <option key={slug} value={slug}>
                 {label}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor="ai-jumlah" className="text-sm font-medium">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="ai-jumlah" className="text-sm font-medium text-foreground">
             Jumlah
           </label>
-          <input
+          <Input
             id="ai-jumlah"
             type="number"
             min={1}
             max={50}
             value={state.jumlah}
-            onChange={(event) => dispatch({ jumlah: Number(event.target.value) })}
-            className="h-10 rounded-lg border border-input bg-background px-3 text-sm ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onChange={(event) => {
+              const raw = event.target.value;
+              if (!raw) {
+                dispatch({ jumlah: 1 });
+                return;
+              }
+              const parsed = Number.parseInt(raw, 10);
+              if (Number.isFinite(parsed)) {
+                dispatch({ jumlah: Math.min(50, Math.max(1, parsed)) });
+              }
+            }}
           />
         </div>
       </div>
 
-      <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-xl border border-border bg-muted/40 p-4 font-mono text-xs leading-relaxed text-foreground">
+      <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-[var(--radius-inner)] border border-border bg-muted/40 p-4 font-mono text-xs leading-relaxed text-foreground">
         {prompt}
       </pre>
       <Button

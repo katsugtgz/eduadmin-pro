@@ -6,11 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { ItemSinkronisasi } from "@/lib/offline/types";
 
 /**
- * Mode Offline (#21) — conflict card (AC#4). A conflicting draft is shown with
- * a warning, the server-versi message, and a "Buang draft lokal" action. The
- * server row is NEVER overwritten by the conflict path; the user must discard
- * the local draft (and re-enter it against the now-current server data) to
- * clear the conflict.
+ * Mode Offline (#21) — conflict card (AC#4).
  */
 export function PeringatanKonflik({
   item,
@@ -27,20 +23,20 @@ export function PeringatanKonflik({
   return (
     <div
       role="alert"
-      className="t-lift flex flex-col gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4 shadow-warm hover:border-destructive/50 md:p-5"
+      className="flex flex-col gap-3 rounded-[var(--radius-container)] border border-destructive/30 bg-destructive-muted p-4 text-on-destructive-muted shadow-warm sm:p-5"
     >
       <div className="flex items-start gap-3">
         <span
           aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive"
+          className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-element)] border border-destructive/25 bg-card text-on-destructive-muted"
         >
-          <AlertTriangle className="h-5 w-5" />
+          <AlertTriangle className="size-5" />
         </span>
         <div className="flex flex-col gap-1">
-          <h3 className="font-display text-base tracking-tight text-destructive">
+          <h3 className="font-display text-base tracking-tight text-on-destructive-muted">
             Konflik Sinkronisasi
           </h3>
-          <p className="text-xs font-medium text-muted-foreground">{label}</p>
+          <p className="font-mono text-xs font-medium text-on-destructive-muted/85">{label}</p>
           <p className="text-sm text-foreground">
             {item.error ?? "Terjadi konflik — data server lebih baru."}
           </p>
@@ -51,13 +47,8 @@ export function PeringatanKonflik({
         </div>
       </div>
       <div className="flex justify-end">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onBuang}
-        >
-          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+        <Button type="button" variant="outline" size="sm" onClick={onBuang}>
+          <Trash2 className="size-3.5" aria-hidden="true" />
           Buang draft lokal
         </Button>
       </div>

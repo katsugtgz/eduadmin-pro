@@ -1,18 +1,17 @@
-import { Check, Sparkles } from "lucide-react";
+import { CalendarDays, Check } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { StationEmptyState } from "@/components/ui/data-table";
+import { StationNode } from "@/components/ui/transit-line";
 import type { TahunAjaran } from "@/db/schema";
+import { cn } from "@/lib/utils";
 
 import type { ServerAksi } from "./form-tahun-ajaran-baru";
 
 /**
- * Read-only or manageable list of Tahun Ajaran in the active Satuan Pendidikan.
- *
- * When `bolehKelola` is true each non-active row renders its own server form
- * posting to `aktifkanTahunAjaranAction` with the row id as a hidden field.
- * The active row shows "Sedang Aktif" (no button — at most one aktif per
- * tenant, schema partial unique index). When false (kepala_sekolah), no forms
- * render — the list is purely informational.
+ * Read-only or manageable Swiss Station list of Tahun Ajaran in the active
+ * Satuan Pendidikan.
  */
 export function DaftarTahunAjaran({
   tahunAjaran,
@@ -25,69 +24,68 @@ export function DaftarTahunAjaran({
 }) {
   if (tahunAjaran.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-border bg-muted/40 p-8 text-center text-sm text-muted-foreground">
-        Belum ada Tahun Ajaran.
-      </p>
+      <StationEmptyState
+        icon={<CalendarDays className="size-5" />}
+        title="Belum ada Tahun Ajaran."
+        description="Tambahkan tahun ajaran baru melalui formulir di atas untuk mulai menjadwalkan rombel dan penilaian."
+      />
     );
   }
 
-  return (
-    <ul className="flex flex-col gap-3">
-      {tahunAjaran.map((ta, idx) => {
-        const aktif = ta.aktif;
-        return (
-          <li
-            key={ta.id}
-            className={`group relative flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-2xl border bg-card p-5 shadow-warm transition-shadow hover:shadow-warm-lg ${
-              aktif
-                ? "border-accent ring-2 ring-accent/20"
-                : "border-border"
-            }`}
-          >
-            <div className="flex flex-wrap items-center gap-3 pl-2">
-              <span
-                aria-hidden="true"
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display text-sm ${
-                  aktif
-                    ? "bg-accent text-accent-foreground"
-                    : "bg-secondary text-secondary-foreground"
-                }`}
-              >
-                {aktif ? (
-                  <Check className="h-5 w-5" />
-                ) : (
-                  String(idx + 1).padStart(2, "0")
-                )}
-              </span>
-              <span className="text-base font-semibold text-foreground">
-                {ta.nama}
-              </span>
-              {aktif ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-medium text-accent">
-                  <Sparkles
-                    className="h-3 w-3"
-                    aria-hidden="true"
-                  />
-                  Aktif
-                </span>
-              ) : null}
-            </div>
+  const sorted = [...tahunAjaran].sort(
+    (a, b) => Number(b.aktif) - Number(a.aktif)
+  );
 
-            {aktif ? (
-              <span className="eyebrow text-muted-foreground">
-                Sedang Aktif
-              </span>
-            ) : bolehKelola ? (
-              <form action={action}>
-                <input type="hidden" name="id" value={ta.id} />
-                <Button type="submit" size="sm">
-                  Aktifkan
-                </Button>
-              </form>
-            ) : null}
-          </li>
-        );
-      })}
-    </ul>
+  return (
+    <div className="overflow-hidden rounded-[var(--radius-container)] border border-border bg-card shadow-warm">
+      <ul className="divide-y divide-border">
+        {sorted.map((ta, idx) => {
+          const aktif = ta.aktif;
+          return (
+            <li
+              key={ta.id}
+              className={cn(
+                "flex min-h-16 flex-wrap items-center justify-between gap-4 px-5 py-3.5 transition-colors sm:px-6",
+                aktif ? "bg-line-academic-muted/40" : "hover:bg-overlay-hover"
+              )}
+            >
+              <div className="flex flex-wrap items-center gap-3.5">
+                <span className="font-mono text-xs font-semibold text-muted-foreground tabular-nums">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <StationNode
+                  line="academic"
+                  size="md"
+                  interchange={aktif}
+                  className={aktif ? undefined : "border-muted-foreground/45"}
+                />
+                <span className="font-mono text-lg font-bold tracking-tight text-foreground tabular-nums">
+                  {ta.nama}
+                </span>
+                {aktif ? (
+                  <Badge variant="success-muted">
+                    <Check className="size-3" aria-hidden="true" />
+                    Sedang Aktif
+                  </Badge>
+                ) : null}
+              </div>
+
+              {aktif ? (
+                <span className="inline-flex h-9 items-center font-mono text-xs text-muted-foreground">
+                  Periode Berjalan
+                </span>
+              ) : bolehKelola ? (
+                <form action={action}>
+                  <input type="hidden" name="id" value={ta.id} />
+                  <Button type="submit" size="sm" variant="outline">
+                    Aktifkan
+                  </Button>
+                </form>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

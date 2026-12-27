@@ -2,13 +2,32 @@
 
 import { useAuth } from "@workos-inc/authkit-nextjs/components";
 import { LogIn, LogOut } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 import { signOutAction } from "@/app/auth/actions";
 import { useMasuk } from "@/components/akses/use-masuk";
 import { Button } from "@/components/ui/button";
 
+function NavAuthSignedIn({ email }: { email?: string | null }) {
+  return (
+    <form action={signOutAction} aria-label="Keluar dari sesi">
+      <Button
+        type="submit"
+        variant="outline"
+        size="default"
+        aria-label={`Keluar (${email})`}
+        className="min-h-11 border-border-emphasized px-3 text-xs font-medium focus-visible:ring-offset-card sm:h-9 sm:min-h-9 sm:px-4"
+      >
+        <LogOut aria-hidden="true" className="hidden sm:inline-block" />
+        Keluar
+      </Button>
+    </form>
+  );
+}
+
 export function NavAuth() {
   const { user, loading, refreshAuth } = useAuth();
+  const pathname = usePathname() ?? "";
   const masuk = useMasuk(refreshAuth);
 
   if (loading) {
@@ -23,25 +42,11 @@ export function NavAuth() {
   }
 
   if (user) {
-    return (
-      <div className="flex items-center gap-2.5">
-        <span className="hidden max-w-[12rem] truncate font-mono text-xs text-muted-foreground xl:inline">
-          {user.email}
-        </span>
-        <form action={signOutAction} aria-label="Keluar dari sesi">
-          <Button
-            type="submit"
-            variant="outline"
-            size="default"
-            aria-label={`Keluar (${user.email})`}
-            className="px-3 focus-visible:ring-offset-card sm:px-4"
-          >
-            <LogOut aria-hidden="true" className="hidden sm:inline-block" />
-            Keluar
-          </Button>
-        </form>
-      </div>
-    );
+    return <NavAuthSignedIn email={user.email} />;
+  }
+
+  if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
+    return null;
   }
 
   return (
@@ -49,7 +54,7 @@ export function NavAuth() {
       type="button"
       onClick={masuk}
       aria-label="Masuk ke EduAdmin Pro Premium"
-      className="px-3 focus-visible:ring-offset-card sm:px-4"
+      className="min-h-11 px-3 text-xs font-medium focus-visible:ring-offset-card sm:h-9 sm:min-h-9 sm:px-4"
     >
       <LogIn aria-hidden="true" className="hidden sm:inline-block" />
       Masuk

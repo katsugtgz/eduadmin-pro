@@ -1,10 +1,11 @@
+import { Route } from "lucide-react";
+
+import { StationEmptyState } from "@/components/ui/data-table";
+import { LineHeader, StationNode } from "@/components/ui/transit-line";
 import type { AlurTujuanPembelajaran } from "@/db/schema";
 
 /**
- * Level 5 (LEAF) of the Kurikulum drill-down (#9 / T6): alur tujuan
- * pembelajaran for the selected tujuan pembelajaran. Pure display — no drill
- * links (this is the deepest reference level). Ordered by `urutan`. Read-only.
- * GLOBAL data (ADR 0001).
+ * Level 5 (LEAF) of the Kurikulum drill-down: Alur Tujuan Pembelajaran.
  */
 export function DaftarAlurTujuanPembelajaran({
   items,
@@ -13,44 +14,43 @@ export function DaftarAlurTujuanPembelajaran({
 }) {
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <p className="eyebrow-accent">
-          06 — Alur
-        </p>
-        <h2 className="font-display text-2xl tracking-tight text-foreground sm:text-3xl">
-          Alur Tujuan Pembelajaran
-        </h2>
-      </div>
+      <LineHeader
+        line="academic"
+        title="Alur Tujuan Pembelajaran"
+        count={`${items.length} alur`}
+      />
       {items.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border bg-muted/40 p-8 text-center text-sm text-muted-foreground">
-          Belum ada Alur Tujuan Pembelajaran.
-        </p>
+        <StationEmptyState
+          icon={<Route className="size-5" />}
+          title="Belum ada Alur Tujuan Pembelajaran."
+          description="Pilih indikator lain di atas untuk melihat urutan materi."
+        />
       ) : (
-        <ul className="flex flex-col gap-3">
-          {items.map((a) => (
-            <li
-              key={a.id}
-              className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-5 shadow-warm"
-            >
-              <span className="flex items-start gap-3">
-                <span
-                  aria-hidden="true"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted font-display text-sm font-semibold text-muted-foreground"
-                >
-                  {a.urutan}
-                </span>
-                <span className="flex-1 pt-1 text-sm text-foreground sm:text-[15px]">
-                  {a.deskripsi}
-                </span>
-              </span>
-              {a.sumber ? (
-                <span className="pl-12 font-mono text-xs text-muted-foreground">
-                  Sumber: {a.sumber}
-                </span>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-hidden rounded-[var(--radius-container)] border border-border bg-card shadow-warm">
+          <ol className="divide-y divide-border">
+            {items.map((a) => (
+              <li key={a.id} className="flex flex-col gap-2 p-5">
+                <div className="flex items-start gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-inner)] border border-border bg-muted font-mono text-xs font-bold text-foreground tabular-nums"
+                  >
+                    {a.urutan}
+                  </span>
+                  <StationNode line="academic" size="sm" className="mt-2 shrink-0" />
+                  <span className="flex-1 text-sm leading-relaxed text-foreground">
+                    {a.deskripsi}
+                  </span>
+                </div>
+                {a.sumber ? (
+                  <span className="pl-11 font-mono text-xs text-muted-foreground">
+                    Sumber: {a.sumber}
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
     </section>
   );

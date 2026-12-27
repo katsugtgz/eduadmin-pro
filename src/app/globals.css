@@ -44,7 +44,7 @@
   --secondary-foreground: oklch(0.19 0.008 255);
 
   --muted: oklch(0.94 0.004 95);
-  --muted-foreground: oklch(0.41 0.01 255);
+  --muted-foreground: oklch(0.38 0.01 255);
 
   /* Accent — AstryX Signal Cobalt */
   --accent: oklch(0.5 0.19 258);
@@ -64,14 +64,15 @@
 
   --success: #15803d;
   --success-foreground: #ffffff;
+  --success-text: #0f5c2c;
   --success-muted: #e6f6ec;
   --on-success-muted: #0f5c2c;
 
   --warning: #eab308;
   --warning-foreground: #141619;
-  --warning-text: #854d0e;
-  --warning-muted: #fef7db;
-  --on-warning-muted: #6e4f00;
+  --warning-text: #613100;
+  --warning-muted: #fef3c7;
+  --on-warning-muted: #3b2300;
 
   --destructive: #c9303a;
   --destructive-foreground: #ffffff;
@@ -79,10 +80,10 @@
   --on-destructive-muted: #8a1620;
 
   /* Lines & control boundaries (>= 3:1 control border contrast) */
-  --border: oklch(0.18 0.008 250 / 12%);
-  --border-emphasized: oklch(0.18 0.008 250 / 22%);
-  --input: oklch(0.52 0.01 255);
-  --border-control: oklch(0.52 0.01 255);
+  --border: oklch(0.18 0.008 250 / 16%);
+  --border-emphasized: oklch(0.18 0.008 250 / 28%);
+  --input: oklch(0.62 0.008 255);
+  --border-control: oklch(0.62 0.008 255);
   --ring: oklch(0.5 0.19 258);
 
   /* 4 Canonical Transit Line Families (all solid + muted >= 4.5:1 AA/AAA) */
@@ -164,16 +165,16 @@
   --popover: oklch(0.25 0.008 260);
   --popover-foreground: oklch(0.965 0.004 255);
 
-  --primary: oklch(0.965 0.004 255);
+  --primary: oklch(0.925 0.004 255);
   --primary-foreground: oklch(0.145 0.007 260);
 
   --secondary: oklch(0.275 0.009 260);
   --secondary-foreground: oklch(0.965 0.004 255);
 
   --muted: oklch(0.26 0.008 260);
-  --muted-foreground: oklch(0.76 0.01 255);
+  --muted-foreground: oklch(0.83 0.01 255);
 
-  --accent: oklch(0.71 0.14 255);
+  --accent: oklch(0.78 0.13 252);
   --accent-foreground: oklch(0.14 0.015 260);
   --accent-muted: oklch(0.32 0.08 255 / 0.45);
   --on-accent-muted: oklch(0.88 0.09 255);
@@ -188,8 +189,9 @@
 
   --success: #46c478;
   --success-foreground: #091a10;
+  --success-text: #7ee2a8;
   --success-muted: oklch(0.38 0.1 152 / 0.36);
-  --on-success-muted: #98ebc0;
+  --on-success-muted: #b2f5d0;
 
   --warning: #f2c00b;
   --warning-foreground: #141619;
@@ -202,10 +204,10 @@
   --destructive-muted: oklch(0.38 0.13 24 / 0.38);
   --on-destructive-muted: #ffb4ae;
 
-  --border: oklch(1 0 0 / 12%);
+  --border: oklch(1 0 0 / 16%);
   --border-emphasized: oklch(1 0 0 / 24%);
-  --input: oklch(1 0 0 / 38%);
-  --border-control: oklch(1 0 0 / 38%);
+  --input: oklch(1 0 0 / 40%);
+  --border-control: oklch(1 0 0 / 40%);
   --ring: oklch(0.71 0.14 255);
 
   /* Dark mode Transit Lines — high contrast & calm chroma */
@@ -230,7 +232,7 @@
   --line-gov: #be95ff;
   --line-gov-on-solid: #190b29;
   --line-gov-muted: oklch(0.36 0.11 298 / 0.36);
-  --line-gov-fg: #e2ceff;
+  --line-gov-fg: #ebd9ff;
   --line-gov-border: oklch(0.64 0.13 298 / 0.48);
 
   --transit-transfer-rail: oklch(0.65 0.01 255);
@@ -292,6 +294,7 @@
   --color-on-destructive-muted: var(--on-destructive-muted);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-success-text: var(--success-text);
   --color-success-muted: var(--success-muted);
   --color-on-success-muted: var(--on-success-muted);
   --color-warning: var(--warning);
@@ -353,6 +356,11 @@
 }
 
 @layer base {
+  html {
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
   * {
     @apply border-border outline-ring/50;
   }
@@ -362,6 +370,7 @@
     --font-display: var(--font-sans);
     font-feature-settings: "cv01", "cv11";
     font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
     background-image:
       linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
       linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
@@ -372,6 +381,29 @@
   h2,
   h3 {
     letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .font-mono {
+    font-feature-settings: "zero", "tnum";
+  }
+
+  select {
+    color: var(--foreground);
+  }
+
+  select:has(option[value=""]:checked),
+  select[data-placeholder="true"] {
+    color: color-mix(in oklch, var(--muted-foreground) 76%, var(--card));
+  }
+  .dark select:has(option[value=""]:checked),
+  .dark select[data-placeholder="true"] {
+    color: color-mix(in oklch, var(--muted-foreground) 88%, var(--background));
+  }
+
+  select option {
+    color: var(--foreground);
+    background-color: var(--card);
   }
 
   ::selection {
@@ -420,11 +452,18 @@
 @utility progress-warm {
   appearance: none;
   -webkit-appearance: none;
-  height: 0.5rem;
+  height: 0.625rem;
   width: 100%;
   border-radius: 9999px;
   overflow: hidden;
   background: var(--muted);
+  border: 0;
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--border) 80%, transparent);
+
+  .dark & {
+    background: rgb(255 255 255 / 0.13);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.24);
+  }
 
   &::-webkit-progress-bar {
     background: transparent;
@@ -432,16 +471,31 @@
   }
 
   &::-webkit-progress-value {
-    background-image: var(--gradient-warm);
+    background-color: var(--progress-fill, var(--line-academic));
     border-radius: 9999px;
     transition: width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
+  &:not([value="0"])::-webkit-progress-value {
+    min-width: 0.5rem;
+  }
+
   &::-moz-progress-bar {
-    background-image: var(--gradient-warm);
+    background-color: var(--progress-fill, var(--line-academic));
     border-radius: 9999px;
     transition: width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
+}
+
+.select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23525b66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem 1rem;
+}
+
+.dark .select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a8b3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 @utility shadow-warm {
@@ -600,10 +654,10 @@
     transform var(--lift-dur) var(--lift-ease),
     box-shadow var(--lift-dur) var(--lift-ease),
     border-color var(--lift-dur) var(--lift-ease);
-  will-change: transform;
 }
 .t-lift:hover,
 .t-lift:focus-visible {
+  will-change: transform;
   transform: translateY(var(--lift-distance));
 }
 @media (hover: none) {
@@ -612,32 +666,56 @@
   }
 }
 
-.t-rise {
-  opacity: 0;
-  transform: translateY(6px);
-  transition:
-    opacity 320ms var(--stagger-ease),
-    transform 320ms var(--stagger-ease);
-  will-change: transform, opacity;
+@keyframes t-rise-in {
+  from {
+    opacity: 0.96;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-.t-rise.is-shown {
+
+.t-rise {
   opacity: 1;
   transform: translateY(0);
 }
-.t-rise--2 {
-  transition-delay: 50ms;
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .t-rise {
+    animation: t-rise-in 260ms var(--stagger-ease) both;
+  }
+  .t-rise--2 {
+    animation-delay: 40ms;
+  }
+  .t-rise--3 {
+    animation-delay: 80ms;
+  }
+  .t-rise--4 {
+    animation-delay: 120ms;
+  }
+  .t-rise--5 {
+    animation-delay: 160ms;
+  }
+  .t-rise--6 {
+    animation-delay: 200ms;
+  }
 }
-.t-rise--3 {
-  transition-delay: 100ms;
-}
-.t-rise--4 {
-  transition-delay: 150ms;
-}
-.t-rise--5 {
-  transition-delay: 200ms;
-}
-.t-rise--6 {
-  transition-delay: 250ms;
+
+@media (max-width: 767px) {
+  .t-rise--3,
+  .t-rise--4,
+  .t-rise--5,
+  .t-rise--6,
+  main > * > :nth-child(n + 3) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 280px;
+  }
+  tbody > tr:nth-child(n + 3) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 136px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -653,6 +731,21 @@
   .t-rise {
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .corridor-mask-right {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+  }
+  .corridor-mask-left {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 10px);
+    mask-image: linear-gradient(to right, transparent, #000 10px);
+  }
+  .corridor-mask-both {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 20px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 20px), transparent);
   }
 }
 

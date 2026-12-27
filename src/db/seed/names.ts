@@ -79,10 +79,10 @@ export function namaAcak(
   return { nama: `${depan} ${belakang}`, jk: jenisKelamin };
 }
 
-/** NISN 10 digit unik deterministik dari seed global. */
+/** NISN 8 digit unik deterministik sesuai batas validasi aplikasi. */
 export function nisnAcak(rng: Rng): string {
   let s = "";
-  for (let i = 0; i < 10; i++) s += String(intBetween(rng, 0, 9));
+  for (let i = 0; i < 8; i++) s += String(intBetween(rng, 0, 9));
   return s;
 }
 

@@ -1,17 +1,18 @@
-import { Link2, ShieldCheck } from "lucide-react";
+import { Link2, ShieldAlert, ShieldCheck, Users } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CardHover } from "@/components/motion";
+import { StationEmptyState, StationPanel } from "@/components/ui/data-table";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { StationNode } from "@/components/ui/transit-line";
+import { LABEL_PERAN } from "@/components/ui/transit-line-meta";
 import type { PenggunaDenganPtk } from "@/db/queries/akses";
 import type { Ptk } from "@/db/schema";
 import type { IzinSlug } from "@/lib/auth/types";
 
 import type { ServerAksi } from "./form-ptk-baru";
 
-/**
- * The closed IzinSlug vocabulary (single source of truth for the checkbox
- * matrix). Matches the list in `actions.ts`.
- */
 const DAFTAR_IZIN: readonly IzinSlug[] = [
   "ptk:baca",
   "ptk:buat",
@@ -70,121 +71,63 @@ const DAFTAR_IZIN: readonly IzinSlug[] = [
   "offline:baca",
 ];
 
-/** Bahasa label for an IzinSlug. */
-function labelIzin(slug: IzinSlug): string {
-  switch (slug) {
-    case "ptk:baca":
-      return "Baca PTK";
-    case "ptk:buat":
-      return "Buat PTK";
-    case "ptk:hapus":
-      return "Hapus PTK";
-    case "akses:baca":
-      return "Baca Akses";
-    case "akses:kelola":
-      return "Kelola Akses";
-    case "peserta_didik:baca":
-      return "Baca Peserta Didik";
-    case "peserta_didik:buat":
-      return "Buat Peserta Didik";
-    case "peserta_didik:ubah":
-      return "Ubah Peserta Didik";
-    case "tahun_ajaran:baca":
-      return "Baca Tahun Ajaran";
-    case "tahun_ajaran:kelola":
-      return "Kelola Tahun Ajaran";
-    case "rombongan_belajar:baca":
-      return "Baca Rombongan Belajar";
-    case "rombongan_belajar:buat":
-      return "Buat Rombongan Belajar";
-    case "rombongan_belajar:ubah":
-      return "Ubah Rombongan Belajar";
-    case "rombongan_belajar:kelola_penempatan":
-      return "Kelola Penempatan Rombongan Belajar";
-    case "kurikulum:baca":
-      return "Baca Kurikulum";
-    case "beban_mengajar:baca":
-      return "Baca Beban Mengajar";
-    case "beban_mengajar:buat":
-      return "Buat Beban Mengajar";
-    case "beban_mengajar:ubah":
-      return "Ubah Beban Mengajar";
-    case "wali_kelas:baca":
-      return "Baca Wali Kelas";
-    case "wali_kelas:buat":
-      return "Buat Wali Kelas";
-    case "wali_kelas:ubah":
-      return "Ubah Wali Kelas";
-    case "penilaian:baca":
-      return "Baca Penilaian";
-    case "penilaian:buat":
-      return "Buat Penilaian";
-    case "penilaian:ubah":
-      return "Ubah Penilaian";
-    case "permintaan_ai:baca":
-      return "Baca Permintaan AI";
-    case "permintaan_ai:buat":
-      return "Buat Permintaan AI";
-    case "draf_ai:baca":
-      return "Baca Draf AI";
-    case "draf_ai:verifikasi":
-      return "Verifikasi Draf AI";
-    case "absensi:baca":
-      return "Baca Absensi";
-    case "absensi:buat":
-      return "Buat Absensi";
-    case "absensi:ubah":
-      return "Ubah Absensi";
-    case "impor_peserta_didik:baca":
-      return "Baca Impor Peserta Didik";
-    case "impor_peserta_didik:kelola":
-      return "Kelola Impor Peserta Didik";
-    case "ekspor_peserta_didik:baca":
-      return "Baca Ekspor Peserta Didik";
-    case "notifikasi:baca":
-      return "Baca Notifikasi";
-    case "notifikasi:kelola":
-      return "Kelola Notifikasi";
-    case "eraport:baca":
-      return "Baca E-Raport";
-    case "eraport:buat":
-      return "Buat Draf E-Raport";
-    case "eraport:terbit":
-      return "Terbitkan E-Raport";
-    case "eraport:revisi":
-      return "Catat Revisi E-Raport";
-    case "bank_soal:baca":
-      return "Baca Bank Soal";
-    case "bank_soal:buat":
-      return "Buat Butir Soal";
-    case "bank_soal:ubah":
-      return "Ubah Butir Soal";
-    case "paket_soal:baca":
-      return "Baca Paket Soal";
-    case "paket_soal:buat":
-      return "Buat Paket Soal";
-    case "paket_soal:ubah":
-      return "Ubah Paket Soal";
-    case "perangkat_ajar:baca":
-      return "Baca Perangkat Ajar";
-    case "perangkat_ajar:buat":
-      return "Buat Perangkat Ajar";
-    case "perangkat_ajar:ubah":
-      return "Ubah Perangkat Ajar";
-    case "arsip:baca":
-      return "Baca Arsip";
-    case "arsip:kelola":
-      return "Kelola Arsip";
-    case "cetak:baca":
-      return "Baca Cetak";
-    case "cetak:buat":
-      return "Buat Cetak";
-    case "cetak:ubah":
-      return "Ubah Cetak";
-    case "offline:baca":
-      return "Baca Mode Offline";
-  }
-}
+const LABEL_IZIN: Record<IzinSlug, string> = {
+  "ptk:baca": "Baca PTK",
+  "ptk:buat": "Buat PTK",
+  "ptk:hapus": "Hapus PTK",
+  "akses:baca": "Baca Akses",
+  "akses:kelola": "Kelola Akses",
+  "peserta_didik:baca": "Baca Peserta Didik",
+  "peserta_didik:buat": "Buat Peserta Didik",
+  "peserta_didik:ubah": "Ubah Peserta Didik",
+  "tahun_ajaran:baca": "Baca Tahun Ajaran",
+  "tahun_ajaran:kelola": "Kelola Tahun Ajaran",
+  "rombongan_belajar:baca": "Baca Rombongan Belajar",
+  "rombongan_belajar:buat": "Buat Rombongan Belajar",
+  "rombongan_belajar:ubah": "Ubah Rombongan Belajar",
+  "rombongan_belajar:kelola_penempatan": "Kelola Penempatan Rombongan Belajar",
+  "kurikulum:baca": "Baca Kurikulum",
+  "beban_mengajar:baca": "Baca Beban Mengajar",
+  "beban_mengajar:buat": "Buat Beban Mengajar",
+  "beban_mengajar:ubah": "Ubah Beban Mengajar",
+  "wali_kelas:baca": "Baca Wali Kelas",
+  "wali_kelas:buat": "Buat Wali Kelas",
+  "wali_kelas:ubah": "Ubah Wali Kelas",
+  "penilaian:baca": "Baca Penilaian",
+  "penilaian:buat": "Buat Penilaian",
+  "penilaian:ubah": "Ubah Penilaian",
+  "permintaan_ai:baca": "Baca Permintaan AI",
+  "permintaan_ai:buat": "Buat Permintaan AI",
+  "draf_ai:baca": "Baca Draf AI",
+  "draf_ai:verifikasi": "Verifikasi Draf AI",
+  "absensi:baca": "Baca Absensi",
+  "absensi:buat": "Buat Absensi",
+  "absensi:ubah": "Ubah Absensi",
+  "impor_peserta_didik:baca": "Baca Impor Peserta Didik",
+  "impor_peserta_didik:kelola": "Kelola Impor Peserta Didik",
+  "ekspor_peserta_didik:baca": "Baca Ekspor Peserta Didik",
+  "notifikasi:baca": "Baca Notifikasi",
+  "notifikasi:kelola": "Kelola Notifikasi",
+  "eraport:baca": "Baca E-Raport",
+  "eraport:buat": "Buat Draf E-Raport",
+  "eraport:terbit": "Terbitkan E-Raport",
+  "eraport:revisi": "Catat Revisi E-Raport",
+  "bank_soal:baca": "Baca Bank Soal",
+  "bank_soal:buat": "Buat Butir Soal",
+  "bank_soal:ubah": "Ubah Butir Soal",
+  "paket_soal:baca": "Baca Paket Soal",
+  "paket_soal:buat": "Buat Paket Soal",
+  "paket_soal:ubah": "Ubah Paket Soal",
+  "perangkat_ajar:baca": "Baca Perangkat Ajar",
+  "perangkat_ajar:buat": "Buat Perangkat Ajar",
+  "perangkat_ajar:ubah": "Ubah Perangkat Ajar",
+  "arsip:baca": "Baca Arsip",
+  "arsip:kelola": "Kelola Arsip",
+  "cetak:baca": "Baca Cetak",
+  "cetak:buat": "Buat Cetak",
+  "cetak:ubah": "Ubah Cetak",
+  "offline:baca": "Baca Mode Offline",
+};
 
 /** Snapshot of a pengguna's izin + pembatasan slugs for display. */
 export interface AksesPenggunaView {
@@ -192,13 +135,6 @@ export interface AksesPenggunaView {
   readonly pembatasan: readonly string[];
 }
 
-// --- small inline forms (each posts ONE slug to its action) -----------------
-
-/**
- * Link (or unlink) a pengguna to a PTK. The select defaults to the current link
- * or "Tidak terhubung"; submitting an empty value unlinks (action treats empty
- * ptkId as null).
- */
 export function FormLinkPtk({
   penggunaId,
   ptks,
@@ -214,22 +150,21 @@ export function FormLinkPtk({
     <form
       action={action}
       aria-label="Tautan PTK"
-      className="flex flex-wrap items-end gap-2"
+      className="flex flex-wrap items-end gap-3"
     >
       <input type="hidden" name="penggunaId" value={penggunaId} />
-      <div className="flex flex-col gap-1">
+      <div className="flex min-w-[14rem] flex-1 flex-col gap-1.5 sm:max-w-xs">
         <label
           htmlFor={`link-${penggunaId}`}
-          className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
         >
-          <Link2 className="h-3 w-3" aria-hidden="true" />
+          <Link2 className="size-3.5" aria-hidden="true" />
           Tautan PTK
         </label>
-        <select
+        <Select
           id={`link-${penggunaId}`}
           name="ptkId"
           defaultValue={currentPtkId ?? ""}
-          className="h-9 rounded-md border border-input bg-background px-2 text-sm shadow-sm ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           <option value="">Tidak terhubung</option>
           {ptks.map((p) => (
@@ -237,20 +172,15 @@ export function FormLinkPtk({
               {p.nama}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
-      <Button type="submit" size="sm" variant="outline">
+      <Button type="submit" size="sm" variant="outline" className="h-11">
         Simpan
       </Button>
     </form>
   );
 }
 
-/**
- * Izin grant matrix — one server form per IzinSlug. Each form carries a hidden
- * `slug`; the `aktif` checkbox toggles the grant (action reads
- * `formData.get("aktif") === "on"`).
- */
 export function FormAturIzin({
   penggunaId,
   izin,
@@ -261,44 +191,41 @@ export function FormAturIzin({
   action: ServerAksi;
 }) {
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-        <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+    <fieldset className="flex max-h-80 flex-col gap-2 overflow-y-auto rounded-[var(--radius-element)] border border-border bg-background p-4">
+      <legend className="inline-flex items-center gap-1.5 px-1 font-mono text-xs font-semibold tracking-wider text-line-gov-fg uppercase">
+        <ShieldCheck className="size-3.5" aria-hidden="true" />
         Izin Akses
       </legend>
-      {DAFTAR_IZIN.map((slug) => (
-        <form
-          key={slug}
-          action={action}
-          className="flex items-center gap-2"
-          aria-label={`Izin ${slug}`}
-        >
-          <input type="hidden" name="penggunaId" value={penggunaId} />
-          <input type="hidden" name="slug" value={slug} />
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              name="aktif"
-              defaultChecked={izin.includes(slug)}
-              aria-label={`izin-${slug}`}
-              className="h-4 w-4 rounded border-input accent-accent"
-            />
-            {labelIzin(slug)}
-          </label>
-          <Button type="submit" size="sm" variant="ghost">
-            Simpan
-          </Button>
-        </form>
-      ))}
+      <div className="flex flex-col gap-1.5">
+        {DAFTAR_IZIN.map((slug) => (
+          <form
+            key={slug}
+            action={action}
+            className="flex items-center justify-between gap-2 rounded-[var(--radius-inner)] px-2 py-1 hover:bg-overlay-hover"
+            aria-label={`Izin ${slug}`}
+          >
+            <input type="hidden" name="penggunaId" value={penggunaId} />
+            <input type="hidden" name="slug" value={slug} />
+            <label className="flex min-h-9 flex-1 items-center gap-2 text-xs text-foreground sm:text-sm">
+              <input
+                type="checkbox"
+                name="aktif"
+                defaultChecked={izin.includes(slug)}
+                aria-label={`izin-${slug}`}
+                className="size-4 accent-accent"
+              />
+              <span>{LABEL_IZIN[slug]}</span>
+            </label>
+            <Button type="submit" size="sm" variant="ghost">
+              Simpan
+            </Button>
+          </form>
+        ))}
+      </div>
     </fieldset>
   );
 }
 
-/**
- * Pembatasan matrix — one server form per IzinSlug, each carrying an optional
- * `alasan`. Mirrors {@linkcode FormAturIzin}; the hard-deny always wins
- * (identity doc §13).
- */
 export function FormAturPembatasan({
   penggunaId,
   pembatasan,
@@ -309,53 +236,50 @@ export function FormAturPembatasan({
   action: ServerAksi;
 }) {
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-destructive">
-        <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+    <fieldset className="flex max-h-80 flex-col gap-2 overflow-y-auto rounded-[var(--radius-element)] border border-border bg-background p-4">
+      <legend className="inline-flex items-center gap-1.5 px-1 font-mono text-xs font-semibold tracking-wider text-on-destructive-muted uppercase">
+        <ShieldAlert className="size-3.5" aria-hidden="true" />
         Pembatasan Akses
       </legend>
-      {DAFTAR_IZIN.map((slug) => (
-        <form
-          key={slug}
-          action={action}
-          className="flex flex-wrap items-center gap-2"
-          aria-label={`Pembatasan ${slug}`}
-        >
-          <input type="hidden" name="penggunaId" value={penggunaId} />
-          <input type="hidden" name="slug" value={slug} />
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              name="aktif"
-              defaultChecked={pembatasan.includes(slug)}
-              aria-label={`pembatasan-${slug}`}
-              className="h-4 w-4 rounded border-input accent-destructive"
+      <div className="flex flex-col gap-1.5">
+        {DAFTAR_IZIN.map((slug) => (
+          <form
+            key={slug}
+            action={action}
+            className="flex flex-wrap items-center gap-2 rounded-[var(--radius-inner)] px-2 py-1 hover:bg-overlay-hover"
+            aria-label={`Pembatasan ${slug}`}
+          >
+            <input type="hidden" name="penggunaId" value={penggunaId} />
+            <input type="hidden" name="slug" value={slug} />
+            <label className="flex min-h-9 min-w-[11rem] flex-1 items-center gap-2 text-xs text-foreground sm:text-sm">
+              <input
+                type="checkbox"
+                name="aktif"
+                defaultChecked={pembatasan.includes(slug)}
+                aria-label={`pembatasan-${slug}`}
+                className="size-4 accent-destructive"
+              />
+              <span>{LABEL_IZIN[slug]}</span>
+            </label>
+            <Input
+              type="text"
+              name="alasan"
+              placeholder="Alasan"
+              aria-label="Alasan"
+              className="h-9 min-h-9 w-36"
             />
-            {labelIzin(slug)}
-          </label>
-          <input
-            type="text"
-            name="alasan"
-            placeholder="Alasan"
-            aria-label="Alasan"
-            className="h-9 w-40 rounded-md border border-input bg-background px-2 text-sm shadow-sm ring-offset-background transition-colors placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          />
-          <Button type="submit" size="sm" variant="ghost">
-            Simpan
-          </Button>
-        </form>
-      ))}
+            <Button type="submit" size="sm" variant="ghost">
+              Simpan
+            </Button>
+          </form>
+        ))}
+      </div>
     </fieldset>
   );
 }
 
-// --- the list ---------------------------------------------------------------
-
 /**
  * Read-only or manageable list of Pengguna in the active Satuan Pendidikan.
- * Shows userId, peranAkses, and the linked PTK name (or "Tidak terhubung").
- * When `bolehKelola`, renders the link / izin / pembatasan management forms per
- * pengguna; otherwise purely informational (kepala_sekolah).
  */
 export function DaftarPengguna({
   penggunas,
@@ -376,57 +300,71 @@ export function DaftarPengguna({
 }) {
   if (penggunas.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-border bg-muted/30 p-8 text-center text-sm text-muted-foreground">
-        Belum ada Pengguna.
-      </p>
+      <StationEmptyState
+        icon={<Users className="size-5" />}
+        title="Belum ada Pengguna."
+        description="Akun pengguna akan muncul setelah anggota masuk dan bergabung ke Satuan Pendidikan."
+      />
     );
   }
 
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-4">
       {penggunas.map((pengguna) => {
         const akses = aksesMap.get(pengguna.id) ?? { izin: [], pembatasan: [] };
+        const labelPeran =
+          LABEL_PERAN[pengguna.peranAkses] ?? pengguna.peranAkses;
         return (
           <li key={pengguna.id}>
-            <CardHover className="group flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-warm hover:border-accent/40 md:p-5">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-sm font-semibold text-foreground">
-                  {pengguna.nama ? pengguna.nama : pengguna.userId}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  Peran Akses: {pengguna.peranAkses}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  Tautan PTK:{" "}
-                  {pengguna.ptk ? (
-                    pengguna.ptk.nama
-                  ) : (
-                    <span className="italic">Tidak terhubung</span>
-                  )}
-                </span>
+            <StationPanel className="flex flex-col gap-4 p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <StationNode line="gov" size="sm" interchange className="mt-1.5" />
+                  <div className="flex flex-col gap-1">
+                    <span className="font-display text-base font-bold text-foreground">
+                      {pengguna.nama ? pengguna.nama : pengguna.userId}
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      <Badge variant="secondary">
+                        Peran Akses: {pengguna.peranAkses}
+                      </Badge>
+                      <span>({labelPeran})</span>
+                      <span>
+                        Tautan PTK:{" "}
+                        {pengguna.ptk ? (
+                          pengguna.ptk.nama
+                        ) : (
+                          <span className="italic">Tidak terhubung</span>
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {bolehKelola && (
-                <div className="flex flex-col gap-4 border-t border-border/60 pt-3">
+                <div className="flex flex-col gap-4 border-t border-border pt-4">
                   <FormLinkPtk
                     penggunaId={pengguna.id}
                     ptks={ptks}
                     currentPtkId={pengguna.ptkId}
                     action={linkAction}
                   />
-                  <FormAturIzin
-                    penggunaId={pengguna.id}
-                    izin={akses.izin}
-                    action={aturIzinAction}
-                  />
-                  <FormAturPembatasan
-                    penggunaId={pengguna.id}
-                    pembatasan={akses.pembatasan}
-                    action={aturPembatasanAction}
-                  />
+                  <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                    <FormAturIzin
+                      penggunaId={pengguna.id}
+                      izin={akses.izin}
+                      action={aturIzinAction}
+                    />
+                    <FormAturPembatasan
+                      penggunaId={pengguna.id}
+                      pembatasan={akses.pembatasan}
+                      action={aturPembatasanAction}
+                    />
+                  </div>
                 </div>
               )}
-            </CardHover>
+            </StationPanel>
           </li>
         );
       })}

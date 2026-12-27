@@ -1,6 +1,14 @@
+import { Badge } from "@/components/ui/badge";
+import { StationEmptyState } from "@/components/ui/data-table";
+import { StationNode } from "@/components/ui/transit-line";
 import type { RiwayatStatusPesertaDidik } from "@/db/schema";
 
-/** Bahasa label for a status slug (aktif|pindah|lulus|keluar). */
+const formatterRiwayat = new Intl.DateTimeFormat("id-ID", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "Asia/Jakarta",
+});
+
 function labelStatus(status: string): string {
   switch (status) {
     case "aktif":
@@ -16,12 +24,29 @@ function labelStatus(status: string): string {
   }
 }
 
-/**
- * Append-only status history for a Peserta Didik (audit trail). ALWAYS visible —
- * even read-only viewers (guru / wali_kelas / kepala_sekolah) see the history;
- * it is audit data, not editable biodata. Entries render oldest-first (the
- * query orders by `dibuatPada` ascending).
- */
+function variantStatus(
+  status: string
+): "success-muted" | "warning-muted" | "info-muted" | "secondary" {
+  switch (status) {
+    case "aktif":
+      return "success-muted";
+    case "pindah":
+      return "warning-muted";
+    case "lulus":
+      return "info-muted";
+    default:
+      return "secondary";
+  }
+}
+
+function formatCatatanRiwayat(catatan: string): string {
+  return catatan.replace(/\s*\(seed dev\)/gi, "").trim();
+}
+
+function formatAktorRiwayat(oleh: string): string {
+  return oleh === "seed-dev" ? "Sistem (Registrasi Awal)" : oleh;
+}
+
 export function DaftarRiwayatStatus({
   riwayat,
 }: {
@@ -29,37 +54,54 @@ export function DaftarRiwayatStatus({
 }) {
   if (riwayat.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-border bg-muted/40 p-6 text-center text-sm text-muted-foreground">
-        Belum ada Riwayat Status.
-      </p>
+      <StationEmptyState
+        title="Belum ada Riwayat Status."
+        description="Perubahan status keaktifan Peserta Didik dicatat otomatis secara kronologis."
+      />
     );
   }
 
   return (
-    <ol className="flex flex-col gap-2">
-      {riwayat.map((row) => (
-        <li
-          key={row.id}
-          className="flex flex-col gap-1 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm"
-        >
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
-              {labelStatus(row.status)}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              {row.dibuatPada instanceof Date
-                ? row.dibuatPada.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
-                : row.dibuatPada}
-            </span>
+    <ol className="divide-y divide-border overflow-hidden rounded-[var(--radius-container)] border border-border bg-card shadow-warm">
+      {riwayat.map((row, idx) => (
+        <li key={row.id} className="relative flex items-start gap-3 p-4 text-card-foreground">
+          <div className="relative flex shrink-0 flex-col items-center pt-1">
+            {idx > 0 ? (
+              <span
+                aria-hidden="true"
+                className="absolute -top-4 bottom-1/2 w-[2px] bg-line-academic/35"
+              />
+            ) : null}
+            {idx < riwayat.length - 1 ? (
+              <span
+                aria-hidden="true"
+                className="absolute top-1/2 -bottom-4 w-[2px] bg-line-academic/35"
+              />
+            ) : null}
+            <StationNode line="academic" size="sm" interchange={idx === 0} className="relative z-10" />
           </div>
-          {row.catatan && (
-            <span className="text-sm text-foreground">{row.catatan}</span>
-          )}
-          {row.dibuatOleh && (
-            <span className="text-xs text-muted-foreground">
-              oleh: {row.dibuatOleh}
-            </span>
-          )}
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant={variantStatus(row.status)}>
+                {labelStatus(row.status)}
+              </Badge>
+              <span className="font-mono text-xs text-muted-foreground">
+                {row.dibuatPada instanceof Date
+                  ? `${formatterRiwayat.format(row.dibuatPada)} WIB`
+                  : row.dibuatPada}
+              </span>
+            </div>
+            {row.catatan && (
+              <span className="text-sm text-foreground">
+                {formatCatatanRiwayat(row.catatan)}
+              </span>
+            )}
+            {row.dibuatOleh && (
+              <span className="font-mono text-xs text-muted-foreground">
+                oleh: {formatAktorRiwayat(row.dibuatOleh)}
+              </span>
+            )}
+          </div>
         </li>
       ))}
     </ol>

@@ -18,12 +18,10 @@ describe("DaftarWaliKelas (#10 / T6)", () => {
       />
     );
 
-    // ptkNama renders in its own span (exact match); Rombongan Belajar nama
-    // renders inline in the "Wali: ..." detail line, so match by regex.
     expect(screen.getByText("Budi")).toBeInTheDocument();
-    expect(screen.getByText(/Kelas 1A/)).toBeInTheDocument();
+    expect(screen.getByText("Wali Kelas 1A")).toBeInTheDocument();
     expect(screen.getByText("Siti")).toBeInTheDocument();
-    expect(screen.getByText(/Kelas 2B/)).toBeInTheDocument();
+    expect(screen.getByText("Wali Kelas 2B")).toBeInTheDocument();
   });
 
   it("bolehKelola=true renders a Hapus form per row carrying the wali id", () => {

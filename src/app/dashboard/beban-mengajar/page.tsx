@@ -1,15 +1,37 @@
-import Link from "next/link";
-import { CalendarDays, ClipboardList } from "lucide-react";
+import type { ReactNode } from "react";
+import { Plus, UserCog, UserPlus } from "lucide-react";
 
 import { PageReveal } from "@/components/motion";
+import {
+  DaftarBebanMengajar,
+  type BarisBebanMengajar,
+} from "@/components/beban-mengajar/daftar-beban-mengajar";
+import {
+  DaftarWaliKelas,
+  type BarisWaliKelas,
+} from "@/components/beban-mengajar/daftar-wali-kelas";
+import { FormBebanMengajarBaru } from "@/components/beban-mengajar/form-beban-mengajar-baru";
+import { FormWaliKelas } from "@/components/beban-mengajar/form-wali-kelas";
+import { KonteksGuru } from "@/components/beban-mengajar/konteks-guru";
+import { PembatasanAkses } from "@/components/pembatasan-akses";
+import { PilihSatuanPendidikan } from "@/components/pilih-satuan-pendidikan";
+import { Button } from "@/components/ui/button";
+import {
+  PanelTahunAjaranKosong,
+  StationPanel,
+  TelemetryBar,
+} from "@/components/ui/data-table";
+import { StationPageHeader } from "@/components/ui/station-header";
+import { LineHeader } from "@/components/ui/transit-line";
+import { LABEL_PERAN, STASIUN_KODE } from "@/components/ui/transit-line-meta";
 import { getDb, withTenant } from "@/db/client";
 import {
   getBebanMengajarSaya,
   listBebanMengajar,
+  type Semester,
 } from "@/db/queries/beban-mengajar";
-import type { Semester } from "@/db/queries/beban-mengajar";
-import { listMataPelajaran } from "@/db/queries/mata-pelajaran";
 import { listPtk } from "@/db/queries/akses";
+import { listMataPelajaran } from "@/db/queries/mata-pelajaran";
 import { listRombonganBelajar } from "@/db/queries/rombongan-belajar";
 import {
   getSemesterAktif,
@@ -22,14 +44,6 @@ import {
 } from "@/db/queries/wali-kelas";
 import { getAksesSaya } from "@/lib/auth/akses-saya";
 
-import { DaftarBebanMengajar, type BarisBebanMengajar } from "@/components/beban-mengajar/daftar-beban-mengajar";
-import { DaftarWaliKelas, type BarisWaliKelas } from "@/components/beban-mengajar/daftar-wali-kelas";
-import { FormBebanMengajarBaru } from "@/components/beban-mengajar/form-beban-mengajar-baru";
-import { FormWaliKelas } from "@/components/beban-mengajar/form-wali-kelas";
-import { KonteksGuru } from "@/components/beban-mengajar/konteks-guru";
-import { PembatasanAkses } from "@/components/pembatasan-akses";
-import { PilihSatuanPendidikan } from "@/components/pilih-satuan-pendidikan";
-
 import {
   hapusBebanMengajarAction,
   hapusWaliKelasAction,
@@ -39,87 +53,32 @@ import {
 
 export const dynamic = "force-dynamic";
 
-/**
- * Manajemen Beban Mengajar + Wali Kelas — server-rendered management surface
- * for the active Satuan Pendidikan.
- *
- * Visibility (defense-in-depth UI; NOT authorization — the T5 actions are the
- * authoritative gate, identity doc §12):
- *   - `denied` / `choose` → mirror the dashboard resolution (Pembatasan / Pilih).
- *   - `!boleh("beban_mengajar:baca")` → PembatasanAkses, and NO tenant data is
- *     loaded (no leak). (`beban_mengajar:baca` is universal across teaching
- *     roles — AC#4.)
- *   - admin / dev (`boleh("beban_mengajar:buat")`) → full management: forms +
- *     school-wide lists with Hapus.
- *   - AC#4 guru with a linked PTK (`pengguna.ptkId` set, `!bolehKelola`) →
- *     read-only KonteksGuru: ONLY their own Beban Mengajar + Wali Kelas for the
- *     active period, resolved via `getBebanMengajarSaya` / `getWaliKelasSaya`.
- *   - guru without a linked PTK → read-only school-wide list + a "Hubungi
- *     admin" prompt to link the PTK (AC#4 requires a ptkId to resolve "mine").
- *
- * Tenant scope is derived ONLY from `akses.membership.orgId` (the live WorkOS
- * Keanggotaan) — never from formData (§13). The active Tahun Ajaran + Semester
- * are resolved server-side inside `withTenant` (AC#4 — never from the client).
- */
-export default async function Page() {
-  const akses = await getAksesSaya();
-
-  if (akses.status === "denied") {
-    return <PembatasanAkses authenticated={akses.authenticated} />;
-  }
-  if (akses.status === "choose") {
-    return (
-      <PilihSatuanPendidikan memberships={[...akses.memberships]} />
-    );
-  }
-
-  // akses.status === "active"
-  // Page-level visibility gate: beban_mengajar:baca is universal across teaching
-  // roles (AC#4). Anyone without it sees nothing.
-  if (!akses.boleh("beban_mengajar:baca").diizinkan) {
-    return <PembatasanAkses alasan="izin_terbatas" />;
-  }
-
-  const bolehKelola = akses.boleh("beban_mengajar:buat").diizinkan;
-  const myPtkId = akses.pengguna?.ptkId ?? null;
-  // AC#4: a linked PTK + no kelola izin → personalized read-only guru context.
-  const isGuruContext = myPtkId !== null && !bolehKelola;
+async function loadBebanMengajarContext(
+  orgId: string,
+  myPtkId: string | null,
+  isGuruContext: boolean
+) {
   const { db } = getDb();
-
-  const data = await withTenant(db, akses.membership.orgId, async (tx) => {
+  return withTenant(db, orgId, async (tx) => {
     const [taAktif, semester] = await Promise.all([
       getTahunAjaranAktif(tx),
       getSemesterAktif(tx),
     ]);
 
-    // No active period → bail before any further reads.
     if (!taAktif || !semester) {
-      return {
-        taAktif: null,
-        semester: null,
-        beban: [],
-        wali: [],
-        ptks: [],
-        mapel: [],
-        rombels: [],
-        tingkats: [],
-      } as const;
+      return null;
     }
 
-    // AC#4: guru context resolves ONLY their own beban + wali for the active
-    // period. Everyone else (admin / read-only viewers) sees the school-wide
-    // lists. Both branches share the lookup lists below to resolve display
-    // names for the enriched view rows.
     const [bebanRows, waliRows, ptks, mapel, rombels, tingkats] =
       await Promise.all([
-        isGuruContext
+        isGuruContext && myPtkId
           ? getBebanMengajarSaya(tx, myPtkId, taAktif.id, semester)
           : listBebanMengajar(tx, {
               tahunAjaranId: taAktif.id,
               semester,
               limit: 500,
             }),
-        isGuruContext
+        isGuruContext && myPtkId
           ? getWaliKelasSaya(tx, myPtkId, taAktif.id, semester)
           : listWaliKelas(tx, {
               tahunAjaranId: taAktif.id,
@@ -141,61 +100,42 @@ export default async function Page() {
       mapel,
       rombels,
       tingkats,
-    } as const;
+    };
   });
+}
 
-  // No active period → friendly notice + link to enable one.
-  if (!data.taAktif || !data.semester) {
-    return (
-      <div className="flex flex-col gap-10 md:gap-12">
-        <PageReveal
-          as="header"
-          className="relative isolate overflow-hidden rounded-2xl border border-border/60 bg-card"
-        >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute right-4 top-2 select-none font-display text-[10rem] leading-none tracking-tighter text-foreground/[0.03] sm:text-[13rem] md:right-8 md:text-[16rem]"
-          >
-            04
-          </span>
-          <div className="relative px-5 py-8 sm:px-8 sm:py-10 md:px-10">
-            <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
-              <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
-              Penugasan
-            </p>
-            <h1 className="mt-4 font-display text-3xl tracking-tight text-foreground sm:text-4xl md:text-5xl">
-              Beban Mengajar
-            </h1>
-            <p className="mt-3 max-w-2xl text-pretty text-sm text-muted-foreground sm:text-base md:text-lg">
-              Satuan Pendidikan Aktif: {akses.membership.orgName} · Peran Anda:{" "}
-              {akses.membership.roleSlug}
-            </p>
-          </div>
-        </PageReveal>
-        <PageReveal>
-          <p className="flex flex-col items-start gap-3 rounded-2xl border border-dashed border-border bg-muted/40 p-6 sm:flex-row sm:items-center sm:gap-4 sm:text-center">
-            <CalendarDays
-              className="h-5 w-5 shrink-0 text-accent"
-              aria-hidden="true"
-            />
-            <span className="text-sm text-muted-foreground">
-              Aktifkan Tahun Ajaran terlebih dahulu.{" "}
-              <Link
-                href="/dashboard/tahun-ajaran"
-                className="font-medium text-accent underline-offset-4 hover:underline"
-              >
-                Buka Pengaturan Tahun Ajaran
-              </Link>
-            </span>
-          </p>
-        </PageReveal>
-      </div>
-    );
-  }
+function BebanMengajarPeriodeKosong({
+  orgName,
+  labelPeran,
+}: {
+  orgName: string;
+  labelPeran: string;
+}) {
+  return (
+    <div className="flex flex-col gap-8 md:gap-10">
+      <StationPageHeader
+        line="academic"
+        code={STASIUN_KODE.bebanMengajar}
+        stationLabel="Penugasan"
+        title="Beban Mengajar"
+        description={`Penugasan guru dan penetapan wali kelas pada ${orgName}.`}
+        badges={<span className="sr-only">Peran: {labelPeran}</span>}
+      />
+      <PageReveal delay={2}>
+        <PanelTahunAjaranKosong
+          line="academic"
+          message="Aktifkan Tahun Ajaran terlebih dahulu sebelum menugaskan guru dan wali kelas."
+        />
+      </PageReveal>
+    </div>
+  );
+}
 
-  // Build name-resolution lookup maps from the loaded lists (display names for
-  // the enriched view rows). Falls back to "—" when a foreign row is absent
-  // (should not happen under referential integrity, but never crash the render).
+type BebanMengajarData = NonNullable<
+  Awaited<ReturnType<typeof loadBebanMengajarContext>>
+>;
+
+function buildBarisBebanDanWali(data: BebanMengajarData) {
   const ptkNama = new Map(data.ptks.map((p) => [p.id, p.nama]));
   const mapelNama = new Map(data.mapel.map((m) => [m.id, m.nama]));
   const rombelNama = new Map(data.rombels.map((r) => [r.id, r.nama]));
@@ -219,110 +159,117 @@ export default async function Page() {
     rombonganBelajarNama: rombelNama.get(w.rombonganBelajarId) ?? "—",
   }));
 
-  const labelSemester = data.semester === "ganjil" ? "Ganjil" : "Genap";
+  return { barisBeban, barisWali };
+}
 
-  // AC#4: guru with a linked PTK → read-only personalized context.
-  if (isGuruContext) {
-    return (
-      <div className="flex flex-col gap-10 md:gap-12">
-        <PageReveal
-          as="header"
-          className="relative isolate overflow-hidden rounded-2xl border border-border/60 bg-card"
-        >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute right-4 top-2 select-none font-display text-[10rem] leading-none tracking-tighter text-foreground/[0.03] sm:text-[13rem] md:right-8 md:text-[16rem]"
-          >
-            04
-          </span>
-          <div className="relative px-5 py-8 sm:px-8 sm:py-10 md:px-10">
-            <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
-              <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
-              Konteks Saya
-            </p>
-            <h1 className="mt-4 font-display text-3xl tracking-tight text-foreground sm:text-4xl md:text-5xl">
-              Beban Mengajar
-            </h1>
-            <p className="mt-3 max-w-2xl text-pretty text-sm text-muted-foreground sm:text-base md:text-lg">
-              Periode Aktif: {data.taAktif.nama} · Semester {labelSemester} ·
-              Peran Anda: {akses.membership.roleSlug} (konteks saya)
-            </p>
-          </div>
-        </PageReveal>
-        <PageReveal>
-          <KonteksGuru beban={barisBeban} wali={barisWali} />
-        </PageReveal>
-      </div>
-    );
+function BebanMengajarManagementView({
+  orgName,
+  bolehKelola,
+  butuhPtk,
+  periodBadges,
+  data,
+  barisBeban,
+  barisWali,
+}: {
+  orgName: string;
+  bolehKelola: boolean;
+  butuhPtk: boolean;
+  periodBadges: ReactNode;
+  data: BebanMengajarData;
+  barisBeban: BarisBebanMengajar[];
+  barisWali: BarisWaliKelas[];
+}) {
+  const coveredRombelIds = new Set(
+    data.beban.map((b) => b.rombonganBelajarId).filter(Boolean)
+  );
+  const mapelCountByRombel: Record<string, number> = {};
+  for (const row of barisBeban) {
+    mapelCountByRombel[row.targetNama] = (mapelCountByRombel[row.targetNama] ?? 0) + 1;
   }
-
-  // Admin / dev (bolehKelola) → full management. Read-only viewers
-  // (kepala_sekolah / guru-without-ptk) → same lists, no forms.
-  const butuhPtk =
-    !bolehKelola &&
-    myPtkId === null &&
-    (akses.membership.roleSlug === "guru" ||
-      akses.membership.roleSlug === "wali_kelas");
+  const tingkatNamaById = new Map(data.tingkats.map((t) => [t.id, t.nama]));
+  const tingkatByRombel: Record<string, string> = {};
+  for (const r of data.rombels) {
+    const namaTingkat = tingkatNamaById.get(r.tingkatId);
+    if (namaTingkat) tingkatByRombel[r.nama] = namaTingkat;
+  }
+  const coveredRombels = coveredRombelIds.size;
+  const totalRombels = data.rombels.length;
+  const missingRombels = Math.max(0, totalRombels - coveredRombels);
 
   return (
-    <div className="flex flex-col gap-10 md:gap-12">
-      <PageReveal
-        as="header"
-        className="relative isolate overflow-hidden rounded-2xl border border-border/60 bg-card"
-      >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute right-4 top-2 select-none font-display text-[10rem] leading-none tracking-tighter text-foreground/[0.03] sm:text-[13rem] md:right-8 md:text-[16rem]"
-        >
-          04
-        </span>
-        <div className="relative px-5 py-8 sm:px-8 sm:py-10 md:px-10">
-          <p className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
-            <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
-            Penugasan
-          </p>
-          <h1 className="mt-4 font-display text-3xl tracking-tight text-foreground sm:text-4xl md:text-5xl">
-            Beban Mengajar
-          </h1>
-          <p className="mt-3 max-w-2xl text-pretty text-sm text-muted-foreground sm:text-base md:text-lg">
-            Satuan Pendidikan Aktif: {akses.membership.orgName} · Periode Aktif:{" "}
-            {data.taAktif.nama} · Semester {labelSemester} · Peran Anda:{" "}
-            {akses.membership.roleSlug}
-            {bolehKelola ? "" : " (hanya baca)"}
-          </p>
-        </div>
-      </PageReveal>
+    <div className="flex flex-col gap-3.5 md:gap-5">
+      <StationPageHeader
+        line="academic"
+        code={STASIUN_KODE.bebanMengajar}
+        stationLabel="Beban Mengajar"
+        title="Beban Mengajar"
+        description={`Penugasan mata pelajaran per PTK serta penetapan wali kelas untuk ${orgName}${bolehKelola ? "." : " (hanya baca)."}`}
+        actions={
+          bolehKelola ? (
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+              <Button asChild size="sm" className="w-full px-2.5 text-xs sm:w-auto sm:px-3 sm:text-sm">
+                <a href="#form-beban-mengajar">
+                  <Plus className="size-4" aria-hidden="true" />
+                  <span className="sm:hidden">Beban Ajar</span>
+                  <span className="hidden sm:inline">Tambah Beban Mengajar</span>
+                </a>
+              </Button>
+              <Button asChild size="sm" variant="outline" className="w-full px-2.5 text-xs sm:w-auto sm:px-3 sm:text-sm">
+                <a href="#form-wali-kelas">
+                  <UserPlus className="size-4" aria-hidden="true" />
+                  <span className="sm:hidden">Wali Kelas</span>
+                  <span className="hidden sm:inline">Tetapkan Wali Kelas</span>
+                </a>
+              </Button>
+            </div>
+          ) : undefined
+        }
+        badges={periodBadges}
+      />
 
-      {butuhPtk && (
-        <PageReveal>
-          <p className="rounded-2xl border border-border bg-secondary/60 p-4 text-sm text-muted-foreground">
-            Hubungi admin untuk menghubungkan akun PTK Anda agar dapat melihat
-            Beban Mengajar dan Wali Kelas milik Anda.
-          </p>
-        </PageReveal>
-      )}
-
-      {bolehKelola && (
-        <PageReveal id="form-beban-mengajar">
-          <FormBebanMengajarBaru
-            action={simpanBebanMengajarBaruAction}
-            ptks={data.ptks}
-            mapel={data.mapel}
-            rombels={data.rombels}
-            tingkats={data.tingkats}
+      {totalRombels > 0 ? (
+        <PageReveal delay={1}>
+          <TelemetryBar
+            title="Cakupan Penugasan Mata Pelajaran"
+            totalLabel={`${coveredRombels}/${totalRombels} rombel · ${barisWali.length}/${totalRombels} wali kelas`}
+            ariaLabel={`Cakupan penugasan: ${coveredRombels} rombel memiliki penugasan, ${missingRombels} rombel belum ditugaskan`}
+            segments={[
+              {
+                id: "terisi",
+                label: "Rombel Terjadwal",
+                value: coveredRombels,
+                barClass: "bg-line-academic",
+              },
+              {
+                id: "belum",
+                label: "Belum Terjadwal",
+                value: missingRombels,
+                barClass: "bg-warning/75",
+                dotClass: "bg-warning",
+              },
+            ]}
           />
         </PageReveal>
+      ) : null}
+
+      {butuhPtk && (
+        <PageReveal delay={2}>
+          <StationPanel className="flex items-start gap-3 border-warning/40 bg-warning-muted text-on-warning-muted">
+            <UserCog className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <p className="text-sm">
+              Hubungi admin untuk menghubungkan akun PTK Anda agar dapat
+              melihat Beban Mengajar dan Wali Kelas milik Anda.
+            </p>
+          </StationPanel>
+        </PageReveal>
       )}
 
-      <PageReveal className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <p className="eyebrow-accent">
-            01 — Beban
-          </p>
-          <h2 className="font-display text-2xl tracking-tight text-foreground sm:text-3xl">
-            Daftar Beban Mengajar
-          </h2>
-        </div>
+      <PageReveal delay={2} className="flex flex-col gap-3">
+        <LineHeader
+          line="academic"
+          title="Daftar Beban Mengajar"
+          count={`${barisBeban.length} penugasan`}
+        />
         <DaftarBebanMengajar
           beban={barisBeban}
           bolehKelola={bolehKelola}
@@ -330,31 +277,130 @@ export default async function Page() {
         />
       </PageReveal>
 
-      {bolehKelola && (
-        <PageReveal>
-          <FormWaliKelas
-            action={upsertWaliKelasAction}
-            ptks={data.ptks}
-            rombels={data.rombels}
-          />
-        </PageReveal>
-      )}
-
-      <PageReveal className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <p className="eyebrow-accent">
-            02 — Wali Kelas
-          </p>
-          <h2 className="font-display text-2xl tracking-tight text-foreground sm:text-3xl">
-            Daftar Wali Kelas
-          </h2>
-        </div>
+      <PageReveal delay={3} className="flex flex-col gap-3">
+        <LineHeader
+          line="academic"
+          title="Daftar Wali Kelas"
+          count={`${barisWali.length} rombel`}
+        />
         <DaftarWaliKelas
           wali={barisWali}
           bolehKelola={bolehKelola}
           hapusAction={hapusWaliKelasAction}
+          mapelCountByRombel={mapelCountByRombel}
+          tingkatByRombel={tingkatByRombel}
         />
       </PageReveal>
+
+      {bolehKelola && (
+        <PageReveal
+          id="form-beban-mengajar"
+          className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start"
+        >
+          <FormBebanMengajarBaru
+            action={simpanBebanMengajarBaruAction}
+            ptks={data.ptks}
+            mapel={data.mapel}
+            rombels={data.rombels}
+            tingkats={data.tingkats}
+          />
+          <div id="form-wali-kelas">
+            <FormWaliKelas
+              action={upsertWaliKelasAction}
+              ptks={data.ptks}
+              rombels={data.rombels}
+            />
+          </div>
+        </PageReveal>
+      )}
     </div>
+  );
+}
+
+/**
+ * Manajemen Beban Mengajar + Wali Kelas — server-rendered management surface.
+ */
+export default async function Page() {
+  const akses = await getAksesSaya();
+
+  if (akses.status === "denied") {
+    return <PembatasanAkses authenticated={akses.authenticated} />;
+  }
+  if (akses.status === "choose") {
+    return (
+      <PilihSatuanPendidikan memberships={[...akses.memberships]} />
+    );
+  }
+  if (!akses.boleh("beban_mengajar:baca").diizinkan) {
+    return <PembatasanAkses alasan="izin_terbatas" />;
+  }
+
+  const bolehKelola = akses.boleh("beban_mengajar:buat").diizinkan;
+  const myPtkId = akses.pengguna?.ptkId ?? null;
+  const isGuruContext = myPtkId !== null && !bolehKelola;
+  const labelPeran =
+    LABEL_PERAN[akses.membership.roleSlug] ?? akses.membership.roleSlug;
+
+  const data = await loadBebanMengajarContext(
+    akses.membership.orgId,
+    myPtkId,
+    isGuruContext
+  );
+
+  if (!data) {
+    return (
+      <BebanMengajarPeriodeKosong
+        orgName={akses.membership.orgName}
+        labelPeran={labelPeran}
+      />
+    );
+  }
+
+  const { barisBeban, barisWali } = buildBarisBebanDanWali(data);
+  const labelSemester = data.semester === "ganjil" ? "Ganjil" : "Genap";
+
+  const periodBadges = (
+    <>
+      <span className="inline-flex items-center rounded-full border border-border bg-background px-3 py-1 font-mono text-xs text-foreground">
+        TA {data.taAktif.nama} · {labelSemester}
+      </span>
+      <span className="sr-only">Peran: {labelPeran}</span>
+    </>
+  );
+
+  if (isGuruContext) {
+    return (
+      <div className="flex flex-col gap-4 md:gap-5">
+        <StationPageHeader
+          line="academic"
+          code={STASIUN_KODE.bebanMengajar}
+          stationLabel="Konteks Saya"
+          title="Beban Mengajar"
+          description="Ringkasan penugasan mengajar dan perwalian kelas Anda pada periode aktif (hanya baca)."
+          badges={periodBadges}
+        />
+        <PageReveal delay={2}>
+          <KonteksGuru beban={barisBeban} wali={barisWali} />
+        </PageReveal>
+      </div>
+    );
+  }
+
+  const butuhPtk =
+    !bolehKelola &&
+    myPtkId === null &&
+    (akses.membership.roleSlug === "guru" ||
+      akses.membership.roleSlug === "wali_kelas");
+
+  return (
+    <BebanMengajarManagementView
+      orgName={akses.membership.orgName}
+      bolehKelola={bolehKelola}
+      butuhPtk={butuhPtk}
+      periodBadges={periodBadges}
+      data={data}
+      barisBeban={barisBeban}
+      barisWali={barisWali}
+    />
   );
 }

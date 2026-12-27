@@ -7,10 +7,10 @@ describe("FormTahunAjaranBaru (#8 / T10)", () => {
   it("renders the nama field + the 'Tambah Tahun Ajaran' submit", () => {
     render(<FormTahunAjaranBaru action={vi.fn()} />);
 
-    const nama = screen.getByLabelText("Nama");
+    const nama = screen.getByLabelText("Tahun Ajaran");
     expect(nama).toHaveAttribute("name", "nama");
     expect(nama).toBeRequired();
-    expect(nama).toHaveAttribute("placeholder", "2025/2026");
+    expect(nama).toHaveAttribute("placeholder", "Contoh: 2027/2028");
 
     expect(
       screen.getByRole("button", { name: /Tambah Tahun Ajaran/i })

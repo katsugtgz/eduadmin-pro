@@ -1,7 +1,7 @@
 import { AlertTriangle, Check, X } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { ShimmerText } from "@/components/motion";
+import { Button } from "@/components/ui/button";
 import type { StatusDokumenAi } from "@/db/queries/perangkat-ajar";
 
 import type { ServerAksi } from "./form-perangkat-ajar";
@@ -13,18 +13,13 @@ const LABEL_STATUS: Record<NonNullable<StatusDokumenAi>, string> = {
 };
 
 const BADGE_STATUS: Record<NonNullable<StatusDokumenAi>, string> = {
-  menunggu: "bg-warning-muted text-on-warning-muted",
-  disetujui: "bg-success/15 text-success",
-  ditolak: "bg-destructive/12 text-destructive",
+  menunggu: "bg-warning-muted text-on-warning-muted border border-warning/35",
+  disetujui: "bg-success-muted text-on-success-muted border border-success/35",
+  ditolak: "bg-destructive-muted text-on-destructive-muted border border-destructive/35",
 };
 
 /**
- * Kontrol Verifikasi AI — the AC#3 gate rendered inline on each AI-assisted
- * Perangkat Ajar. `statusDokumenAi` is null for non-AI docs (nothing renders).
- * For 'menunggu' docs: shows the "belum diverifikasi tidak dapat digunakan
- * sebagai dokumen resmi" warning + (when `bolehUbah`) Setujui/Tolak forms. For
- * terminal states: shows the verdict badge only. Visibility is defense-in-depth
- * — the action re-checks `perangkat_ajar:ubah` server-side (identity doc §12).
+ * Kontrol Verifikasi AI — AC#3 verification gate inline strip.
  */
 export function KontrolVerifikasiAi({
   statusDokumenAi,
@@ -40,9 +35,9 @@ export function KontrolVerifikasiAi({
   if (statusDokumenAi === null) return null;
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-dashed border-border bg-muted/30 p-4">
+    <div className="flex flex-col gap-2.5 border-t border-border pt-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="eyebrow text-muted-foreground">
+        <span className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Dokumen AI Belum Diverifikasi
         </span>
         {statusDokumenAi === "menunggu" ? (

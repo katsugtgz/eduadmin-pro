@@ -1,4 +1,4 @@
-import { STASIUN_KODE, type TransitLineId } from "@/components/ui/transit-line";
+import { STASIUN_KODE, type TransitLineId } from "@/components/ui/transit-line-meta";
 
 export type StasiunBeranda = {
   readonly kode: string;

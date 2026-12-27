@@ -46,30 +46,34 @@ async function main() {
   console.log("[seed] referensi kurikulum (mapel/fase/CP/TP) di-upsert.");
 
   // 3. Registrasi satuan_pendidikan (migrator, no RLS) + profil/pengaturan.
-  for (const t of DEMO_TENANTS) {
-    await mig.query(
-      `INSERT INTO satuan_pendidikan
-         (id, nama, npsn, jenjang, alamat, nama_kepala,
-          tahun_ajaran_aktif, semester_aktif, zona_waktu)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,'ganjil','Asia/Jakarta')
-       ON CONFLICT (id) DO UPDATE SET
-         nama = EXCLUDED.nama,
-         npsn = EXCLUDED.npsn,
-         jenjang = EXCLUDED.jenjang,
-         alamat = EXCLUDED.alamat,
-         nama_kepala = EXCLUDED.nama_kepala,
-         tahun_ajaran_aktif = EXCLUDED.tahun_ajaran_aktif,
-         semester_aktif = EXCLUDED.semester_aktif`,
-      [t.id, t.nama, t.npsn, t.jenjang, t.alamat, t.kepalaNama, t.taAktif],
-    );
-  }
+  await Promise.all(
+    DEMO_TENANTS.map((t) =>
+      mig.query(
+        `INSERT INTO satuan_pendidikan
+           (id, nama, npsn, jenjang, alamat, nama_kepala,
+            tahun_ajaran_aktif, semester_aktif, zona_waktu)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,'ganjil','Asia/Jakarta')
+         ON CONFLICT (id) DO UPDATE SET
+           nama = EXCLUDED.nama,
+           npsn = EXCLUDED.npsn,
+           jenjang = EXCLUDED.jenjang,
+           alamat = EXCLUDED.alamat,
+           nama_kepala = EXCLUDED.nama_kepala,
+           tahun_ajaran_aktif = EXCLUDED.tahun_ajaran_aktif,
+           semester_aktif = EXCLUDED.semester_aktif`,
+        [t.id, t.nama, t.npsn, t.jenjang, t.alamat, t.kepalaNama, t.taAktif],
+      ),
+    ),
+  );
   console.log(`[seed] ${DEMO_TENANTS.length} satuan pendidikan demo di-upsert.`);
 
   // 4. Bersihkan + isi ulang tiap tenant. Cleanup = migrator (bypass RLS);
   //    insert data = app_user via withTenant (RLS WITH CHECK tervalidasi).
   const { db, pool } = createDb(APP_URL);
   for (const t of DEMO_TENANTS) {
+    // react-doctor-disable-next-line react-doctor/async-await-in-loop -- deterministic tenant cleanup/seed order
     await cleanupTenant(mig, t.id);
+    // react-doctor-disable-next-line react-doctor/async-await-in-loop -- deterministic tenant cleanup/seed order
     await seedTenant(db, t);
     console.log(`[seed] ✓ ${t.nama} (${t.id}) terisi.`);
   }
